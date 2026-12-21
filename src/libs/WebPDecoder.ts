@@ -548,9 +548,8 @@ function WebPDecoder(imageData) {
     function Ud() {
       this.Id = this.fd = this.Md = this.hb = this.ib = this.da = this.bd = this.cd = this.j = this.v = this.Da = this.Sd = this.ob = 0;
     }
-    function Vd(a) {
-      alert("todo:WebPSamplerProcessPlane");
-      return a.T;
+    function Vd() {
+      throw new Error("WebP plane sampling is not supported.");
     }
     function Wd(a, b) {
       var c = a.T,
@@ -647,7 +646,7 @@ function WebPDecoder(imageData) {
       b.Nd = null;
       if (!hc(b.Oa, a, e ? 11 : 12)) return 0;
       e && hb(c) && ic();
-      if (a.da) alert("todo:use_scaling");
+      if (a.da) throw new Error("WebP scaling is not supported.");
       else {
         if (d) {
           if (((b.Ib = Vd), a.Kb)) {
@@ -663,7 +662,7 @@ function WebPDecoder(imageData) {
             b.Ib = Wd;
             ic();
           }
-        } else alert("todo:EmitYUV");
+        } else throw new Error("WebP YUV output is not supported.");
         e && ((b.Jb = Xd), d && Aa());
       }
       if (d && !jc) {
@@ -938,7 +937,7 @@ function WebPDecoder(imageData) {
               m += n;
             }
             a.Ma += f;
-          } else alert("todo:EmitRescaledRowsYUVA");
+          } else throw new Error("WebP rescaled YUVA output is not supported.");
           x(a.Ma <= c.height);
         }
       }
@@ -2016,7 +2015,7 @@ function WebPDecoder(imageData) {
                     S.La && (Zc(F, H, u, G, J, D), $c(O, P, R, Q, L, G, J, D));
                   }
               }
-            c.ia && alert("todo:DitherRow");
+            if (c.ia) throw new Error("WebP row dithering is not supported.");
             if (null != d.put) {
               w = 16 * C;
               C = 16 * (C + 1);
@@ -3016,7 +3015,7 @@ function WebPDecoder(imageData) {
           a.Cc &&
           ((d = a.ga), null != d && (d.mc = null), (a.ga = null), 0 < a.Ga)
         )
-          return alert("todo:WebPDequantizeLevels"), null;
+          throw new Error("WebP alpha dequantization is not supported.");
       }
       return a.nb + c * e;
     }
@@ -5179,9 +5178,9 @@ function WebPDecoder(imageData) {
                         if (!Ec(d, c.width)) break d;
                         if (c.da) break d;
                         (c.da || hb(d.ca.S)) && Aa();
-                        11 > d.ca.S ||
-                          (alert("todo:WebPInitConvertARGBToYUV"),
-                          null != d.ca.f.kb.F && Aa());
+                        if (d.ca.S >= 11) {
+                          throw new Error("WebP ARGB to YUV conversion is not supported.");
+                        }
                         if (
                           d.Pb &&
                           0 < d.s.ua &&
@@ -5229,7 +5228,7 @@ function WebPDecoder(imageData) {
                           12 > n.lc &&
                             (n.ia = (k * Qf[0 > n.lc ? 0 : n.lc]) >> 3),
                           (m |= n.ia);
-                      m && (alert("todo:VP8InitRandom"), (e.ia = 1));
+                      if (m) throw new Error("WebP VP8 dithering is not supported.");
                     }
                     e.Ga = c.Id;
                     100 < e.Ga ? (e.Ga = 100) : 0 > e.Ga && (e.Ga = 0);
