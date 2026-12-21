@@ -69,11 +69,12 @@ jsPDF.API.processPNG = function(imageData, index, alias, compression) {
     depth: bitsPerComponent
   } = decodedPng;
 
+  const fast = compression === jsPDF.API.image_compression.FAST;
   let result;
   if (decodedPalette && channels === 1) {
     result = processIndexedPNG(decodedPng);
   } else if (channels === 2 || channels === 4) {
-    result = processAlphaPNG(decodedPng);
+    result = processAlphaPNG(decodedPng, fast && bitsPerComponent === 8);
   } else {
     result = processOpaquePNG(decodedPng);
   }
@@ -93,7 +94,11 @@ jsPDF.API.processPNG = function(imageData, index, alias, compression) {
 
   let filter, decodeParameters, sMask;
   if (canCompress(compression)) {
-    predictor = getPredictorFromCompression(compression);
+    // Only reuse the zlib stream after fast-png has checked CRCs and decoded
+    // the rows. Adam7 passes are not PDF predictor rows.
+    const reuse = fast && bitsPerComponent === 8 && imageData[28] === 0 &&
+      (imageData[25] === 0 || imageData[25] === 2) && !mask;
+    predictor = reuse ? 15 : getPredictorFromCompression(compression);
     filter = this.decode.FLATE_DECODE;
     decodeParameters = `/Predictor ${predictor} /Colors ${colorsPerPixel} /BitsPerComponent ${bitsPerComponent} /Columns ${width}`;
 
@@ -101,12 +106,13 @@ jsPDF.API.processPNG = function(imageData, index, alias, compression) {
       (width * colorsPerPixel * bitsPerComponent) / 8
     );
 
-    imageData = compressBytes(
+    imageData = reuse ? idatStream(imageData) : compressBytes(
       colorBytes,
       rowByteLength,
       colorsPerPixel,
       bitsPerComponent,
-      compression
+      compression,
+      result.filtered
     );
     if (needSMask) {
       const sMaskRowByteLength = Math.ceil((width * sMaskBitsPerComponent) / 8);
@@ -115,7 +121,8 @@ jsPDF.API.processPNG = function(imageData, index, alias, compression) {
         sMaskRowByteLength,
         1,
         sMaskBitsPerComponent,
-        compression
+        compression,
+        result.filtered
       );
     }
   } else {
@@ -175,6 +182,23 @@ jsPDF.API.processPNG = function(imageData, index, alias, compression) {
      4       Paeth
    */
 
+function idatStream(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let stream = "";
+  for (let offset = 8; offset + 12 <= bytes.length;) {
+    const length = view.getUint32(offset);
+    const type = view.getUint32(offset + 4);
+    if (type === 0x49454e44) break; // IEND
+    if (type === 0x49444154) { // IDAT
+      stream += jsPDF.API.__addimage__.arrayBufferToBinaryString(
+        bytes.subarray(offset + 8, offset + 8 + length)
+      );
+    }
+    offset += length + 12;
+  }
+  return stream;
+}
+
 function canCompress(value) {
   return value !== jsPDF.API.image_compression.NONE && hasCompressionJS();
 }
@@ -187,7 +211,8 @@ function compressBytes(
   lineByteLength,
   channels,
   bitsPerComponent,
-  compression
+  compression,
+  filtered
 ) {
   let level = 4;
   let filter_method = filterUp;
@@ -210,12 +235,9 @@ function compressBytes(
   }
 
   const bytesPerPixel = Math.ceil((channels * bitsPerComponent) / 8);
-  bytes = applyPngFilterMethod(
-    bytes,
-    lineByteLength,
-    bytesPerPixel,
-    filter_method
-  );
+  if (!filtered) {
+    bytes = applyPngFilterMethod(bytes, lineByteLength, bytesPerPixel, filter_method);
+  }
   const dat = zlibSync(bytes, { level: level });
   return jsPDF.API.__addimage__.arrayBufferToBinaryString(dat);
 }
@@ -406,11 +428,14 @@ function processIndexedPNG(decodedPng) {
     const totalPixels = width * height;
     // per PNG spec, palettes always use 8 bits per component
     alphaBytes = new Uint8Array(totalPixels);
-    const dataView = new DataView(data.buffer);
-    for (let p = 0; p < totalPixels; p++) {
-      const paletteIndex = readSample(dataView, p, depth);
-      const [, , , alpha] = decodedPalette[paletteIndex];
-      alphaBytes[p] = alpha;
+    const stride = Math.ceil(width * depth / 8);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const bit = x * depth;
+        const byte = data[y * stride + (bit >> 3)];
+        const index = (byte >> (8 - depth - (bit & 7))) & ((1 << depth) - 1);
+        alphaBytes[y * width + x] = decodedPalette[index][3] ?? 255;
+      }
     }
   } else if (maskLength === 0) {
     mask = undefined;
@@ -431,47 +456,41 @@ function processIndexedPNG(decodedPng) {
 /*
  * Splits color and alpha values into separate buffers
  */
-function processAlphaPNG(decodedPng) {
+function processAlphaPNG(decodedPng, filtered) {
   const { data, width, height, channels, depth } = decodedPng;
 
   const colorSpace = channels === 2 ? "DeviceGray" : "DeviceRGB";
   const colorsPerPixel = channels - 1;
 
-  const totalPixels = width * height;
-  const colorChannels = colorsPerPixel; // 1 for Gray, 3 for RGB
-  const alphaChannels = 1;
-  const totalColorSamples = totalPixels * colorChannels;
-  const totalAlphaSamples = totalPixels * alphaChannels;
-
-  const colorByteLen = Math.ceil((totalColorSamples * depth) / 8);
-  const alphaByteLen = Math.ceil((totalAlphaSamples * depth) / 8);
-  const colorBytes = new Uint8Array(colorByteLen);
-  const alphaBytes = new Uint8Array(alphaByteLen);
-
-  const dataView = new DataView(data.buffer);
-  const colorView = new DataView(colorBytes.buffer);
-  const alphaView = new DataView(alphaBytes.buffer);
-
+  const prefix = filtered ? 1 : 0;
+  const bytes = depth / 8;
+  const colorBytes = new Uint8Array((width * colorsPerPixel * bytes + prefix) * height);
+  const alphaBytes = new Uint8Array((width * bytes + prefix) * height);
+  let src = 0, dst = 0, a = 0;
   let needSMask = false;
-  for (let p = 0; p < totalPixels; p++) {
-    const pixelStartIndex = p * channels;
-    for (let s = 0; s < colorChannels; s++) {
-      const sampleIndex = pixelStartIndex + s;
-      const colorValue = readSample(dataView, sampleIndex, depth);
-      writeSample(colorView, colorValue, p * colorChannels + s, depth);
+  for (let y = 0; y < height; y++) {
+    if (filtered) {
+      colorBytes[dst++] = 1;
+      alphaBytes[a++] = 1;
     }
-    const sampleIndex = pixelStartIndex + colorChannels;
-    const alphaValue = readSample(dataView, sampleIndex, depth);
-    if (alphaValue < (1 << depth) - 1) {
-      needSMask = true;
+    for (let x = 0; x < width; x++) {
+      // Sub uses the previous pixel's unfiltered sample, never the prior row.
+      const sub = filtered && x !== 0;
+      for (let c = 0; c < colorsPerPixel; c++, src++) {
+        if (depth === 16) colorBytes[dst++] = data[src] >> 8;
+        colorBytes[dst++] = data[src] - (sub ? data[src - channels] : 0);
+      }
+      if (depth === 16) alphaBytes[a++] = data[src] >> 8;
+      alphaBytes[a++] = data[src] - (sub ? data[src - channels] : 0);
+      if (data[src++] !== (1 << depth) - 1) needSMask = true;
     }
-    writeSample(alphaView, alphaValue, p * alphaChannels, depth);
   }
 
   return {
     colorSpace,
     colorsPerPixel,
     sMaskBitsPerComponent: needSMask ? depth : undefined,
+    filtered,
     colorBytes,
     alphaBytes,
     needSMask
@@ -509,41 +528,4 @@ function convertUint16ArrayToUint8Array(data) {
     outView.setUint16(i * 2, data[i], false);
   }
   return out;
-}
-
-function readSample(view, sampleIndex, depth) {
-  const bitIndex = sampleIndex * depth;
-  const byteIndex = Math.floor(bitIndex / 8);
-  const bitOffset = 16 - (bitIndex - byteIndex * 8 + depth);
-  const bitMask = (1 << depth) - 1;
-  const word = safeGetUint16(view, byteIndex);
-  return (word >> bitOffset) & bitMask;
-}
-
-function writeSample(view, value, sampleIndex, depth) {
-  const bitIndex = sampleIndex * depth;
-  const byteIndex = Math.floor(bitIndex / 8);
-  const bitOffset = 16 - (bitIndex - byteIndex * 8 + depth);
-  const bitMask = (1 << depth) - 1;
-  const writeValue = (value & bitMask) << bitOffset;
-  const word =
-    safeGetUint16(view, byteIndex) & ~(bitMask << bitOffset) & 0xffff;
-  safeSetUint16(view, byteIndex, word | writeValue);
-}
-
-function safeGetUint16(view, byteIndex) {
-  if (byteIndex + 1 < view.byteLength) {
-    return view.getUint16(byteIndex, false);
-  }
-  const b0 = view.getUint8(byteIndex);
-  return b0 << 8;
-}
-
-function safeSetUint16(view, byteIndex, value) {
-  if (byteIndex + 1 < view.byteLength) {
-    view.setUint16(byteIndex, value, false);
-    return;
-  }
-  const byteToWrite = (value >> 8) & 0xff;
-  view.setUint8(byteIndex, byteToWrite);
 }

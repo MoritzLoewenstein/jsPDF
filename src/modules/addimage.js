@@ -294,7 +294,7 @@ import { atob } from "../libs/AtobBtoa.js";
         bitsPerComponent: sMaskBitsPerComponent,
         data: image.sMask
       };
-      if ("filter" in image) {
+      if (image.filter) {
         sMask.decodeParameters = `/Predictor ${image.predictor} /Colors 1 /BitsPerComponent ${sMaskBitsPerComponent} /Columns ${image.width}`;
         sMask.filter = image.filter;
       }
