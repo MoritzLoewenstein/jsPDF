@@ -53,7 +53,7 @@ preparing a pull request please follow these guidelines:
   are still in ES5, but all new code should be written in ES6+.
 - When using newer EcmaScript or Browser APIs make sure the required polyfills are listed in
   `src/polyfills.js`.
-- Run `npm run prettier` before committing.
+- Run `npm run lint` before committing. Use Biome to format new files.
 - Don't update the files in `dist` in regular pull requests. These are usually only updated when creating a new release.
 - For the commit message, follow these guidelines:
   - Use the present tense ("Add feature" not "Added feature")
@@ -64,13 +64,14 @@ preparing a pull request please follow these guidelines:
 
 ### Building and Testing jsPDF
 
-You can build the library with `npm install && npm run build`. This will fetch all dependencies and then compile the `dist`
+Use Node 22.22+ or a recent 24/26 release. Build with `npm ci && npm run build`. This will fetch all dependencies and then compile the `dist`
 files. To see the examples locally you can start a web server with `npm start` and go to `localhost:8000`.
 
 To test locally, run
 
 ```sh
-npm run test-unit # will run only unit tests
+npx playwright install chromium --only-shell # once, or set CHROME_BIN
+npm run test-unit # source tests in Chromium
 # or
 npm run test-local # will also run deployment tests for different module formats using the files in the dist folder
 ```

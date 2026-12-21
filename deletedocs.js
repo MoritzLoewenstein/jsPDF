@@ -1,5 +1,1 @@
-const deleteFolder = require("folder-delete");
-
-try {
-  deleteFolder("docs", { debugLog: false });
-} catch (e) {}
+require("node:fs").rmSync("docs", { recursive: true, force: true });

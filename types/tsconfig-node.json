@@ -1,16 +1,14 @@
 {
   "compilerOptions": {
-    "module": "commonjs",
-    "lib": ["es6", "dom"],
+    "module": "nodenext",
+    "target": "es2022",
     "strict": true,
-    "typeRoots": [],
-    "types": [],
+    "types": ["node"],
     "noEmit": true,
     "forceConsistentCasingInFileNames": true
   },
   "files": [
     "index.d.ts",
-    "jspdf-tests-node.ts",
-    "../node_modules/@types/node/index.d.ts"
+    "jspdf-tests-node.ts"
   ]
 }

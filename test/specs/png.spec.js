@@ -459,7 +459,7 @@ describe("Module: PNGSupport", () => {
 
     function runTest(fileName, compression) {
       const testName = fileName.replace(/\.png$/i, "");
-      const pngData = loadBinaryResource("reference/images/" + fileName);
+      const pngData = loadBinaryResource("reference/images/" + fileName, true);
       const doc = new jsPDF({
         unit: "pt",
         format: [100, 100],

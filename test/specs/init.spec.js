@@ -1,4 +1,4 @@
-/* global describe, it, jsPDF, comparePdf, jasmine, expect */
+/* global describe, it, jsPDF, comparePdf, vi, expect */
 /**
  * Standard spec tests
  *
@@ -65,13 +65,13 @@ describe("Core: Initialization Options", () => {
 
   it("should return an ArrayBuffer", () => {
     const doc = jsPDF();
-    expect(doc.output("arraybuffer")).toEqual(jasmine.any(ArrayBuffer));
+    expect(doc.output("arraybuffer")).toEqual(expect.any(ArrayBuffer));
   });
 
   if (global.isNode !== true) {
     it("should return a Blob", () => {
       const doc = jsPDF();
-      expect(doc.output("blob")).toEqual(jasmine.any(window.Blob));
+      expect(doc.output("blob")).toEqual(expect.any(window.Blob));
     });
 
     it("should return a bloburl", () => {
@@ -96,7 +96,7 @@ describe("Core: Initialization Options", () => {
       };
     };
 
-    xit("should open a new window", () => {
+    it.skip("should open a new window", () => {
       if (navigator.userAgent.indexOf("Trident") !== -1) {
         console.warn("Skipping IE for new window test");
         return;
@@ -104,7 +104,7 @@ describe("Core: Initialization Options", () => {
       const doc = jsPDF();
       doc.text(10, 10, "This is a test");
       doc.output("dataurlnewwindow");
-      // expect(doc.output('dataurlnewwindow').Window).toEqual(jasmine.any(Function))
+      // expect(doc.output('dataurlnewwindow').Window).toEqual(expect.any(Function))
     });
 
     it("should safely render dataurlnewwindow content with attacker controlled filenames", () => {
@@ -112,7 +112,7 @@ describe("Core: Initialization Options", () => {
       const popupWindow = createPopupWindow();
       const payload = '"></iframe><script>window.__xss = true</script>';
 
-      spyOn(global, "open").and.returnValue(popupWindow);
+      vi.spyOn(global, "open").mockReturnValue(popupWindow);
 
       doc.output("dataurlnewwindow", { filename: payload });
 
@@ -127,7 +127,7 @@ describe("Core: Initialization Options", () => {
       const payload = '"></iframe><script>window.__xss = true</script>';
       let viewerFrame;
 
-      spyOn(global, "open").and.returnValue(popupWindow);
+      vi.spyOn(global, "open").mockReturnValue(popupWindow);
 
       doc.output("pdfjsnewwindow", {
         filename: payload,
@@ -138,7 +138,7 @@ describe("Core: Initialization Options", () => {
       Object.defineProperty(viewerFrame, "contentWindow", {
         value: {
           PDFViewerApplication: {
-            open: jasmine.createSpy("open")
+            open: vi.fn()
           }
         }
       });
@@ -160,10 +160,10 @@ describe("Core: Initialization Options", () => {
       let loaderScript;
 
       popupWindow.PDFObject = {
-        embed: jasmine.createSpy("embed")
+        embed: vi.fn()
       };
 
-      spyOn(global, "open").and.returnValue(popupWindow);
+      vi.spyOn(global, "open").mockReturnValue(popupWindow);
 
       doc.output("pdfobjectnewwindow", {
         filename: payload,
@@ -176,8 +176,8 @@ describe("Core: Initialization Options", () => {
 
       expect(popupWindow.document.querySelectorAll("script").length).toEqual(1);
       expect(popupWindow.PDFObject.embed).toHaveBeenCalledWith(
-        jasmine.any(String),
-        jasmine.objectContaining({
+        expect.any(String),
+        expect.objectContaining({
           filename: payload,
           customOption: payload
         })
@@ -188,8 +188,8 @@ describe("Core: Initialization Options", () => {
       const doc = jsPDF();
       const popupWindow = createPopupWindow();
 
-      popupWindow.PDFObject = { embed: jasmine.createSpy("embed") };
-      spyOn(global, "open").and.returnValue(popupWindow);
+      popupWindow.PDFObject = { embed: vi.fn() };
+      vi.spyOn(global, "open").mockReturnValue(popupWindow);
 
       doc.output("pdfobjectnewwindow", { filename: "test.pdf" });
       var loaderScript = popupWindow.document.querySelector("script");
@@ -201,8 +201,8 @@ describe("Core: Initialization Options", () => {
       const doc = jsPDF();
       const popupWindow = createPopupWindow();
 
-      popupWindow.PDFObject = { embed: jasmine.createSpy("embed") };
-      spyOn(global, "open").and.returnValue(popupWindow);
+      popupWindow.PDFObject = { embed: vi.fn() };
+      vi.spyOn(global, "open").mockReturnValue(popupWindow);
 
       doc.output("pdfobjectnewwindow", {
         filename: "test.pdf",
@@ -227,7 +227,7 @@ describe("Core: Initialization Options", () => {
       const popupWindow = createPopupWindow();
       const maliciousUrl = '" onload="alert(1)" data-x="';
 
-      spyOn(global, "open").and.returnValue(popupWindow);
+      vi.spyOn(global, "open").mockReturnValue(popupWindow);
 
       doc.output("pdfjsnewwindow", {
         filename: "test.pdf",

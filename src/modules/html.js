@@ -686,9 +686,10 @@ import { globalObject } from "../libs/globalObject.js";
     return this.then(function setMargin_main() {
       // Parse the margin property.
       switch (objType(margin)) {
+        // biome-ignore lint/suspicious/noFallthroughSwitchClause: Validate the normalized array below.
         case "number":
           margin = [margin, margin, margin, margin];
-        // eslint-disable-next-line no-fallthrough
+        // biome-ignore lint/suspicious/noFallthroughSwitchClause: Invalid lengths share the default error.
         case "array":
           if (margin.length === 2) {
             margin = [margin[0], margin[1], margin[0], margin[1]];
@@ -696,7 +697,6 @@ import { globalObject } from "../libs/globalObject.js";
           if (margin.length === 4) {
             break;
           }
-        // eslint-disable-next-line no-fallthrough
         default:
           return this.error("Invalid margin array.");
       }

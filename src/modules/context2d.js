@@ -1879,9 +1879,11 @@ import {
   var pathPositionRedo = function(paths, x, y) {
     for (var i = 0; i < paths.length; i++) {
       switch (paths[i].type) {
+        // biome-ignore lint/suspicious/noFallthroughSwitchClause: Cubic curves also have a first control point.
         case "bct":
           paths[i].x2 += x;
           paths[i].y2 += y;
+        // biome-ignore lint/suspicious/noFallthroughSwitchClause: Both curve types also have an endpoint.
         case "qct":
           paths[i].x1 += x;
           paths[i].y1 += y;

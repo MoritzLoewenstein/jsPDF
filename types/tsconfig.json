@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
-    "module": "es6",
-    "lib": ["es6", "dom"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
     "strict": true,
-    "typeRoots": [],
     "types": [],
     "noEmit": true,
     "forceConsistentCasingInFileNames": true

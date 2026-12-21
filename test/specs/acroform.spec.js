@@ -197,7 +197,6 @@ describe("Module: Acroform Unit Test", function() {
     });
     var radioGroup = new RadioButton();
     radioGroup.V = "/Test5";
-    radioGroup.Subtype = "Form";
     doc.addField(radioGroup);
 
     var radioButton1 = radioGroup.createOption("Test");
@@ -252,7 +251,6 @@ describe("Module: Acroform Unit Test", function() {
     });
     var radioGroup = new RadioButton();
     radioGroup.DV = "/Test5";
-    radioGroup.Subtype = "Form";
     doc.addField(radioGroup);
 
     var radioButton1 = radioGroup.createOption("Test");
@@ -276,7 +274,6 @@ describe("Module: Acroform Unit Test", function() {
     });
     var radioGroup = new RadioButton();
     radioGroup.V = "/Test5";
-    radioGroup.Subtype = "Form";
     doc.addField(radioGroup);
 
     var radioButton1 = radioGroup.createOption("Test");
@@ -294,7 +291,6 @@ describe("Module: Acroform Unit Test", function() {
     });
     var radioGroup = new RadioButton();
     radioGroup.V = "/Test5";
-    radioGroup.Subtype = "Form";
     doc.addField(radioGroup);
 
     var radioButton1 = radioGroup.createOption("Test");
@@ -1019,7 +1015,6 @@ describe("Module: Acroform Integration Test", function() {
     doc.text(50, 165, "RadioGroup:");
     var radioGroup = new RadioButton();
     radioGroup.V = "/Test";
-    radioGroup.Subtype = "Form";
 
     doc.addField(radioGroup);
 
@@ -1048,7 +1043,6 @@ describe("Module: Acroform Integration Test", function() {
     doc.text(50, 165, "RadioGroup:");
     var radioGroup = new RadioButton();
     radioGroup.V = "/Test";
-    radioGroup.Subtype = "Form";
 
     doc.addField(radioGroup);
 

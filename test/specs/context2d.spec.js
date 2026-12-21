@@ -27,6 +27,7 @@ describe("Context2D: standard tests", () => {
 
       //load a svg snippet in the canvas with id = 'drawingArea'
       const options = {
+        window: null, // The PDF canvas is not a DOM element.
         ignoreMouse: true,
         ignoreAnimation: true,
         ignoreDimensions: true
@@ -59,6 +60,7 @@ describe("Context2D: standard tests", () => {
 
       //load a svg snippet in the canvas with id = 'drawingArea'
       const options = {
+        window: null,
         ignoreMouse: true,
         ignoreAnimation: true,
         ignoreDimensions: true
@@ -454,7 +456,7 @@ describe("Context2D: standard tests", () => {
     comparePdf(doc.output(), "fillRect_strokeRect.pdf", "context2d");
   });
 
-  xit("context2d: setLineCap", () => {
+  it.skip("context2d: setLineCap", () => {
     var doc = new jsPDF("p", "pt", "a4");
     var ctx = doc.context2d;
 
@@ -481,7 +483,7 @@ describe("Context2D: standard tests", () => {
     comparePdf(doc.output(), "lineCap.pdf", "context2d");
   });
 
-  xit("context2d: lineJoin", () => {
+  it.skip("context2d: lineJoin", () => {
     var doc = new jsPDF("p", "pt", "a4");
     var ctx = doc.context2d;
 

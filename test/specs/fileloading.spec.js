@@ -24,26 +24,22 @@ describe("Module: FileLoad", () => {
     expect(file).toEqual(undefined);
   });
 
-  it("should load a file (async)", done => {
+  it("should load a file (async)", async () => {
     const doc = jsPDF();
     if (typeof isNode !== "undefined" && isNode) {
       doc.allowFsRead = [successURL];
     }
-    doc.loadFile(successURL, false, function(data) {
-      expect(data).toEqual("success");
-      done();
-    });
+    const data = await new Promise(resolve => doc.loadFile(successURL, false, resolve));
+    expect(data).toEqual("success");
   });
 
-  it("should fail to load a file (async)", done => {
+  it("should fail to load a file (async)", async () => {
     const doc = jsPDF();
     if (typeof isNode !== "undefined" && isNode) {
       doc.allowFsRead = ["fail.txt"];
     }
-    doc.loadFile("fail.txt", false, function(data) {
-      expect(data).toEqual(undefined);
-      done();
-    });
+    const data = await new Promise(resolve => doc.loadFile("fail.txt", false, resolve));
+    expect(data).toEqual(undefined);
   });
 });
 
@@ -69,7 +65,7 @@ if (typeof isNode !== "undefined" && isNode) {
 
       expect(() => {
         doc.loadFile(absSuccess, true);
-      }).toThrowError(/Trying to read a file from local file system/);
+      }).toThrow(/Trying to read a file from local file system/);
     });
 
     it("should allow reading via process.permission for exact absolute path", () => {
@@ -92,7 +88,7 @@ if (typeof isNode !== "undefined" && isNode) {
 
       expect(() => {
         doc.loadFile(absSuccess, true);
-      }).toThrowError(/Permission denied/);
+      }).toThrow(/Permission denied/);
     });
 
     it("should allow reading via process.permission with wildcard-like directory prefix", () => {
@@ -133,7 +129,7 @@ if (typeof isNode !== "undefined" && isNode) {
       doc.allowFsRead = ["./other/dir/*", "./test/reference/deny.txt"];
       expect(() => {
         doc.loadFile("./test/reference/success.txt", true);
-      }).toThrowError(/Permission denied/);
+      }).toThrow(/Permission denied/);
     });
   });
 }

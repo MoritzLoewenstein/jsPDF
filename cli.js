@@ -1,4 +1,4 @@
-const inquirer = require("inquirer");
+const inquirer = require("inquirer").default;
 const configuration = require("./modules.conf.js");
 
 console.log(configuration);

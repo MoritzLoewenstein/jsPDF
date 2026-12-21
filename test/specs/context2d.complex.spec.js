@@ -155,7 +155,7 @@ describe("Module: Context2D Complex Examples", () => {
   });
 
   //https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Compositing#A_clip_example
-  xit("context2d: stars", () => {
+  it.skip("context2d: stars", () => {
     var doc = new jsPDF("p", "pt", "a4");
 
     var ctx = doc.context2d;

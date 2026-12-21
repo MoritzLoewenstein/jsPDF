@@ -7,8 +7,6 @@
 const http = require('http')
 const PORT = 9090
 const fs = require('fs')
-const logUtils = require('log-utils')
-const chalk = require('chalk')
 
 // Create a server
 const server = http.createServer((request, response) => {
@@ -16,10 +14,7 @@ const server = http.createServer((request, response) => {
 
   wstream.on('error', () => {
     wstream.close()
-    console.log(
-        `${logUtils.timestamp} ${logUtils.error} ` +
-        chalk.red(`Could not write to file '${request.url}'. Is it locked by another process?`)
-    )
+    console.error(`Could not write to file '${request.url}'.`)
   })
 
   request.on('data', chunk => {
@@ -27,7 +22,7 @@ const server = http.createServer((request, response) => {
   })
   request.on('end', () => {
     wstream.end()
-    console.log(logUtils.timestamp + ' ' + logUtils.ok(`Created reference '${request.url}'`))
+    console.log(`Created reference '${request.url}'`)
   })
   response.writeHead(200, {
     'Access-Control-Allow-Origin': '*'

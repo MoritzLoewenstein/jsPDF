@@ -124,7 +124,7 @@ describe("Module: html", () => {
     );
   });
 
-  xit("renders font-faces", async () => {
+  it.skip("renders font-faces", async () => {
     const opts = {
       fontFaces: [
         {

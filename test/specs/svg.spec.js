@@ -7,7 +7,7 @@ describe("Module: svg", function() {
     return;
   }
   beforeAll(loadGlobals);
-  xit("addSvgAsImage loads canvg asynchronously", async () => {
+  it.skip("addSvgAsImage loads canvg asynchronously", async () => {
     // gives different results in all browsers
     const doc = jsPDF({
       unit: "px",

@@ -3,11 +3,11 @@
     "target": "esnext",
     "module": "esnext",
     "strict": true,
-    "typeRoots": []
+    "types": ["vitest/globals", "node"],
+    "noEmit": true
   },
   "files": [
     "typescript.spec.ts",
-    "../../../types/index.d.ts",
-    "../../../node_modules/@types/jasmine/index.d.ts"
+    "../../../types/index.d.ts"
   ]
 }

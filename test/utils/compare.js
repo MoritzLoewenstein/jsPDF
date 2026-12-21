@@ -94,12 +94,11 @@ globalVar.comparePdf = function(actual, expectedFile, suite) {
       throw Error("Error loading 'reference/" + expectedFile + "'");
     }
   } catch (error) {
-    fail(error.message);
     globalVar.sendReference(
       "/test/reference/" + expectedFile,
       resetFile(actual.replace(/^\s+|\s+$/g, ""))
     );
-    return;
+    throw error;
   }
   var expected = resetFile(pdf.replace(/^\s+|\s+$/g, ""));
   actual = resetFile(actual.replace(/^\s+|\s+$/g, ""));

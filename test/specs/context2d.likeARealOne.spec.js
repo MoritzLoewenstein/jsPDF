@@ -5,7 +5,7 @@
 
 describe("Module: Context2D: HTML comparison tests", () => {
   beforeAll(loadGlobals);
-  xit("default values like a real 2d-context", () => {
+  it.skip("default values like a real 2d-context", () => {
     var doc = new jsPDF();
 
     var ctx = doc.canvas.getContext("2d");
