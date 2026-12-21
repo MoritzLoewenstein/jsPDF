@@ -1011,6 +1011,19 @@ declare module "jspdf" {
     getImageProperties(
       imageData: string | HTMLImageElement | HTMLCanvasElement | Uint8Array
     ): ImageProperties;
+    processPNG(
+      imageData: Uint8Array | ArrayBuffer,
+      index: number,
+      alias: string | number,
+      compression: ImageCompression
+    ): Omit<ImageProperties, "fileType" | "alias" | "filter"> & {
+      alias: string | number;
+      filter?: string;
+      sMaskBitsPerComponent?: number;
+    };
+    __addimage__: {
+      arrayBufferToBinaryString(bytes: Uint8Array): string;
+    };
 
     // jsPDF plugin: arabic
     processArabic(text: string): string;
@@ -1055,7 +1068,7 @@ declare module "jspdf" {
       func: (jsPDFInstance: jsPDF, pages: number) => number[]
     ): jsPDF;
     getTextDimensions(
-      text: string,
+      text: string | string[] | number,
       options?: {
         font?: string;
         fontSize?: number;
@@ -1323,6 +1336,7 @@ declare module "jspdf" {
         | "xh"
         | "ji"
         | "zu"
+        | (string & {})
     ): jsPDF;
 
     // jsPDF plugin: total_pages
@@ -1358,7 +1372,10 @@ declare module "jspdf" {
     matrixMult(m1: Matrix, m2: Matrix): Matrix;
     unitMatrix: Matrix;
 
-    GState(parameters: GState): GState;
+    GState: {
+      (parameters: GState): GState;
+      new (parameters: GState): GState;
+    };
 
     ShadingPattern(
       type: ShadingPatternType,

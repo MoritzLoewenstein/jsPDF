@@ -235,7 +235,12 @@ import { jsPDF } from "../jspdf.js";
       this.internal.languageSettings.isSubscribed = false;
     }
 
-    if (langCodes[langCode] !== undefined) {
+    if (
+      typeof langCode === "string" &&
+      /^[a-z]{2,3}(-[a-z0-9]{1,8})*$/i.test(langCode) &&
+      (Object.prototype.hasOwnProperty.call(langCodes, langCode) ||
+        Object.prototype.hasOwnProperty.call(langCodes, langCode.split("-")[0].toLowerCase()))
+    ) {
       this.internal.languageSettings.languageCode = langCode;
       if (this.internal.languageSettings.isSubscribed === false) {
         this.internal.events.subscribe("putCatalog", function() {

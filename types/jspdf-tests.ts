@@ -29,6 +29,12 @@ function pubsub() {
 }
 
 function classes() {
+  const doc = new jsPDF();
+  doc.setGState(new doc.GState({ opacity: 0.4 }));
+  doc.getTextDimensions(["first", "second"]);
+  doc.getTextDimensions(123);
+  doc.setLanguage("zh-Hant-TW");
+  doc.processPNG(new Uint8Array(1), 0, "logo", "FAST");
   new GState({});
   new TilingPattern([], 0, 0);
   new ShadingPattern("axial", [], []);
