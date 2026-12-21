@@ -140,8 +140,8 @@ import { jsPDF } from "../jspdf.js";
 
     if (
       fallbackFormat === "RGBA" ||
-      (imageData.data !== undefined &&
-        imageData.data instanceof Uint8ClampedArray &&
+      (ArrayBuffer.isView(imageData.data) &&
+        Object.prototype.toString.call(imageData.data) === "[object Uint8ClampedArray]" &&
         "height" in imageData &&
         "width" in imageData)
     ) {
@@ -667,11 +667,7 @@ import { jsPDF } from "../jspdf.js";
         hash |= 0; // Convert to 32bit integer
       }
     } else if (isArrayBufferView(data)) {
-      const bytes = new Uint8Array(
-        data.buffer,
-        data.byteOffset,
-        data.byteLength
-      );
+      const bytes = byteView(data);
       len = bytes.length;
       for (i = 0; i < len; i++) {
         hash = (hash << 5) - hash + bytes[i];
@@ -782,21 +778,13 @@ import { jsPDF } from "../jspdf.js";
    * @param {Object} object an Object
    * @returns {boolean}
    */
-  var isArrayBufferView = (jsPDFAPI.__addimage__.isArrayBufferView = function(
-    object
-  ) {
-    return (
-      object instanceof Int8Array ||
-      object instanceof Uint8Array ||
-      object instanceof Uint8ClampedArray ||
-      object instanceof Int16Array ||
-      object instanceof Uint16Array ||
-      object instanceof Int32Array ||
-      object instanceof Uint32Array ||
-      object instanceof Float32Array ||
-      object instanceof Float64Array
-    );
-  });
+  const isArrayBufferView = (jsPDFAPI.__addimage__.isArrayBufferView = ArrayBuffer.isView);
+
+  function byteView(view: ArrayBufferView) {
+    return view instanceof Uint8Array
+      ? view
+      : new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+  }
 
   /**
    * Convert Binary String to ArrayBuffer
@@ -832,9 +820,7 @@ import { jsPDF } from "../jspdf.js";
     buffer
   ) {
     var out = "";
-    // There are calls with both ArrayBuffer and already converted Uint8Array or other BufferView.
-    // Do not copy the array if input is already an array.
-    var buf = isArrayBufferView(buffer) ? buffer : new Uint8Array(buffer);
+    const buf = isArrayBufferView(buffer) ? byteView(buffer) : new Uint8Array(buffer);
     for (var i = 0; i < buf.length; i += ARRAY_APPLY_BATCH) {
       // Limit the amount of characters being parsed to prevent overflow.
       // Note that while TextDecoder would be faster, it does not have the same
@@ -954,20 +940,21 @@ import { jsPDF } from "../jspdf.js";
     throw new Error("Pass image bytes as a Uint8Array, not a path or URL.");
   }
 
-  var processImageData = function(imageData, format, alias, compression) {
-    var result, dataAsBinaryString;
-
+  function normalizeImageData(imageData, format?: string) {
+    // Decoders may rely on a local Uint8Array even for iframe or VM inputs.
+    if (isArrayBufferView(imageData)) return byteView(imageData);
     if (
       typeof imageData === "string" &&
       getImageFileTypeByImageData(imageData) === UNKNOWN
     ) {
-      imageData = decodeImageString(imageData);
+      return decodeImageString(imageData);
     }
+    return isDOMElement(imageData) ? getImageDataFromElement(imageData, format) : imageData;
+  }
 
-    if (isDOMElement(imageData)) {
-      imageData = getImageDataFromElement(imageData, format);
-    }
-
+  var processImageData = function(imageData, format, alias, compression) {
+    var result, dataAsBinaryString;
+    imageData = normalizeImageData(imageData, format);
     format = getImageFileTypeByImageData(imageData, format);
     if (!isImageTypeSupported(format)) {
       throw new Error(
@@ -1028,17 +1015,7 @@ import { jsPDF } from "../jspdf.js";
     var image;
     var format;
 
-    if (isDOMElement(imageData)) {
-      imageData = getImageDataFromElement(imageData);
-    }
-
-    if (
-      typeof imageData === "string" &&
-      getImageFileTypeByImageData(imageData) === UNKNOWN
-    ) {
-      imageData = decodeImageString(imageData);
-    }
-
+    imageData = normalizeImageData(imageData);
     format = getImageFileTypeByImageData(imageData);
     if (!isImageTypeSupported(format)) {
       throw new Error(

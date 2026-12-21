@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { runInNewContext } from "node:vm";
 import pkg from "jspdf/package.json" with { type: "json" };
 
 // Even Base64 input and output must work without the legacy globals.
@@ -19,6 +20,23 @@ assert.equal(jsPDF.version, pkg.version);
 const png = readFileSync(
   new URL("reference/images/3channels-8bit.png", import.meta.url),
 );
+const foreign = runInNewContext(
+  "new Uint8Array([9, ...png, 8]).subarray(1, -1)",
+  { png },
+);
+assert.equal(new PDF().getImageProperties(foreign).fileType, "PNG");
+assert.match(
+  new PDF().addImage(foreign, 0, 0, 1, 1).output(),
+  /\/Subtype \/Image/,
+);
+const font = readFileSync(new URL("reference/PTSans.ttf", import.meta.url));
+const fontDoc = new PDF();
+fontDoc.addFont(
+  runInNewContext("new Uint8Array(font)", { font }),
+  "PTSans",
+  "normal",
+);
+assert.deepEqual(fontDoc.getFontList().PTSans, ["normal"]);
 const base64 = png.toString("base64");
 doc.addImage(base64, "PNG", 0, 0, 20, 20);
 doc.addImage(

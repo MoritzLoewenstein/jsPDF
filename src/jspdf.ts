@@ -4955,7 +4955,7 @@ function jsPDF(options) {
     fontWeight,
     encoding
   ) {
-    if (!(fontData instanceof Uint8Array)) {
+    if (!ArrayBuffer.isView(fontData) || Object.prototype.toString.call(fontData) !== "[object Uint8Array]") {
       throw new TypeError("addFont expects TrueType font bytes as a Uint8Array.");
     }
     var encodingOptions = [
