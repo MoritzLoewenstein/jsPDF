@@ -3,7 +3,8 @@ describe("Modules should be loaded", () => {
   it("jsPDF", () => {
     expect(window.jsPDF).toBeDefined();
   });
-  it("canvg", () => {
-    expect(window.Canvg).toBeDefined();
+  it("does not register browser adapters on the core", () => {
+    expect(jsPDF.API).not.toHaveProperty("html");
+    expect(jsPDF.API).not.toHaveProperty("addSvgAsImage");
   });
 });

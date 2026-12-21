@@ -192,23 +192,10 @@ var configuration = {
     deps: ["jspdf"]
   },
 
-  svg: {
-    name: "SVG Plugin",
-    folder: "modules",
-    deps: ["jspdf"]
-  },
-
   viewerpreferences: {
     name: "ViewerPreferences Plugin",
     folder: "modules",
     deps: ["jspdf"]
-  },
-
-  html: {
-    name: "HTML Plugin",
-    folder: "modules",
-    description: "",
-    deps: ["jspdf", "context2d", "annotations"]
   },
 
   ttffont: {

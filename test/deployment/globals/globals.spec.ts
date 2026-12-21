@@ -6,7 +6,9 @@ describe("globals are defined", () => {
   it("TextField", () => {
     expect(TextField).toBeDefined();
   });
-  it("canvg", () => {
-    expect(Canvg).toBeDefined();
+  it("does not install browser dependency globals", () => {
+    for (const name of ["canvg", "html2canvas", "DOMPurify"]) {
+      expect(window).not.toHaveProperty(name);
+    }
   });
 });

@@ -1,22 +1,15 @@
-/* global jsPDF, loadBinaryResource */
+import { addSvgAsImage } from "jspdf/svg";
+
 describe("Module: svg", function() {
-  if (
-    (typeof isNode !== "undefined" && isNode) ||
-    navigator.userAgent.indexOf("Chrome") < 0
-  ) {
-    return;
-  }
   beforeAll(loadGlobals);
-  it.skip("addSvgAsImage loads canvg asynchronously", async () => {
-    // gives different results in all browsers
-    const doc = jsPDF({
-      unit: "px",
-      format: [900, 500],
-      orientation: "l",
-      floatPrecision: 2
-    });
-    const svg = loadBinaryResource("reference/piechart.svg");
-    await doc.addSvgAsImage(svg, 0, 0, 815, 481);
-    comparePdf(doc.output(), "addSvgAsImage.pdf", "svg");
+  it("renders SVG pixels and transparency without registering a document method", async () => {
+    const doc = new window.jspdf.jsPDF();
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="1"><rect width="1" height="1" fill="red"/></svg>';
+    await addSvgAsImage(doc, svg, { x: 1, y: 2, width: 2, height: 1, alias: "red", compression: "NONE" });
+    expect(doc).not.toHaveProperty("addSvgAsImage");
+    const pdf = doc.output();
+    expect(pdf).toContain("stream\n\xff\x00\x00");
+    expect(pdf).toContain("stream\n\xff\x00\nendstream");
+    expect(pdf).toContain("/SMask");
   });
 });

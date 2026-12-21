@@ -1,7 +1,3 @@
-import * as canvg from "canvg";
-import DOMPurify from "dompurify";
-import html2canvas from "html2canvas";
-
 function script(src) {
   return new Promise((resolve, reject) => {
     const tag = document.createElement("script");
@@ -12,7 +8,6 @@ function script(src) {
   });
 }
 
-Object.assign(window, { canvg, DOMPurify, html2canvas });
 const mode = import.meta.env.MODE;
 if (mode !== "webworker" && mode !== "typescript") {
   if (mode === "globals") await script("/dist/jspdf.iife.js");

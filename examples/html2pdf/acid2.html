@@ -97,15 +97,15 @@
     </style>
   <link rel="appendix stylesheet" href="data:text/css,.picture%20%7B%20background%3A%20none%3B%20%7D"> <!-- this stylesheet should be applied by default -->
   
-	<script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
-	<script src='../../dist/jspdf.debug.js'></script>
-	<script>
-	function onLoad() {
+	<script type="module">
+		import { jsPDF } from "jspdf";
+		import { renderHtml } from "jspdf/html";
+	window.onload = function() {
 	window.setTimeout (function () {
         document.body.style.width = 400 + 'px';
 		
 		var pdf = new jsPDF('p', 'pt', 'letter');
-			pdf.html(document.body, {callback: function(pdf) {
+			renderHtml(pdf, document.body, {callback: function(pdf) {
                 var iframe = document.createElement('iframe');
                 iframe.setAttribute('style','position:fixed;right:0; top:0; bottom:0; height:100%; width:500px');
                 document.body.appendChild(iframe);
@@ -116,7 +116,7 @@
 	}
     </script>
  </head>
- <body onload="onLoad()">
+ <body>
  <div style="margin: 70px;"></div>
 <div class="picture">
     <p><table><tr><td></table><p class="bad"> <!-- <table> closes <p> per the HTML4 DTD -->

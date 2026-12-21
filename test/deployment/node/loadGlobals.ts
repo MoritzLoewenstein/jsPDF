@@ -1,10 +1,8 @@
 /* eslint-disable no-unused-vars */
 
-import { Canvg } from "canvg";
 import * as jsPDF from "../../../dist/jspdf.es.js";
 
 global.loadGlobals = function() {
-  global.Canvg = Canvg;
   global.jsPDF = jsPDF.jsPDF;
   global.AcroForm = jsPDF.AcroForm;
   global.ChoiceField = jsPDF.AcroFormChoiceField;

@@ -105,7 +105,7 @@ For reporting security vulnerabilities, please see [SECURITY.md](https://github.
 
 `doc.toUint8Array()` synchronously returns a fresh copy of the PDF bytes. It replaces `save()` and
 `output("save")`. The application decides whether to write, download, upload or transfer the bytes.
-After `html()` finishes, call `toUint8Array()` on the document in its callback instead of using `worker.save()`.
+After `await renderHtml(doc, markup)`, use `doc.toUint8Array()` instead of `worker.save()`.
 
 Replace `loadFile()`, `loadImageFile()` and `allowFsRead` with application code that validates paths or URLs
 before reading them. Use `readFile` in Node or `new Uint8Array(await response.arrayBuffer())` after a successful
@@ -114,24 +114,38 @@ For original image fidelity, prefer the encoded bytes over a decoded DOM image, 
 and requires same-origin or CORS permission. HTML and SVG rendering can still load external resources.
 
 Pass TrueType bytes directly to `doc.addFont(bytes, family, style)`. The virtual file system has been removed.
-For HTML use `doc.html(markup, { fontFaces: [{ family, src: bytes }] })`. The browser still needs a matching
+For HTML use `renderHtml(doc, markup, { fontFaces: [{ family, src: bytes }] })`. The browser still needs a matching
 CSS font for layout. Regenerate old font converter scripts or decode their base64 before calling `addFont`.
 
-### Optional dependencies
+### Optional browser features
 
-`html()` uses `html2canvas` and also `dompurify` for HTML strings. `addSvgAsImage()` uses `canvg`.
-jsPDF checks for `window.html2canvas`, `window.DOMPurify` and `window.canvg` before importing the
-corresponding package dynamically. The browser script does not install those globals. If you use these
-features without a bundler, supply the globals or an import map for the packages.
+The `jspdf` entry point works in Node, browsers and workers. It includes PNG support (`fast-png`)
+and synchronous compression (`fflate`). HTML and SVG are separate ES modules with optional peers.
+Install only the peers for the features you import. Neither module adds methods to `jsPDF`.
 
-jsPDF ships TypeScript declarations. Bundlers such as Vite and Webpack can split dynamic imports into
-separate chunks. Webpack is not required to build or use jsPDF.
-
-You can add jsPDF to your meteor-project as follows:
-
+```sh
+npm install html2canvas dompurify  # jspdf/html
+npm install canvg                  # jspdf/svg
 ```
-meteor add jspdf:core
+
+```js
+import { jsPDF } from "jspdf";
+import { renderHtml } from "jspdf/html";
+import { addSvgAsImage } from "jspdf/svg";
+
+const doc = new jsPDF();
+await renderHtml(doc, "<h1>Report</h1>", { x: 10, y: 10 });
+await addSvgAsImage(doc, '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg>', {
+  x: 10, y: 50, width: 20, height: 20
+});
+const bytes = doc.toUint8Array();
 ```
+
+Replace `doc.html(source, options)` with `renderHtml(doc, source, options)` and
+`doc.addSvgAsImage(...)` with the options-based call above. HTML strings are sanitized with DOMPurify.
+SVG is rasterized as PNG with transparency. Both helpers require a browser DOM. To load a feature
+on demand, use `const { renderHtml } = await import("jspdf/html")`. For a classic script document,
+import the helpers separately using a bundler or import map. They do not look up browser globals.
 
 ### Runtime requirements
 

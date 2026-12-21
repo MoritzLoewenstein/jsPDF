@@ -71,12 +71,11 @@
 
 	</div>
 
-	<script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
-	<script src='../../dist/jspdf.debug.js'></script>
-
-	<script>
+	<script type="module">
+		import { jsPDF } from "jspdf";
+		import { renderHtml } from "jspdf/html";
 		var pdf = new jsPDF('p', 'pt', 'letter');
-		pdf.html(document.getElementById('html'), {
+		renderHtml(pdf, document.getElementById('html'), {
 			callback: function (pdf) {
 				var iframe = document.createElement('iframe');
 				iframe.setAttribute('style', 'position:absolute;right:0; top:0; bottom:0; height:100%; width:500px');

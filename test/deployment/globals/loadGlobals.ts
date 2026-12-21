@@ -1,5 +1,5 @@
 window.loadGlobals = function loadGlobals() {
-  if (window.jsPDF && window.Canvg) {
+  if (window.jsPDF) {
     return;
   }
   const jsPDF = window.jspdf;
@@ -16,5 +16,4 @@ window.loadGlobals = function loadGlobals() {
   window.TextField = jsPDF.AcroFormTextField;
   window.PasswordField = jsPDF.AcroFormPasswordField;
   window.Appearance = jsPDF.AcroFormAppearance;
-  window.Canvg = window.canvg.Canvg;
 };

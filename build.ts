@@ -15,8 +15,7 @@ writeFileSync("generated/src/license.js", banner);
 
 for (const target of ["es", "iife"]) {
   const script = target === "iife";
-  const external = Object.keys(pkg.optionalDependencies);
-  if (!script) external.push(...Object.keys(pkg.dependencies));
+  const external = script ? [] : Object.keys(pkg.dependencies);
   for (const min of [false, true]) {
     await build({
       configFile: false,
@@ -49,3 +48,22 @@ for (const target of ["es", "iife"]) {
     });
   }
 }
+
+await build({
+  configFile: false,
+  build: {
+    target: "es2022",
+    emptyOutDir: false,
+    sourcemap: true,
+    minify: false,
+    lib: {
+      entry: { html: "src/modules/html.ts", svg: "src/modules/svg.ts" },
+      formats: ["es"],
+      fileName: (_, name) => `jspdf.${name}.js`,
+    },
+    rolldownOptions: {
+      external: Object.keys(pkg.peerDependencies),
+      output: { banner, comments: { legal: true } },
+    },
+  },
+});

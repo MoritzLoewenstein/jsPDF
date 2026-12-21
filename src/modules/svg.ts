@@ -22,109 +22,26 @@
  * ====================================================================
  */
 
-import { jsPDF } from "../jspdf.js";
+import { Canvg } from "canvg";
+import type { jsPDF } from "jspdf";
+import type { SVGOptions } from "jspdf/svg";
 
-/**
- * jsPDF SVG plugin
- *
- * @name svg
- * @module
- */
-(function(jsPDFAPI) {
-  "use strict";
-
-  function loadCanvg() {
-    return (function() {
-      if (globalThis["canvg"]) {
-        return Promise.resolve(globalThis["canvg"]);
-      }
-
-      return import("canvg");
-    })()
-      .catch(function(e) {
-        return Promise.reject(new Error("Could not load canvg: " + e));
-      })
-      .then(function(canvg) {
-        return canvg.default ? canvg.default : canvg;
-      });
+/** Rasterize an SVG into a PDF image, retaining its transparent background. */
+export async function addSvgAsImage(doc: jsPDF, svg: string, options: SVGOptions) {
+  const { x, y, width, height, alias, compression, rotation } = options;
+  if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+    throw new RangeError("Expected finite SVG coordinates and positive dimensions.");
   }
-
-  /**
-   * Parses SVG XML and saves it as image into the PDF.
-   *
-   * Depends on canvas-element and canvg
-   *
-   * @name addSvgAsImage
-   * @public
-   * @function
-   * @param {string} SVG-Data as Text
-   * @param {number} x Coordinate (in units declared at inception of PDF document) against left edge of the page
-   * @param {number} y Coordinate (in units declared at inception of PDF document) against upper edge of the page
-   * @param {number} width of SVG-Image (in units declared at inception of PDF document)
-   * @param {number} height of SVG-Image (in units declared at inception of PDF document)
-   * @param {string} alias of SVG-Image (if used multiple times)
-   * @param {string} compression of the generated JPEG, can have the values 'NONE', 'FAST', 'MEDIUM' and 'SLOW'
-   * @param {number} rotation of the image in degrees (0-359)
-   *
-   * @returns jsPDF jsPDF-instance
-   */
-  jsPDFAPI.addSvgAsImage = function(
-    svg,
-    x,
-    y,
-    w,
-    h,
-    alias,
-    compression,
-    rotation
-  ) {
-    if (isNaN(x) || isNaN(y)) {
-      console.error("jsPDF.addSvgAsImage: Invalid coordinates", arguments);
-      throw new Error("Invalid coordinates passed to jsPDF.addSvgAsImage");
-    }
-
-    if (isNaN(w) || isNaN(h)) {
-      console.error("jsPDF.addSvgAsImage: Invalid measurements", arguments);
-      throw new Error(
-        "Invalid measurements (width and/or height) passed to jsPDF.addSvgAsImage"
-      );
-    }
-
-    var canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    var ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#fff"; /// set white fill style
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    var options = {
-      ignoreMouse: true,
-      ignoreAnimation: true,
-      ignoreDimensions: true
-    };
-    var doc = this;
-    return loadCanvg()
-      .then(
-        function(canvg) {
-          return canvg.fromString(ctx, svg, options);
-        },
-        function() {
-          return Promise.reject(new Error("Could not load canvg."));
-        }
-      )
-      .then(function(instance) {
-        return instance.render(options);
-      })
-      .then(function() {
-        doc.addImage(
-          canvas.toDataURL("image/jpeg", 1.0),
-          x,
-          y,
-          w,
-          h,
-          compression,
-          rotation
-        );
-      });
-  };
-})(jsPDF.API);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(width);
+  canvas.height = Math.ceil(height);
+  const renderer = Canvg.fromString(canvas.getContext("2d"), svg, {
+    ignoreMouse: true,
+    ignoreAnimation: true,
+    ignoreDimensions: true,
+    scaleWidth: canvas.width,
+    scaleHeight: canvas.height
+  });
+  await renderer.render();
+  doc.addImage(canvas, "PNG", x, y, width, height, alias, compression, rotation);
+}

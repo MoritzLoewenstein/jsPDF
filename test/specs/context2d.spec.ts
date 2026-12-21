@@ -1,4 +1,4 @@
-/* global Canvg, describe, it, xit, jsPDF, comparePdf, loadBinaryResource, loadGlobals, isNode */
+import { Canvg } from "canvg";
 /**
  * Standard spec tests
  */
