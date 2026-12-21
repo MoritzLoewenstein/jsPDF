@@ -6,3 +6,4 @@ coverage/
 .vitest/
 examples/vite/dist/
 npm-debug.log
+.amp/portals/

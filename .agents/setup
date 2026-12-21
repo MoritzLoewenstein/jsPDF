@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+toolchain="node $(node --version), npm $(npm --version)"
+echo "Preparing jsPDF with $toolchain"
+
+# npm ci deletes node_modules even on a warm snapshot. Keep the stamp inside
+# the installation so a clean checkout or a manual npm ci invalidates it.
+install_dependencies() {
+  local dir=$1 stamp="$1/node_modules/.amp-install" inputs
+  inputs=$(sha256sum "$dir/package.json" "$dir/package-lock.json")
+  if [[ -f $stamp && $(<"$stamp") == "$toolchain $inputs" ]] &&
+    npm ls --prefix "$dir" --depth=0 >/dev/null; then
+    echo "Reusing $dir/node_modules"
+    return
+  fi
+
+  echo "Installing $dir dependencies"
+  npm ci --prefix "$dir" --prefer-offline --no-audit --no-fund
+  printf '%s\n' "$toolchain $inputs" > "$stamp"
+}
+
+time install_dependencies .
+time install_dependencies examples/vite
+
+if [[ -x node_modules/.bin/playwright ]]; then
+  echo "Preparing Playwright Chromium headless shell"
+  time node_modules/.bin/playwright install chromium --only-shell
+elif [[ -d node_modules/karma-chrome-launcher ]]; then
+  # The older Karma fixtures use Liberation's line heights. Keep these fonts
+  # local to Karma so snapshots upgraded to Playwright don't inherit them.
+  fonts=node_modules/.cache/karma-fonts
+  if [[ ! -d $fonts/usr/share/fonts ]]; then
+    echo "Preparing Karma reference fonts"
+    mkdir -p "$fonts"
+    time (
+      cd "$fonts"
+      apt-get download fonts-liberation
+      dpkg-deb -x fonts-liberation_*.deb .
+      rm fonts-liberation_*.deb
+    )
+  fi
+  # Karma resolves google-chrome on npm's PATH.
+  chrome=("$HOME"/.agent-browser/browsers/chrome-*/chrome)
+  test -x "${chrome[0]}"
+  printf '#!/usr/bin/env bash\nexport XDG_DATA_HOME=%q\nexec %q "$@"\n' \
+    "$PWD/$fonts/usr/share" "${chrome[0]}" > "$fonts/google-chrome"
+  install -m 755 "$fonts/google-chrome" node_modules/.bin/google-chrome
+fi
