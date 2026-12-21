@@ -32,7 +32,7 @@ describe("Module: JPEG EXIF orientation", function() {
     return "\xff\xc0" + u16be(body.length + 2) + body;
   }
 
-  function jpegWithOrientation(orientation, width, height, littleEndian) {
+  function jpegWithOrientation(orientation, width, height, littleEndian?: boolean) {
     var app =
       orientation == null
         ? jfifApp0()
@@ -61,7 +61,7 @@ describe("Module: JPEG EXIF orientation", function() {
     });
   }
 
-  function validJpegWithOrientation(orientation, littleEndian) {
+  function validJpegWithOrientation(orientation, littleEndian?: boolean) {
     var binary = loadBinaryResource("reference/jpeg-exif-corners.jpg", true);
     if (orientation == null) {
       return binary;

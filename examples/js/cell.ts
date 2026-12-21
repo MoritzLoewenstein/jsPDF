@@ -9,8 +9,7 @@ var generateData = function(amount) {
     vlt: "0"
   };
   for (var i = 0; i < amount; i += 1) {
-    data.id = (i + 1).toString();
-    result.push(Object.assign({}, data));
+    result.push({ ...data, id: (i + 1).toString() });
   }
   return result;
 };

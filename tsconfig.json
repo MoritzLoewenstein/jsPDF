@@ -3,11 +3,12 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "es2022",
-    "types": ["node", "vite/client"],
+    "types": ["node", "vite/client", "vitest/globals"],
+    "moduleDetection": "force",
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "strict": false,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "*.ts"]
+  "include": ["src/**/*.ts", "*.ts", "test/**/*.ts", "examples/**/*.ts"]
 }

@@ -316,7 +316,7 @@ describe("Module: Acroform Unit Test", function() {
     expect(listbox.getOptions()).toEqual(["c", "a", "d", "f", "b", "s", ""]);
 
     listbox.setOptions(["c", "a", "d", "f", "b", "s"]);
-    expect(listbox.getOptions("")).toEqual(["c", "a", "d", "f", "b", "s"]);
+    expect(listbox.getOptions()).toEqual(["c", "a", "d", "f", "b", "s"]);
   });
 
   it("AcroFormChoiceField sort", function() {

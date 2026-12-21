@@ -22,6 +22,7 @@ for (var i = 1; i <= 12; i++) {
 
 // You wouldn't normally call this - this is just to make the
 // demo not look broken as we've disabled auto update.
-if (jsPDFEditor !== undefined) {
+declare const jsPDFEditor: { update(skipEval: boolean): void };
+if (typeof jsPDFEditor !== "undefined") {
   jsPDFEditor.update(true);
 }

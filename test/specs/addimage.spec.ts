@@ -122,7 +122,7 @@ describe("Module: addimage", () => {
         20,
         explicit ? "second" : undefined
       );
-      const images = Object.values(doc.internal.collections.addImage_images);
+      const images = Object.values<{ data: string }>(doc.internal.collections.addImage_images);
       expect(images.length).toEqual(expectedCount);
       expect((doc.output().match(/\/Subtype \/Image\b/g) || []).length).toEqual(
         expectedCount
@@ -183,7 +183,7 @@ describe("Module: addimage", () => {
       ctx.putImageData(image, 0, 0);
 
       var imageElement = document.createElement("img");
-      imageElement.setAttribute("src", canvas.toDataURL(), canvas.toDataURL());
+      imageElement.setAttribute("src", canvas.toDataURL());
 
       expect(function() {
         doc.addImage(imageElement, 10, 10);

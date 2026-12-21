@@ -1,3 +1,8 @@
+declare const require: {
+  config(options: { baseUrl: string; paths: Record<string, string> }): void;
+  (names: string[], callback: (library: typeof jspdf, svg: typeof import("canvg")) => void): void;
+};
+
 require.config({
   baseUrl: "/base",
   paths: {
@@ -12,7 +17,7 @@ window.loadGlobals = function loadGlobals() {
     return;
   }
 
-  return new Promise(function(resolve) {
+  return new Promise<void>(function(resolve) {
     require(["jspdf/jspdf.umd", "canvg"], function(jsPDF, canvg) {
       window.jsPDF = jsPDF.jsPDF;
       window.AcroForm = jsPDF.AcroForm;

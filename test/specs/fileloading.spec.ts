@@ -72,6 +72,7 @@ if (typeof isNode !== "undefined" && isNode) {
       const doc = jsPDF();
       doc.allowFsRead = undefined;
       process.permission = {
+        drop: vi.fn(),
         has: (perm, url) => perm === "fs.read" && url === absSuccess
       };
 
@@ -83,6 +84,7 @@ if (typeof isNode !== "undefined" && isNode) {
       const doc = jsPDF();
       doc.allowFsRead = undefined;
       process.permission = {
+        drop: vi.fn(),
         has: () => false
       };
 
@@ -96,6 +98,7 @@ if (typeof isNode !== "undefined" && isNode) {
       doc.allowFsRead = undefined;
       const allowedDir = path.resolve("./test/reference/");
       process.permission = {
+        drop: vi.fn(),
         has: (perm, url) => perm === "fs.read" && url.startsWith(allowedDir)
       };
 

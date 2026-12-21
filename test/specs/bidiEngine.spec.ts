@@ -1,6 +1,6 @@
 /* global describe, beforeAll, it, expect, jsPDF */
 describe("Lib: Bidi Engine", function() {
-  var options = {
+  var options: Record<string, boolean> = {
     isInputVisual: true,
     isSymmetricSwapping: true,
     isInputRtl: false,

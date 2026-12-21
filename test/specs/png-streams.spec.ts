@@ -1,7 +1,7 @@
 import { encode } from "fast-png";
 import { unzlibSync } from "fflate";
 
-const bytes = (value) => Uint8Array.from(value, (c) => c.charCodeAt(0));
+const bytes = (value: string) => Uint8Array.from(value, (c) => c.charCodeAt(0));
 const inflate = (value) => [...unzlibSync(bytes(value))];
 
 describe("PNG image streams", () => {

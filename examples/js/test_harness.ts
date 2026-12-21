@@ -10,7 +10,7 @@
  * An easy way to view PDF and PDF source code side by side.
  */
 var pdf_test_harness_init = function(pdf, message) {
-  var harness = new pdf_test_harness();
+  var harness = new pdf_test_harness(pdf);
 
   var body = document.body;
   body.style.display = "flex";

@@ -1,4 +1,12 @@
 /* global ace, $, PDFObject, pdf, doc */
+declare const ace: { edit(id: string): any };
+declare const $: {
+  (element: string | Document): any;
+  get(url: string, callback: (source: string) => void, type: string): any;
+};
+declare const PDFObject: { embed(source: string | URL, selector: string, options?: object): void };
+declare const doc: import("jspdf").jsPDF;
+declare const pdf: import("jspdf").jsPDF;
 /**
  * jsPDFEditor
  * @return {[type]} [description]
@@ -76,7 +84,8 @@ var jsPDFEditor = (function() {
     $.get(
       "generated/examples/js/" + $("#template").val(),
       function(response) {
-        editor.setValue(response);
+        // Vite appends an inline source map when serving JavaScript as text.
+        editor.setValue(response.replace(/^\/\/# sourceMappingURL=data:.*$/m, ""));
         editor.gotoLine(0);
 
         // If autorefresh isn't on, then force it when we change examples
@@ -127,7 +136,7 @@ var jsPDFEditor = (function() {
       eval(
         "try{" +
           editor.getValue() +
-          "} catch(e) { console.error(e.message,e.stack,e); }"
+          "\n} catch(e) { console.error(e.message,e.stack,e); }"
       );
 
       var file = demos[$("#template").val()];
@@ -171,13 +180,13 @@ var jsPDFEditor = (function() {
      * @param  {boolean} skipEval If true, will skip evaluation of the code
      * @return
      */
-    update: function(skipEval) {
+    update: function(skipEval = false) {
       setTimeout(function() {
         if (!skipEval) {
           eval(
             "try{" +
               editor.getValue() +
-              "} catch(e) { console.error(e.message,e.stack,e); }"
+              "\n} catch(e) { console.error(e.message,e.stack,e); }"
           );
         }
         if (typeof doc !== "undefined")

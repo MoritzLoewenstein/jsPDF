@@ -868,7 +868,7 @@ describe("Context2D: standard tests", () => {
   }
 
   it("context2d: fillText paints right-to-left text in visual order", () => {
-    const painted = (text, direction) => {
+    const painted = (text: string, direction?: string) => {
       const doc = new jsPDF();
       if (direction) {
         doc.context2d.direction = direction;

@@ -97,8 +97,7 @@ function demoMetadata() {
 
 function demoUserInput() {
   var name = prompt("What is your name?");
-  var multiplier = prompt("Enter a number:");
-  multiplier = parseInt(multiplier);
+  var multiplier = parseInt(prompt("Enter a number:"), 10);
 
   var doc = new jsPDF();
   doc.setFontSize(22);
@@ -224,7 +223,7 @@ function demoImages() {
         pending: true
       };
 
-    img.onError = function() {
+    img.onerror = function() {
       throw new Error('Cannot load image: "' + url + '"');
     };
     img.onload = function() {

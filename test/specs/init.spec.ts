@@ -88,7 +88,7 @@ describe("Core: Initialization Options", () => {
   });
 
   if (global.isNode !== true) {
-    const createPopupWindow = () => {
+    const createPopupWindow = (): { document: Document; PDFObject?: { embed: ReturnType<typeof vi.fn> } } => {
       const popupDocument = document.implementation.createHTMLDocument("");
 
       return {

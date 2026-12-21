@@ -1,7 +1,7 @@
 /* global describe, it, jsPDF, comparePdf */
 
 const render = (markup, opts = {}) =>
-  new Promise(resolve => {
+  new Promise<import("jspdf").jsPDF>(resolve => {
     const doc = jsPDF({ floatPrecision: 2 });
 
     doc.html(markup, { ...opts, callback: resolve });
