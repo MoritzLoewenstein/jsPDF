@@ -201,12 +201,7 @@ import { atob } from "../libs/AtobBtoa.js";
   var putImage = function(image) {
     var out = this.internal.write;
     var putStream = this.internal.putStream;
-    var getFilters = this.internal.getFilters;
-
-    var filter = getFilters();
-    while (filter.indexOf("FlateEncode") !== -1) {
-      filter.splice(filter.indexOf("FlateEncode"), 1);
-    }
+    const filters = this.internal.getFilters().filter(name => name !== "FlateEncode");
 
     image.objectId = this.internal.newObject();
 
@@ -280,6 +275,7 @@ import { atob } from "../libs/AtobBtoa.js";
 
     putStream({
       data: image.data,
+      filters,
       additionalKeyValues: additionalKeyValues,
       alreadyAppliedFilters: alreadyAppliedFilters,
       objectId: image.objectId
@@ -312,6 +308,7 @@ import { atob } from "../libs/AtobBtoa.js";
       //putStream(zlib.compress(img['pal']));
       putStream({
         data: arrayBufferToBinaryString(new Uint8Array(image.palette)),
+        filters,
         objectId: objId
       });
       out("endobj");
