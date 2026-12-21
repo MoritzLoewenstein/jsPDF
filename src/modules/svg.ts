@@ -23,8 +23,6 @@
  */
 
 import { jsPDF } from "../jspdf.js";
-import { console } from "../libs/console.js";
-import { globalObject } from "../libs/globalObject.js";
 
 /**
  * jsPDF SVG plugin
@@ -37,8 +35,8 @@ import { globalObject } from "../libs/globalObject.js";
 
   function loadCanvg() {
     return (function() {
-      if (globalObject["canvg"]) {
-        return Promise.resolve(globalObject["canvg"]);
+      if (globalThis["canvg"]) {
+        return Promise.resolve(globalThis["canvg"]);
       }
 
       return import("canvg");

@@ -33,7 +33,6 @@
  */
 
 import { jsPDF } from "../jspdf.js";
-import { atob } from "../libs/AtobBtoa.js";
 
 (function(jsPDFAPI) {
   "use strict";

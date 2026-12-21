@@ -9,7 +9,6 @@
 
 import { jsPDF } from "../jspdf.js";
 import { RGBColor } from "../libs/rgbcolor.js";
-import { console } from "../libs/console.js";
 import {
   buildFontFaceMap,
   parseFontFamily,

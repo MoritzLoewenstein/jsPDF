@@ -29,8 +29,6 @@
 
 "use strict";
 
-import { console } from "./console.js";
-
 function GifWriter(buf, width, height, gopts) {
   var p = 0;
 

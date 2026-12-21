@@ -96,15 +96,12 @@ describe("Core: Initialization Options", () => {
       };
     };
 
-    it.skip("should open a new window", () => {
-      if (navigator.userAgent.indexOf("Trident") !== -1) {
-        console.warn("Skipping IE for new window test");
-        return;
-      }
-      const doc = jsPDF();
-      doc.text(10, 10, "This is a test");
-      doc.output("dataurlnewwindow");
-      // expect(doc.output('dataurlnewwindow').Window).toEqual(expect.any(Function))
+    it("propagates popup errors without showing an alert", () => {
+      const error = new Error("Popup unavailable");
+      vi.spyOn(window, "open").mockImplementation(() => { throw error; });
+      const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+      expect(() => jsPDF().output("dataurlnewwindow")).toThrow(error);
+      expect(alert).not.toHaveBeenCalled();
     });
 
     it("should safely render dataurlnewwindow content with attacker controlled filenames", () => {

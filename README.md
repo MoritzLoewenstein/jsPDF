@@ -135,10 +135,11 @@ meteor add jspdf:core
 
 ### Runtime requirements
 
-jsPDF targets ES2022 and uses native APIs including `atob`, `btoa` and typed arrays. Blob output
-requires `Blob`, and object URLs require `URL.createObjectURL`. In a worker, use `doc.output("arraybuffer")`
-and send the result to the main thread for download. HTML rendering, SVG rasterization and opening
-viewer windows require a browser DOM.
+jsPDF targets ES2022. Importing jsPDF and generating PDF bytes do not require Base64 globals.
+Base64 image input uses `atob`, and data URL output uses `btoa`. Blob output requires `Blob`,
+and object URLs require `URL.createObjectURL`. In a worker, send `doc.toUint8Array()` to the main
+thread for download. HTML rendering, SVG rasterization and viewer windows require a browser DOM.
+`output()` propagates errors to the caller instead of displaying an alert.
 
 ### Measuring text
 

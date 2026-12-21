@@ -5,8 +5,6 @@
  *
  */
 
-import { console } from "./console.js";
-
 function BmpDecoder(buffer, is_with_alpha) {
   this.pos = 0;
   this.buffer = buffer;

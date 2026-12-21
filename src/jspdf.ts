@@ -1,9 +1,6 @@
 /* eslint-disable no-console */
 
-import { globalObject } from "./libs/globalObject.js";
 import { RGBColor } from "./libs/rgbcolor.js";
-import { btoa } from "./libs/AtobBtoa.js";
-import { console } from "./libs/console.js";
 import { PDFSecurity } from "./libs/pdfsecurity.js";
 import { toPDFName } from "./libs/pdfname.js";
 import type * as PDF from "jspdf";
@@ -77,9 +74,7 @@ function PubSub(context) {
         try {
           sub[0].apply(context, args);
         } catch (ex) {
-          if (globalObject.console) {
-            console.error("jsPDF PubSub Error", ex.message, ex);
-          }
+          console.error("jsPDF PubSub Error", ex.message, ex);
         }
         if (sub[1]) tokens.push(token);
       }
@@ -2495,30 +2490,6 @@ function jsPDF(options) {
     });
   };
 
-  var SAFE = function __safeCall(fn) {
-    fn.foo = function __safeCallWrapper() {
-      try {
-        return fn.apply(this, arguments);
-      } catch (e) {
-        var stack = e.stack || "";
-        if (~stack.indexOf(" at ")) stack = stack.split(" at ")[1];
-        var m =
-          "Error in function " +
-          stack.split("\n")[0].split("<")[0] +
-          ": " +
-          e.message;
-        if (globalObject.console) {
-          globalObject.console.error(m, e);
-          if (globalObject.alert) alert(m);
-        } else {
-          throw new Error(m);
-        }
-      }
-    };
-    fn.foo.bar = fn;
-    return fn.foo;
-  };
-
   var to8bitStream = function(text, flags) {
     /**
      * PDF 1.3 spec:
@@ -3081,10 +3052,7 @@ function jsPDF(options) {
    * @memberof jsPDF#
    * @name output
    */
-  var output = (API.output = API.__private__.output = SAFE(function output(
-    type,
-    options
-  ) {
+  var output = (API.output = API.__private__.output = function output(type, options) {
     options = options || {};
 
     if (typeof options === "string") {
@@ -3104,22 +3072,8 @@ function jsPDF(options) {
         return getBlob(buildDocument());
       case "bloburi":
       case "bloburl":
-        // Developer is responsible of calling revokeObjectURL
-        if (
-          typeof globalObject.URL !== "undefined" &&
-          typeof globalObject.URL.createObjectURL === "function"
-        ) {
-          return (
-            (globalObject.URL &&
-              globalObject.URL.createObjectURL(getBlob(buildDocument()))) ||
-            void 0
-          );
-        } else {
-          console.warn(
-            "bloburl is not supported by your system, because URL.createObjectURL is not supported by your browser."
-          );
-        }
-        break;
+        // The caller owns the URL and must revoke it when finished.
+        return URL.createObjectURL(getBlob(buildDocument()));
       case "datauristring":
       case "dataurlstring":
         var dataURI = "";
@@ -3136,9 +3090,7 @@ function jsPDF(options) {
           dataURI
         );
       case "pdfobjectnewwindow":
-        if (
-          Object.prototype.toString.call(globalObject) === "[object Window]"
-        ) {
+        if (typeof window !== "undefined") {
           var pdfObjectUrl =
             "https://cdnjs.cloudflare.com/ajax/libs/pdfobject/2.1.1/pdfobject.min.js";
           var useDefaultPdfObjectUrl = !options.pdfObjectUrl;
@@ -3147,7 +3099,7 @@ function jsPDF(options) {
             pdfObjectUrl = options.pdfObjectUrl;
           }
 
-          var nW = globalObject.open();
+          var nW = globalThis.open();
 
           if (nW !== null) {
             var initializedPdfObjectWindow = initializeNewWindow(nW);
@@ -3165,7 +3117,10 @@ function jsPDF(options) {
             }
 
             pdfObjectScript.onload = function() {
-              nW.PDFObject.embed(scope.output("dataurlstring"), options);
+              const { PDFObject } = nW as Window & {
+                PDFObject: { embed(url: string, options: object): void };
+              };
+              PDFObject.embed(scope.output("dataurlstring"), options);
             };
 
             initializedPdfObjectWindow.body.appendChild(pdfObjectScript);
@@ -3177,11 +3132,9 @@ function jsPDF(options) {
           );
         }
       case "pdfjsnewwindow":
-        if (
-          Object.prototype.toString.call(globalObject) === "[object Window]"
-        ) {
+        if (typeof window !== "undefined") {
           var pdfJsUrl = options.pdfJsUrl || "examples/PDF.js/web/viewer.html";
-          var PDFjsNewWindow = globalObject.open();
+          var PDFjsNewWindow = globalThis.open();
 
           if (PDFjsNewWindow !== null) {
             var initializedPdfJsWindow = initializeNewWindow(PDFjsNewWindow);
@@ -3216,10 +3169,8 @@ function jsPDF(options) {
           );
         }
       case "dataurlnewwindow":
-        if (
-          Object.prototype.toString.call(globalObject) === "[object Window]"
-        ) {
-          var dataURLNewWindow = globalObject.open();
+        if (typeof window !== "undefined") {
+          var dataURLNewWindow = globalThis.open();
           if (dataURLNewWindow !== null) {
             var initializedDataUrlWindow = initializeNewWindow(
               dataURLNewWindow
@@ -3232,24 +3183,22 @@ function jsPDF(options) {
             initializedDataUrlWindow.body.appendChild(dataUrlFrame);
             dataURLNewWindow.document.title = options.filename;
           }
-          if (dataURLNewWindow || typeof globalObject.safari === "undefined")
-            return dataURLNewWindow;
+          return dataURLNewWindow;
         } else {
           throw new Error(
             "The option dataurlnewwindow just works in a browser-environment."
           );
         }
-        break;
       case "datauri":
       case "dataurl":
-        return (globalObject.document.location.href = this.output(
+        return (globalThis.document.location.href = this.output(
           "datauristring",
           options
         ));
       default:
         return null;
     }
-  }));
+  });
 
   /**
    * Used to see if a supplied hotfix was requested when the pdf instance was created.

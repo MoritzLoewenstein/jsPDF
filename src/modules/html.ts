@@ -9,7 +9,6 @@
 
 import { jsPDF } from "../jspdf.js";
 import { normalizeFontFace } from "../libs/fontFace.js";
-import { globalObject } from "../libs/globalObject.js";
 
 /**
  * jsPDF html PlugIn
@@ -22,8 +21,8 @@ import { globalObject } from "../libs/globalObject.js";
 
   function loadHtml2Canvas() {
     return (function() {
-      if (globalObject["html2canvas"]) {
-        return Promise.resolve(globalObject["html2canvas"]);
+      if (globalThis["html2canvas"]) {
+        return Promise.resolve(globalThis["html2canvas"]);
       }
 
       return import("html2canvas");
@@ -38,8 +37,8 @@ import { globalObject } from "../libs/globalObject.js";
 
   function loadDomPurify() {
     return (function() {
-      if (globalObject["DOMPurify"]) {
-        return Promise.resolve(globalObject["DOMPurify"]);
+      if (globalThis["DOMPurify"]) {
+        return Promise.resolve(globalThis["DOMPurify"]);
       }
 
       return import("dompurify");
