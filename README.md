@@ -113,8 +113,9 @@ before reading them. Use `readFile` in Node or `new Uint8Array(await response.ar
 For original image fidelity, prefer the encoded bytes over a decoded DOM image, which is redrawn on a canvas
 and requires same-origin or CORS permission. HTML and SVG rendering can still load external resources.
 
-Register font bytes in the document’s virtual file system (VFS) before `addFont`. For `html(markup, { fontFaces })`
-use each TrueType source’s `url` as its VFS key before rendering. Binary strings and base64 still work.
+Pass TrueType bytes directly to `doc.addFont(bytes, family, style)`. The virtual file system has been removed.
+For HTML use `doc.html(markup, { fontFaces: [{ family, src: bytes }] })`. The browser still needs a matching
+CSS font for layout. Regenerate old font converter scripts or decode their base64 before calling `addFont`.
 
 ### Optional dependencies
 
@@ -152,13 +153,7 @@ custom font, which provides the needed glyphs. jsPDF supports .ttf-files. So if 
 Chinese text in your pdf, your font has to have the necessary Chinese glyphs. So, check if your font supports
 the wanted glyphs or else it will show garbled characters instead of the right text.
 
-To add the font to jsPDF use our fontconverter in
-[/fontconverter/fontconverter.html](https://parallax.github.io/jsPDF/fontconverter/fontconverter.html).
-The fontconverter will create a js-file with the content of the provided ttf-file as base64 encoded string
-and additional code for jsPDF. You just have to add this generated js-File to your project.
-You are then ready to go to use setFont-method in your code and write your UTF-8 encoded text.
-
-Alternatively, register TrueType bytes directly:
+Register a TrueType font directly from a `Uint8Array` (including a Node `Buffer`):
 
 ```js
 const doc = new jsPDF();
@@ -167,9 +162,7 @@ const response = await fetch("MyFont.ttf");
 if (!response.ok) throw new Error(`Font request failed: ${response.status}`);
 const myFont = new Uint8Array(await response.arrayBuffer());
 
-// add the font to jsPDF
-doc.addFileToVFS("MyFont.ttf", myFont);
-doc.addFont("MyFont.ttf", "MyFont", "normal");
+doc.addFont(myFont, "MyFont", "normal");
 doc.setFont("MyFont");
 ```
 

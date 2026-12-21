@@ -7,8 +7,7 @@ var MouhitsuBold = fs.readFileSync("../../test/reference/MouhitsuBold.ttf");
 
 var doc = new jsPDF({ compress: true });
 
-doc.addFileToVFS("MouhitsuBold.ttf", MouhitsuBold);
-doc.addFont("MouhitsuBold.ttf", "Mouhitsu", "bold");
+doc.addFont(MouhitsuBold, "Mouhitsu", "bold");
 
 doc.setFont("Mouhitsu", "bold"); // set font
 doc.setFontSize(20);

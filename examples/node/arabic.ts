@@ -4,8 +4,7 @@ import { jsPDF } from "jspdf";
 var AmiriRegular = fs.readFileSync("../../test/reference/Amiri-Regular.ttf");
 
 var doc = new jsPDF({ compress: true });
-doc.addFileToVFS("Amiri-Regular.ttf", AmiriRegular);
-doc.addFont("Amiri-Regular.ttf", "Amiri", "normal");
+doc.addFont(AmiriRegular, "Amiri", "normal");
 
 doc.setFont("Amiri"); // set font
 doc.setFontSize(10);

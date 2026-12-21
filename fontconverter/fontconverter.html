@@ -63,16 +63,14 @@
       var fontName = document.getElementById('fontName').value;
       var fontStyle = document.getElementById('fontStyle').value;
       var moduleFormat = document.getElementById('moduleFormat').value;
-      var createdFileName = fontName + '-' + fontStyle + '.ttf';
 
       var esHeader = 'import { jsPDF } from "jspdf"\n'
       var scriptHeader = "(function (jsPDF) { 'use strict';\n"
 
       jsFile += moduleFormat === "es" ? esHeader : scriptHeader
-      jsFile += 'var font = \'' + window.loadedFileContents + '\';\n';
-      jsFile += 'var callAddFont = function () {\n';
-      jsFile += 'this.addFileToVFS(\'' + createdFileName + '\', font);\n';
-      jsFile += 'this.addFont(\'' + createdFileName + '\', \'' + fontName + '\', \'' + fontStyle + '\');\n};\n';
+      jsFile += `const font = Uint8Array.from(atob("${window.loadedFileContents}"), c => c.charCodeAt(0));\n`;
+      jsFile += `var callAddFont = function () {\n`;
+      jsFile += `  this.addFont(font, ${JSON.stringify(fontName)}, ${JSON.stringify(fontStyle)});\n};\n`;
       jsFile += 'jsPDF.API.events.push([\'addFonts\', callAddFont])\n';
 
       if (moduleFormat === "iife") {
