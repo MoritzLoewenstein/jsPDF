@@ -260,7 +260,10 @@ import { jsPDF } from "../jspdf.js";
                   break;
                 case "XYZ":
                 default:
-                  var top = getVerticalCoordinateString(anno.options.top);
+                  var top = getVerticalCoordinateString(
+                    anno.options.top,
+                    anno.options.pageNumber
+                  );
                   anno.options.left = anno.options.left || 0;
                   // 0 or null zoom will not change zoom factor
                   if (typeof anno.options.zoom === "undefined") {

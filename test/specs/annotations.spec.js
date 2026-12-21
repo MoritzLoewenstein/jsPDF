@@ -8,6 +8,14 @@
 
 describe("Module: Annotations", () => {
   beforeAll(loadGlobals);
+  it("measures XYZ top from the destination page regardless of the active page", () => {
+    const doc = new jsPDF({ unit: "pt", format: [100, 200] });
+    doc.link(5, 5, 20, 10, { pageNumber: 2, top: 17 });
+    doc.addPage([100, 350]);
+    doc.setPage(1);
+    expect(doc.output()).toContain("/XYZ 0 333. 0]");
+  });
+
   it("should draw a closed annotation", () => {
     const doc = jsPDF({ floatPrecision: 2 });
     doc.createAnnotation({

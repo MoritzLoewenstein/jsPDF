@@ -5154,15 +5154,13 @@ function jsPDF(options) {
   });
 
   var getVerticalCoordinate = (API.__private__.getVerticalCoordinate = function(
-    value
+    value,
+    pageNumber = currentPage
   ) {
     if (apiMode === ApiMode.ADVANCED) {
       return value;
     } else {
-      var pageHeight =
-        pagesContext[currentPage].mediaBox.topRightY -
-        pagesContext[currentPage].mediaBox.bottomLeftY;
-      return pageHeight - scale(value);
+      return getUnscaledPageHeight(pageNumber) - scale(value);
     }
   });
 
@@ -5173,9 +5171,10 @@ function jsPDF(options) {
   });
 
   var getVerticalCoordinateString = (API.__private__.getVerticalCoordinateString = API.getVerticalCoordinateString = function(
-    value
+    value,
+    pageNumber
   ) {
-    return hpf(getVerticalCoordinate(value));
+    return hpf(getVerticalCoordinate(value, pageNumber));
   });
 
   var strokeColor = options.strokeColor || "0 G";
