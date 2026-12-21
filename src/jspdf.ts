@@ -2546,8 +2546,7 @@ function jsPDF(options) {
       outputEncoding,
       newtext,
       isUnicode,
-      ch,
-      bch;
+      ch;
 
     flags = flags || {};
     sourceEncoding = flags.sourceEncoding || "Unicode";
@@ -2621,24 +2620,13 @@ function jsPDF(options) {
       return text;
     }
 
-    newtext = flags.noBOM ? [] : [254, 255];
+    // Emit UTF-16BE pairs without passing the whole run as function arguments.
+    newtext = flags.noBOM ? [] : ["\xfe\xff"];
     for (i = 0, l = text.length; i < l; i++) {
       ch = text.charCodeAt(i);
-      bch = ch >> 8; // divide by 256
-      if (bch >> 8) {
-        /* something left after dividing by 256 second time */
-        throw new Error(
-          "Character at position " +
-            i +
-            " of string '" +
-            text +
-            "' exceeds 16bits. Cannot be encoded into UCS-2 BE"
-        );
-      }
-      newtext.push(bch);
-      newtext.push(ch - (bch << 8));
+      newtext.push(String.fromCharCode(ch >> 8, ch & 255));
     }
-    return String.fromCharCode.apply(undefined, newtext);
+    return newtext.join("");
   };
 
   var pdfEscape = (API.__private__.pdfEscape = API.pdfEscape = function(

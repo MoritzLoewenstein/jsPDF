@@ -8,6 +8,12 @@
 
 describe("Core: Standard Text", () => {
   beforeAll(loadGlobals);
+  it("encodes a long Unicode run without truncation or extra byte order marks", () => {
+    const doc = new jsPDF();
+    doc.text("あい".repeat(50000), 10, 10);
+    expect(doc.output().includes("(" + "\x30\x42\x30\x44".repeat(50000) + ") Tj")).toBe(true);
+  });
+
   it("should load", () => {
     // assertions here]
     expect(typeof jsPDF).toBe("function");
