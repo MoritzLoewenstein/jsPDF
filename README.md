@@ -30,10 +30,10 @@ Or always get latest version via [unpkg](https://unpkg.com/browse/jspdf/)
 
 The `dist` folder of this package contains different kinds of files:
 
-- **jspdf.es.\*.js**: Modern ES2015 module format.
+- **jspdf.es.\*.js**: ES modules for modern browsers and bundlers.
 - **jspdf.node.\*.js**: For running in Node. Uses file operations for loading/saving files instead of browser APIs.
 - **jspdf.umd.\*.js**: UMD module format. For AMD or script-tag loading.
-- **polyfills\*.js**: Required polyfills for older browsers like Internet Explorer. The es variant simply imports all
+- **polyfills\*.js**: Polyfills for missing browser APIs. The es variant simply imports all
   required polyfills from `core-js`, the umd variant is self-contained.
 
 Usually it is not necessary to specify the exact file in the import statement. Build tools or Node automatically figure
@@ -187,8 +187,8 @@ meteor add jspdf:core
 
 ### Polyfills
 
-jsPDF requires modern browser APIs in order to function. To use jsPDF in older browsers like Internet Explorer,
-polyfills are required. You can load all required polyfills as follows:
+The bundles use modern JavaScript syntax. Polyfills provide missing APIs but cannot make older browsers parse
+new syntax. If your target needs syntax transforms, transpile jsPDF and its dependencies in your build. To load the API polyfills:
 
 ```js
 import "jspdf/dist/polyfills.es.js";
@@ -196,6 +196,12 @@ import "jspdf/dist/polyfills.es.js";
 
 Alternatively, you can load the prebundled polyfill file. This is not recommended, since you might end up
 loading polyfills multiple times. Might still be nifty for small applications or quick POCs.
+
+### Measuring text
+
+Use `doc.getTextWidth(text, { exact: true })` when placing adjacent runs of standard WinAnsi text.
+This uses the unrounded advances painted by PDF text operators, without kerning. The default measurement
+keeps historical line breaks. `getStringUnitWidth` accepts the same option for widths in em units.
 
 ## Use of Unicode Characters / UTF-8:
 

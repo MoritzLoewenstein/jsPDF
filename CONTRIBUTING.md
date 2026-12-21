@@ -49,8 +49,7 @@ preparing a pull request please follow these guidelines:
 - Add new or update types in `types/index.d.ts`.
 - Make sure to follow the PDF specification. JsPDF currently implements part of the PDF 1.3 specification.
 - Make sure all tests are green before committing (`npm run test-local`)
-- You may now (and should!) use modern JavaScript everywhere. The build step will transpile it. Most of the sources
-  are still in ES5, but all new code should be written in ES6+.
+- Use modern JavaScript supported by the target browsers. Rollup bundles the source without a Babel transpilation step.
 - When using newer EcmaScript or Browser APIs make sure the required polyfills are listed in
   `src/polyfills.js`.
 - Run `npm run lint` before committing. Use Biome to format new files.

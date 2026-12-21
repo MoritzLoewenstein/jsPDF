@@ -1,7 +1,7 @@
 /** @license
  * Adobe Core 14 metrics transformed to unrounded WinAnsi advances (bytes 32–255).
  * See standard_fonts_metrics.js for the Adobe notice. Data from
- * @depup/pdf-lib__standard-fonts 1.0.0-depup.0, indexed by encoded byte.
+ * the @depup/pdf-lib__standard-fonts 1.0.0-depup.0 package, indexed by encoded byte.
  * MIT License
  *
  * Copyright (c) 2018 Andrew Dillon
