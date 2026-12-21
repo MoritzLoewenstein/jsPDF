@@ -21,7 +21,7 @@ type Tile = PDF.TilingPattern & Resource & { stream: string; uses: Set<string>; 
  * @name PubSub
  * @ignore
  */
-function PubSub(context) {
+function PubSub(context, isSerializing = () => false) {
   if (typeof context !== "object") {
     throw new Error(
       "Invalid Context passed to initialize PubSub (jsPDF-module)"
@@ -74,6 +74,7 @@ function PubSub(context) {
         try {
           sub[0].apply(context, args);
         } catch (ex) {
+          if (isSerializing()) throw ex;
           console.error("jsPDF PubSub Error", ex.message, ex);
         }
         if (sub[1]) tokens.push(token);
@@ -1063,7 +1064,8 @@ function jsPDF(options) {
   var scaleFactor; // Scale factor
   var page = 0;
   var pagesContext = [];
-  var events = new PubSub(API);
+  let serializing = false;
+  var events = new PubSub(API, () => serializing);
   var hotfixes = options.hotfixes || [];
 
   var renderTargets = {};
@@ -2946,27 +2948,29 @@ function jsPDF(options) {
   var buildDocument = (API.__private__.buildDocument = function() {
     resetDocument();
     setOutputDestination(content);
+    serializing = true;
+    try {
+      events.publish("buildDocument");
 
-    events.publish("buildDocument");
+      putHeader();
+      putPages();
+      putAdditionalObjects();
+      putResources();
+      if (encryptionOptions !== null) putEncryptionDict();
+      putInfo();
+      putCatalog();
 
-    putHeader();
-    putPages();
-    putAdditionalObjects();
-    putResources();
-    if (encryptionOptions !== null) putEncryptionDict();
-    putInfo();
-    putCatalog();
-
-    var offsetOfXRef = contentLength;
-    putXRef();
-    putTrailer();
-    out("startxref");
-    out("" + offsetOfXRef);
-    out("%%EOF");
-
-    setOutputDestination(pages[currentPage]);
-
-    return content.join("\n");
+      var offsetOfXRef = contentLength;
+      putXRef();
+      putTrailer();
+      out("startxref");
+      out("" + offsetOfXRef);
+      out("%%EOF");
+      return content.join("\n");
+    } finally {
+      serializing = false;
+      setOutputDestination(pages[currentPage]);
+    }
   });
 
   var getBlob = (API.__private__.getBlob = function(data) {

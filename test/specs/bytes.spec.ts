@@ -1,6 +1,16 @@
 describe("In-memory I/O", () => {
   beforeAll(loadGlobals);
 
+  it("propagates serialization errors and restores the page for retry", () => {
+    const doc = new jsPDF();
+    const failure = new Error("catalog failed");
+    const token = doc.internal.events.subscribe("putCatalog", () => { throw failure; });
+    expect(() => doc.toUint8Array()).toThrow(failure);
+    doc.internal.events.unsubscribe(token);
+    doc.text("after failure", 10, 10);
+    expect(doc.output()).toContain("(after failure) Tj");
+  });
+
   it("returns independent PDF bytes, including high bytes in compressed streams", () => {
     const doc = new jsPDF({ compress: true });
     doc.text("Résumé", 10, 10);
