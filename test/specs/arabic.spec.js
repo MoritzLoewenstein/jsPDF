@@ -1,10 +1,12 @@
 /* global describe, it, loadBinaryResource, jsPDF, comparePdf */
 
 describe("Module: Unicode: Arabic", function() {
-  beforeAll(loadGlobals);
   //https://fonts.google.com/specimen/Amiri?selection.family=Amiri
-  return;
-  var AmiriRegular = loadBinaryResource("reference/Amiri-Regular.ttf");
+  let AmiriRegular;
+  beforeAll(async () => {
+    await loadGlobals();
+    AmiriRegular = loadBinaryResource("reference/Amiri-Regular.ttf", true);
+  });
 
   it("simple pdf with arabic text", function() {
     const doc = new jsPDF({
