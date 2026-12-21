@@ -3,7 +3,7 @@
     "allowUnknownTags": false
   },
   "source": {
-    "include": ["./src"],
+    "include": ["./generated/src"],
     "includePattern": ".js$"
   },
   "plugins": ["node_modules/jsdoc/plugins/markdown"],

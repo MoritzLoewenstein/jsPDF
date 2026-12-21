@@ -49,9 +49,9 @@ preparing a pull request please follow these guidelines:
 - Add new or update types in `types/index.d.ts`.
 - Make sure to follow the PDF specification. JsPDF currently implements part of the PDF 1.3 specification.
 - Make sure all tests are green before committing (`npm run test-local`)
-- Use modern JavaScript supported by the target browsers. Rollup bundles the source without a Babel transpilation step.
+- Write TypeScript. Vite 8 builds ES modules for Node and browsers and a browser script with AMD support.
 - When using newer EcmaScript or Browser APIs make sure the required polyfills are listed in
-  `src/polyfills.js`.
+  `src/polyfills.ts`.
 - Run `npm run lint` before committing. Use Biome to format new files.
 - Don't update the files in `dist` in regular pull requests. These are usually only updated when creating a new release.
 - For the commit message, follow these guidelines:
@@ -64,7 +64,8 @@ preparing a pull request please follow these guidelines:
 ### Building and Testing jsPDF
 
 Use Node 22.22+ or a recent 24/26 release. Build with `npm ci && npm run build`. This will fetch all dependencies and then compile the `dist`
-files. To see the examples locally you can start a web server with `npm start` and go to `localhost:8000`.
+files and prepare the static examples in `generated/`. Run `npm start` to view them at `localhost:8000`.
+Run `npm run test-typings` to check the source and public declarations. `npm run generate-docs` strips types before JSDoc reads the comments.
 
 To test locally, run
 

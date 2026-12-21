@@ -1,10 +1,10 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["*.mjs", "src/**", "test/**", "types/**", "!!.amp", "!!test/reference", "!!src/libs/WebPDecoder.js"] },
+  "files": { "includes": ["*.ts", "src/**", "test/**", "types/**", "!!.amp", "!!test/reference", "!!src/libs/WebPDecoder.ts"] },
   "formatter": { "indentStyle": "space" },
   "linter": { "rules": { "preset": "recommended" } },
   "overrides": [{
-    "includes": ["src/**/*.js", "test/**/*.js", "types/**"],
+    "includes": ["src/**/*.ts", "test/**/*.ts", "types/**"],
     "linter": { "rules": {
       "preset": "none",
       "correctness": {"noInvalidConstructorSuper": "error", "noUnreachableSuper": "error", "noUnusedImports": "error", "noUndeclaredDependencies": "error"},

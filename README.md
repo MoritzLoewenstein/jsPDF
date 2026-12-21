@@ -32,7 +32,7 @@ The `dist` folder of this package contains different kinds of files:
 
 - **jspdf.es.\*.js**: ES modules for modern browsers and bundlers.
 - **jspdf.node.\*.js**: For running in Node. Uses file operations for loading/saving files instead of browser APIs.
-- **jspdf.umd.\*.js**: UMD module format. For AMD or script-tag loading.
+- **jspdf.umd.\*.js**: Browser global with AMD support. The filename preserves existing script URLs.
 - **polyfills\*.js**: Polyfills for missing browser APIs. The es variant simply imports all
   required polyfills from `core-js`, the umd variant is self-contained.
 
@@ -69,8 +69,10 @@ doc.save("two-by-four.pdf");
 
 ### Running in Node.js
 
+The package is ESM-only. Replace `require("jspdf")` with an ES import, or use `await import("jspdf")` inside an async function.
+
 ```javascript
-const { jsPDF } = require("jspdf"); // will automatically load the node version
+import { jsPDF } from "jspdf"; // automatically loads the Node build
 
 const doc = new jsPDF();
 doc.text("Hello world!", 10, 10);

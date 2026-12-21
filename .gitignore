@@ -4,6 +4,7 @@
 node_modules/
 coverage/
 .vitest/
+/generated/
 examples/vite/dist/
 npm-debug.log
 .amp/portals/
