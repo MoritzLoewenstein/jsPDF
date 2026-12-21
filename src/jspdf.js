@@ -1546,6 +1546,7 @@ function jsPDF(options) {
       pattern.boundingBox[3] - pattern.boundingBox[1],
       pattern.matrix
     );
+    pagesContext[currentPage].isTilingPattern = true;
   };
 
   /**

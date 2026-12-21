@@ -1,6 +1,21 @@
 describe("Tiling pattern resources", () => {
   beforeAll(loadGlobals);
 
+  it("places images upright in tile space without changing advanced page placement", () => {
+    const doc = new jsPDF({ unit: "pt" });
+    const png = loadBinaryResource("reference/images/3channels-8bit.png", true);
+    doc.advancedAPI(() => {
+      const tile = doc.TilingPattern([0, 0, 20, 20], 20, 20);
+      doc.beginTilingPattern(tile);
+      doc.addImage(png, "PNG", 2, 3, 11, 13);
+      doc.endTilingPattern("tile", tile);
+      doc.addImage(png, "PNG", 2, 3, 11, 13);
+    });
+    const pdf = doc.output();
+    expect(pdf).toContain("11. 0 0 13. 2. 3. cm\n/I0 Do");
+    expect(pdf).toContain("11. 0 0 13. 2. 16. cm\n1 0 0 -1 0 0 cm\n/I0 Do");
+  });
+
   it("only includes patterns painted by a tile, including through forms and clones", () => {
     const doc = new jsPDF({ unit: "pt" });
     doc.advancedAPI(() => {

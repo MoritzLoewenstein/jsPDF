@@ -542,6 +542,10 @@ import { atob } from "../libs/AtobBtoa.js";
 
     var orientation = image.orientation || 1;
     var useExif = !rotation && orientation > 1 && orientation <= 8;
+    // A tile has its own bottom-left coordinate system, without the page CTM.
+    var tile = this.internal.getCurrentPageInfo().pageContext.isTilingPattern;
+    var flip = this.isAdvancedAPI() && !tile;
+    var originY = vcoord(tile ? y : y + height);
 
     if (rotation) {
       rotation *= Math.PI / 180;
@@ -564,7 +568,7 @@ import { atob } from "../libs/AtobBtoa.js";
     this.internal.write("q"); //Save graphics state
     if (rotation) {
       this.internal.write(
-        [1, "0", "0", 1, coord(x), vcoord(y + height), "cm"].join(" ")
+        [1, "0", "0", 1, coord(x), originY, "cm"].join(" ")
       ); //Translate
       this.internal.write(rotationTransformationMatrix.join(" ")); //Rotate
       this.internal.write(
@@ -572,16 +576,10 @@ import { atob } from "../libs/AtobBtoa.js";
       ); //Scale
     } else if (useExif) {
       this.internal.write(
-        [1, "0", "0", 1, coord(x), vcoord(y + height), "cm"].join(" ")
+        [1, "0", "0", 1, coord(x), originY, "cm"].join(" ")
       );
       this.internal.write(
-        exifPlacementMatrix(
-          orientation,
-          width,
-          height,
-          coord,
-          this.isAdvancedAPI()
-        )
+        exifPlacementMatrix(orientation, width, height, coord, flip)
       );
     } else {
       this.internal.write(
@@ -591,13 +589,13 @@ import { atob } from "../libs/AtobBtoa.js";
           "0",
           coord(height),
           coord(x),
-          vcoord(y + height),
+          originY,
           "cm"
         ].join(" ")
       ); //Translate and Scale
     }
 
-    if (this.isAdvancedAPI()) {
+    if (flip) {
       // draw image bottom up when in "advanced" API mode
       this.internal.write([1, 0, 0, -1, 0, 0, "cm"].join(" "));
     }
