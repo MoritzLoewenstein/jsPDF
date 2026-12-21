@@ -26,9 +26,6 @@ import { globalObject } from "../libs/globalObject.js";
         return Promise.resolve(globalObject["html2canvas"]);
       }
 
-      if (typeof globalObject.define === "function" && globalObject.define.amd) {
-        return new Promise((resolve, reject) => globalObject.require(["html2canvas"], resolve, reject));
-      }
       return import("html2canvas");
     })()
       .catch(function(e) {
@@ -45,9 +42,6 @@ import { globalObject } from "../libs/globalObject.js";
         return Promise.resolve(globalObject["DOMPurify"]);
       }
 
-      if (typeof globalObject.define === "function" && globalObject.define.amd) {
-        return new Promise((resolve, reject) => globalObject.require(["dompurify"], resolve, reject));
-      }
       return import("dompurify");
     })()
       .catch(function(e) {

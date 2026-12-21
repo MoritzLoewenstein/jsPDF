@@ -28,7 +28,6 @@ declare global {
   function loadBinaryResource(path: string, unicodeCleanUp?: boolean): string;
   interface Window {
     canvg: typeof import("canvg");
-    define(name: string, deps: string[], factory: () => unknown): void;
   }
 }
 export {};

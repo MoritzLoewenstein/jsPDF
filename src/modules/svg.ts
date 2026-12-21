@@ -41,9 +41,6 @@ import { globalObject } from "../libs/globalObject.js";
         return Promise.resolve(globalObject["canvg"]);
       }
 
-      if (typeof globalObject.define === "function" && globalObject.define.amd) {
-        return new Promise((resolve, reject) => globalObject.require(["canvg"], resolve, reject));
-      }
       return import("canvg");
     })()
       .catch(function(e) {

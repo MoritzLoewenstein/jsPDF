@@ -49,7 +49,7 @@ preparing a pull request please follow these guidelines:
 - Add new or update types in `types/index.d.ts`.
 - Make sure to follow the PDF specification. JsPDF currently implements part of the PDF 1.3 specification.
 - Make sure all tests are green before committing (`npm run test-local`)
-- Write TypeScript. Vite 8 builds ES modules for Node and browsers and a browser script with AMD support.
+- Write TypeScript. Vite 8 builds ES modules for Node and browsers and a classic browser script.
 - When using newer EcmaScript or Browser APIs make sure the required polyfills are listed in
   `src/polyfills.ts`.
 - Run `npm run lint` before committing. Use Biome to format new files.

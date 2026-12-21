@@ -54,7 +54,6 @@
     "inquirer": "^16.0.2",
     "jsdoc": "^4.0.5",
     "playwright": "^1.66.1",
-    "requirejs": "^2.3.8",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
@@ -68,7 +67,7 @@
     "test": "npm run test-node && npm run test-package && npm run test-typings && npm run test-ci",
     "test-node": "vitest run",
     "test-typings": "tsc -p . && tsc -p types/tsconfig.json && tsc -p types/tsconfig-node.json && tsc -p test/deployment/typescript",
-    "test-ci": "npm run test-unit && npm run test-esm && npm run test-globals && npm run test-amd && npm run test-typescript && npm run test-webworker",
+    "test-ci": "npm run test-unit && npm run test-esm && npm run test-globals && npm run test-typescript && npm run test-webworker",
     "test-local": "npm test",
     "test-training": "node test/utils/reference-server.ts",
     "generate-docs": "node prepare-site.ts && jsdoc -c jsdoc.json --readme README.md",
@@ -78,7 +77,6 @@
     "test-unit": "vitest run --mode unit",
     "test-esm": "vitest run --mode esm",
     "test-globals": "vitest run --mode globals",
-    "test-amd": "vitest run --mode amd",
     "test-typescript": "vitest run --mode typescript",
     "test-webworker": "vitest run --mode webworker",
     "test-package": "node test/package-resolution.ts"

@@ -13,7 +13,7 @@ const banner = readFileSync("src/license.txt", "utf8")
   .replace("@COMMIT@", revision.slice(0, 10));
 writeFileSync("generated/src/license.js", banner);
 
-// Keep the historical script URLs for globals and AMD without a CommonJS wrapper.
+// Keep the historical .umd.js URLs for classic browser scripts.
 for (const target of ["es", "node", "umd"]) {
   const script = target === "umd";
   const external = Object.keys(pkg.optionalDependencies);
@@ -44,9 +44,6 @@ for (const target of ["es", "node", "umd"]) {
             // Legacy text overloads rely on arguments not aliasing parameters.
             strict: true,
             exports: "named",
-            footer: script
-              ? 'if (typeof define === "function" && define.amd) define([], () => jspdf);'
-              : "",
           },
         },
       },

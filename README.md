@@ -32,7 +32,7 @@ The `dist` folder of this package contains different kinds of files:
 
 - **jspdf.es.\*.js**: ES modules for modern browsers and bundlers.
 - **jspdf.node.\*.js**: For running in Node. Uses file operations for loading/saving files instead of browser APIs.
-- **jspdf.umd.\*.js**: Browser global with AMD support. The filename preserves existing script URLs.
+- **jspdf.umd.\*.js**: Browser global only. The filename preserves existing script URLs.
 - **polyfills\*.js**: Polyfills for missing browser APIs. The es variant simply imports all
   required polyfills from `core-js`, the umd variant is self-contained.
 
@@ -79,27 +79,7 @@ doc.text("Hello world!", 10, 10);
 doc.save("a4.pdf"); // will save the file in the current working directory
 ```
 
-### Other Module Formats
-
-<details>
-  <summary>
-    <b>AMD</b>
-  </summary>
-
-```js
-require(["jspdf"], ({ jsPDF }) => {
-  const doc = new jsPDF();
-  doc.text("Hello world!", 10, 10);
-  doc.save("a4.pdf");
-});
-```
-
-</details>
-
-<details>
-  <summary>
-    <b>Globals</b>
-  </summary>
+### Browser script tags
 
 ```js
 const { jsPDF } = window.jspdf;
@@ -108,8 +88,6 @@ const doc = new jsPDF();
 doc.text("Hello world!", 10, 10);
 doc.save("a4.pdf");
 ```
-
-</details>
 
 ## Security
 
@@ -144,8 +122,8 @@ Warning: We strongly recommend the Node flags over `jsPDF.allowFsRead`, as the f
 ### Optional dependencies
 
 Some functions of jsPDF require optional dependencies. E.g. the `html` method, which depends on `html2canvas` and,
-when supplied with a string HTML document, `dompurify`. JsPDF loads them dynamically when required
-(using the respective module format, e.g. dynamic imports). Build tools like Webpack will automatically create separate
+when supplied with a string HTML document, `dompurify`. jsPDF uses existing browser globals when available
+and otherwise loads these dependencies with dynamic imports. Build tools like Webpack will automatically create separate
 chunks for each of the optional dependencies. If your application does not use any of the optional dependencies, you
 can prevent Webpack from generating the chunks by defining them as external dependencies:
 
