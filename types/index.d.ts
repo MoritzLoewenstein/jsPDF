@@ -218,10 +218,7 @@ declare module "jspdf" {
       | "700"
       | "800"
       | "900";
-    src: Array<{
-      url: string;
-      format: "truetype";
-    }>;
+    src: Uint8Array;
   }
 
   export interface HTMLOptions {
@@ -675,7 +672,7 @@ declare module "jspdf" {
   }
 
   export interface Font {
-    id: number;
+    id: string;
     encoding: string;
     fontName: string;
     fontStyle: string;
@@ -739,16 +736,15 @@ declare module "jspdf" {
     isAdvancedAPI(): boolean;
 
     addFont(
-      postScriptName: string,
-      id: string,
+      fontData: Uint8Array,
+      fontName: string,
       fontStyle: string,
       fontWeight?: string | number,
       encoding?:
         | "StandardEncoding"
         | "MacRomanEncoding"
         | "Identity-H"
-        | "WinAnsiEncoding",
-      isStandardFont?: boolean
+        | "WinAnsiEncoding"
     ): string;
     addGState(key: string, gState: GState): jsPDF;
     addPage(
@@ -783,7 +779,7 @@ declare module "jspdf" {
     getDrawColor(): string;
     getFileId(): string;
     getFillColor(): string;
-    getFont(): Font;
+    getFont(fontName?: string, fontStyle?: string): Font;
     getFontList(): { [key: string]: string[] };
     getFontSize(): number;
     getFormObject(key: any): any;
@@ -963,7 +959,6 @@ declare module "jspdf" {
      *  - SVG
      *  - total_pages
      *  - utf8
-     *  - vfs
      *  - xmp_metadata
      */
 
@@ -1332,11 +1327,6 @@ declare module "jspdf" {
       doReset?: boolean
     ): jsPDF;
     viewerPreferences(arg: "reset"): jsPDF;
-
-    // jsPDF plugin: vfs
-    existsFileInVFS(filename: string): boolean;
-    addFileToVFS(filename: string, filecontent: string | Uint8Array): jsPDF;
-    getFileFromVFS(filename: string): string | Uint8Array | null;
 
     // jsPDF plugin: xmp_metadata
     addMetadata(metadata: string, namespaceUri?: string): jsPDF;

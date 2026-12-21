@@ -1,4 +1,4 @@
-/* global describe, it, jsPDF, loadBinaryResource, comparePdf */
+/* global describe, it, jsPDF, loadBytes, comparePdf */
 /**
  * Standard spec tests
  *
@@ -8,21 +8,6 @@
 
 describe("TTFSupport", () => {
   beforeAll(loadGlobals);
-  it("parses a binary string", () => {
-    var doc = new jsPDF({
-      filters: ["ASCIIHexEncode"],
-      putOnlyUsedFonts: true,
-      floatPrecision: 2
-    });
-    const PTSans = loadBinaryResource("reference/PTSans.ttf", true);
-    doc.addFileToVFS("PTSans.ttf", PTSans);
-    doc.addFont("PTSans.ttf", "PTSans", "normal");
-
-    doc.setFont("PTSans"); // set font
-    doc.setFontSize(10);
-    doc.text("А ну чики брики и в дамки!", 10, 10);
-    comparePdf(doc.output(), "russian-1line.pdf", "unicode");
-  });
 
   it("parses only the supplied byte view", () => {
     var doc = new jsPDF({
@@ -31,11 +16,10 @@ describe("TTFSupport", () => {
       floatPrecision: 2
     });
 
-    const font = loadBinaryResource("reference/PTSans.ttf", true);
+    const font = loadBytes("reference/PTSans.ttf");
     const bytes = new Uint8Array(font.length + 5);
-    for (let i = 0; i < font.length; i++) bytes[i + 3] = font.charCodeAt(i);
-    doc.addFileToVFS("PTSans.ttf", bytes.subarray(3, -2));
-    doc.addFont("PTSans.ttf", "PTSans", "normal");
+    bytes.set(font, 3);
+    doc.addFont(bytes.subarray(3, -2), "PTSans", "normal");
     doc.setFont("PTSans"); // set font
     doc.setFontSize(10);
     doc.text("А ну чики брики и в дамки!", 10, 10);
@@ -52,8 +36,7 @@ describe("TTFSupport", () => {
       ];
       faces.forEach(function(face) {
         const path = "reference/fonts/Roboto/" + face[0];
-        doc.addFileToVFS(face[0], loadBinaryResource(path, true));
-        doc.addFont(face[0], "Roboto", face[1]);
+        doc.addFont(loadBytes(path), "Roboto", face[1]);
         doc.setFont("Roboto", face[1]);
         doc.text("Roboto " + face[1], 10, 10 + 10 * faces.indexOf(face));
       });

@@ -4,24 +4,18 @@ const render = (markup, opts: import("jspdf").HTMLOptions = {}) =>
   new Promise<import("jspdf").jsPDF>(resolve => {
     const doc = jsPDF({ floatPrecision: 2 });
 
-    for (const face of opts.fontFaces ?? []) {
-      const url = face.src[0].url;
-      doc.addFileToVFS(url, loadBinaryResource(url.replace("base/test/", ""), true));
-    }
     doc.html(markup, { ...opts, callback: resolve });
   });
 
-function toFontFaceRule(fontFace) {
-  const srcs = fontFace.src.map(
-    src => `url('${src.url}') format('${src.format}')`
-  );
+function toFontFaceRule(fontFace: import("jspdf").HTMLFontFace) {
+  const data = btoa(Array.from(fontFace.src, byte => String.fromCharCode(byte)).join(""));
 
   const cssProps = [
     `font-family: ${fontFace.family}`,
     fontFace.stretch && `font-stretch: ${fontFace.stretch}`,
     fontFace.style && `font-style: ${fontFace.style}`,
     fontFace.weight && `font-weight: ${fontFace.weight}`,
-    `src: ${srcs.join("\n")}`
+    `src: url(data:font/ttf;base64,${data}) format("truetype")`
   ];
 
   return `
@@ -128,49 +122,29 @@ describe("Module: html", () => {
     );
   });
 
-  it.skip("renders font-faces", async () => {
+  it("renders font-faces", async () => {
     const opts: import("jspdf").HTMLOptions = {
       fontFaces: [
         {
           family: "Roboto",
           weight: 400,
-          src: [
-            {
-              url: "base/test/reference/fonts/Roboto/Roboto-Regular.ttf",
-              format: "truetype"
-            }
-          ]
+          src: loadBytes("reference/fonts/Roboto/Roboto-Regular.ttf")
         },
         {
           family: "Roboto",
           weight: 700,
-          src: [
-            {
-              url: "base/test/reference/fonts/Roboto/Roboto-Bold.ttf",
-              format: "truetype"
-            }
-          ]
+          src: loadBytes("reference/fonts/Roboto/Roboto-Bold.ttf")
         },
         {
           family: "Roboto",
           weight: "bold",
           style: "italic",
-          src: [
-            {
-              url: "base/test/reference/fonts/Roboto/Roboto-BoldItalic.ttf",
-              format: "truetype"
-            }
-          ]
+          src: loadBytes("reference/fonts/Roboto/Roboto-BoldItalic.ttf")
         },
         {
           family: "Roboto",
           style: "italic",
-          src: [
-            {
-              url: "base/test/reference/fonts/Roboto/Roboto-Italic.ttf",
-              format: "truetype"
-            }
-          ]
+          src: loadBytes("reference/fonts/Roboto/Roboto-Italic.ttf")
         }
       ]
     };
@@ -179,7 +153,7 @@ describe("Module: html", () => {
       `
       <div style="width: 200px; height: 200px;"> 
         <style>
-          ${opts.fontFaces.map(toFontFaceRule)}
+          ${opts.fontFaces.map(toFontFaceRule).join("\n")}
 
           body {
             font-size: 14px;
@@ -239,7 +213,16 @@ describe("Module: html", () => {
       opts
     );
 
-    comparePdf(doc.output(), "html-font-faces.pdf", "html");
+    // Browser layout varies. Verify each embedded face is selected for drawing.
+    const pdf = doc.output();
+    expect(pdf.match(/\/FontFile2 /g)).toHaveLength(4);
+    for (const face of ["Regular", "Bold", "BoldItalic", "Italic"]) {
+      expect(pdf).toContain(`+Roboto-${face}\n`);
+    }
+    const usedFonts = new Set(pdf.match(/\/F\d+(?= [\d.]+ Tf)/g));
+    for (const style of doc.getFontList().roboto) {
+      expect(usedFonts.has("/" + doc.getFont("roboto", style).id)).toBe(true);
+    }
   });
 
   it("html margin insets properly", async () => {

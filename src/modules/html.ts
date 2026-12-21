@@ -425,13 +425,7 @@ import { globalObject } from "../libs/globalObject.js";
         if (fontFaces) {
           for (var i = 0; i < fontFaces.length; ++i) {
             var font = fontFaces[i];
-            var src = font.src.find(function(src) {
-              return src.format === "truetype";
-            });
-
-            if (src) {
-              pdf.addFont(src.url, font.ref.name, font.ref.style);
-            }
+            pdf.addFont(font.src, font.ref.name, font.ref.style);
           }
         }
 
@@ -938,9 +932,7 @@ import { globalObject } from "../libs/globalObject.js";
    * @property {string|undefined} style The style that this font-face defines, e.g. 'italic'.
    * @property {string|number|undefined} weight The weight of the font, either as a string or a number (400, 500, 600, e.g.)
    * @property {string|undefined} stretch The stretch of the font, e.g. condensed, normal, expanded.
-   * @property {Object[]} src A list of URLs from where fonts of various formats can be fetched.
-   * @property {string} [src] url A URL to a font of a specific format.
-   * @property {string} [src] format Format of the font referenced by the URL.
+   * @property {Uint8Array} src TrueType font bytes.
    */
 
   /**
@@ -969,7 +961,7 @@ import { globalObject } from "../libs/globalObject.js";
    * Default is <code>true</code>.
    * @param {HTMLOptionImage} [options.image] image settings when converting HTML to image
    * @param {Html2CanvasOptions} [options.html2canvas] html2canvas options
-   * @param {FontFace[]} [options.fontFaces] A list of font-faces to match when resolving fonts. Register each TrueType font in the VFS under its src.url before calling html(). If omitted, the font match algorithm falls back to old algorithm.
+   * @param {FontFace[]} [options.fontFaces] Font faces to match when resolving fonts. Pass TrueType bytes as each face's src.
    * @param {jsPDF} [options.jsPDF] jsPDF instance
    * @param {number=} [options.x] x position on the PDF document in jsPDF units.
    * @param {number=} [options.y] y position on the PDF document in jsPDF units.

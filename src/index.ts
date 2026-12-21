@@ -22,13 +22,11 @@ import "./modules/rgba_support.js";
 import "./modules/setlanguage.js";
 import "./modules/split_text_to_size.js";
 import "./modules/standard_fonts_metrics.js";
-import "./modules/ttfsupport.js";
 import "./modules/svg.js";
 import "./modules/total_pages.js";
 import "./modules/viewerpreferences.js";
 import "./modules/xmp_metadata.js";
 import "./modules/utf8.js";
-import "./modules/vfs.js";
 
 import "./libs/bidiEngine.js";
 import "./libs/ttffont.js";

@@ -211,12 +211,6 @@ var configuration = {
     deps: ["jspdf", "context2d", "annotations"]
   },
 
-  ttfsupport: {
-    name: "TTFFont Support",
-    folder: "modules",
-    description: "",
-    deps: ["jspdf", "vfs", "ttffont"]
-  },
   ttffont: {
     name: "TTFFont Class",
     folder: "libs",
@@ -228,7 +222,7 @@ var configuration = {
     name: "UTF8 Plugin",
     folder: "modules",
     description: "",
-    deps: ["jspdf", "ttfsupport", "bidiEngine"]
+    deps: ["jspdf", "ttffont", "bidiEngine"]
   },
 
   bidiEngine: {
@@ -243,13 +237,6 @@ var configuration = {
     folder: "modules",
     description: "",
     deps: ["utf8"]
-  },
-
-  vfs: {
-    name: "virtual FileSystem Plugin",
-    folder: "modules",
-    description: "",
-    deps: ["jspdf"]
   },
 
   xmp_metadata: {

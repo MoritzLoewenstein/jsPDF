@@ -379,16 +379,12 @@ function test_context2d_functions() {
   doc.context2d.transform(1, 1, 1, 1, 1, 1);
 }
 
-function test_add_font() {
+function test_add_font(bytes: Uint8Array) {
   const doc = new jsPDF("p", "pt", "a4");
 
-  doc.addFont("helvetica", "helvetica", "normal", "StandardEncoding");
-}
-function test_vfs() {
-  const doc = new jsPDF("p", "pt", "a4");
-  doc.addFileToVFS("test.pdf", "BADFACE");
-  doc.getFileFromVFS("test.pdf");
-  doc.existsFileInVFS("test.pdf");
+  doc.addFont(bytes, "Custom", "normal");
+  // @ts-expect-error Font paths are not font bytes.
+  doc.addFont("Custom.ttf", "Custom", "normal");
 }
 
 function test_outline() {

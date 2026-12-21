@@ -17,10 +17,16 @@ describe("In-memory I/O", () => {
     expect(() => doc.getImageProperties("https://example.org/logo.png")).toThrow(/Uint8Array/);
   });
 
-  it("rejects missing font bytes before registering a font", () => {
+  it("rejects a filename before registering a font", () => {
     const doc = new jsPDF();
-    expect(() => doc.addFont("./font.ttf", "Missing", "normal")).toThrow(/addFileToVFS/);
+    expect(() => doc.addFont("./font.ttf", "Missing", "normal")).toThrow(/Uint8Array/);
     expect(doc.getFontList()).not.toHaveProperty("Missing");
+  });
+
+  it("does not register an unparseable font", () => {
+    const doc = new jsPDF();
+    expect(() => doc.addFont(new Uint8Array(), "Empty", "normal")).toThrow();
+    expect(doc.getFontList()).not.toHaveProperty("Empty");
   });
 
   if (typeof Image !== "undefined") {

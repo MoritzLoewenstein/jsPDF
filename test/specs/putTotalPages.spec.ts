@@ -1,4 +1,4 @@
-/* global describe, it, jsPDF, comparePdf, loadBinaryResource */
+/* global describe, it, jsPDF, comparePdf, loadBytes */
 /**
  * Standard spec tests
  */
@@ -21,12 +21,11 @@ describe("Module: putTotalPages", () => {
   });
 
   it("customfont", () => {
-    var PTSans = loadBinaryResource("reference/PTSans.ttf");
+    var PTSans = loadBytes("reference/PTSans.ttf");
     var doc = new jsPDF({ filters: ["ASCIIHexEncode"], floatPrecision: 2 });
     var totalPagesExp = "{totalPages}";
 
-    doc.addFileToVFS("PTSans.ttf", PTSans);
-    doc.addFont("PTSans.ttf", "PTSans", "normal");
+    doc.addFont(PTSans, "PTSans", "normal");
 
     doc.setFont("PTSans");
 
@@ -43,12 +42,11 @@ describe("Module: putTotalPages", () => {
   });
 
   it("customfont with encoding without passing fontWeight", () => {
-    var PTSans = loadBinaryResource("reference/PTSans.ttf");
+    var PTSans = loadBytes("reference/PTSans.ttf");
     var doc = new jsPDF({ filters: ["ASCIIHexEncode"], floatPrecision: 2 });
     var totalPagesExp = "{totalPages}";
 
-    doc.addFileToVFS("PTSans.ttf", PTSans);
-    doc.addFont("PTSans.ttf", "PTSans", "normal", "Identity-H");
+    doc.addFont(PTSans, "PTSans", "normal", "Identity-H");
 
     doc.setFont("PTSans");
 
@@ -65,12 +63,11 @@ describe("Module: putTotalPages", () => {
   });
 
   it("customfont check without passing fontweight in setfont", () => {
-    var PTSans = loadBinaryResource("reference/PTSans.ttf");
+    var PTSans = loadBytes("reference/PTSans.ttf");
     var doc = new jsPDF({ filters: ["ASCIIHexEncode"], floatPrecision: 2 });
     var totalPagesExp = "{totalPages}";
 
-    doc.addFileToVFS("PTSans.ttf", PTSans);
-    doc.addFont("PTSans.ttf", "PTSans", "normal");
+    doc.addFont(PTSans, "PTSans", "normal");
 
     doc.setFont("PTSans", "normal");
 
@@ -86,12 +83,11 @@ describe("Module: putTotalPages", () => {
   });
 
   it("customfont with fontweight", () => {
-    var PTSans = loadBinaryResource("reference/PTSans.ttf");
+    var PTSans = loadBytes("reference/PTSans.ttf");
     var doc = new jsPDF({ filters: ["ASCIIHexEncode"], floatPrecision: 2 });
     var totalPagesExp = "{totalPages}";
 
-    doc.addFileToVFS("PTSans.ttf", PTSans);
-    doc.addFont("PTSans.ttf", "PTSans", "normal", 200, "Identity-H");
+    doc.addFont(PTSans, "PTSans", "normal", 200, "Identity-H");
 
     doc.setFont("PTSans", "normal", 200);
 
@@ -107,12 +103,11 @@ describe("Module: putTotalPages", () => {
   });
 
   it("customfont with samevalue in fontweight and fontstyle ", () => {
-    var PTSans = loadBinaryResource("reference/PTSans.ttf");
+    var PTSans = loadBytes("reference/PTSans.ttf");
     var doc = new jsPDF({ filters: ["ASCIIHexEncode"], floatPrecision: 2 });
     var totalPagesExp = "{totalPages}";
 
-    doc.addFileToVFS("PTSans.ttf", PTSans);
-    doc.addFont("PTSans.ttf", "PTSans", "normal", "normal", "Identity-H");
+    doc.addFont(PTSans, "PTSans", "normal", "normal", "Identity-H");
 
     doc.setFont("PTSans", "normal", "normal");
 

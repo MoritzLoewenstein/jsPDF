@@ -26,6 +26,7 @@ declare global {
   var isNode: boolean;
   function loadGlobals(): void | Promise<void>;
   function loadBinaryResource(path: string, unicodeCleanUp?: boolean): string;
+  function loadBytes(path: string): Uint8Array;
   interface Window {
     canvg: typeof import("canvg");
   }

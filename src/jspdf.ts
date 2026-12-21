@@ -2446,7 +2446,7 @@ function jsPDF(options) {
     fontName,
     fontStyle,
     encoding,
-    isStandardFont
+    metadata = null
   ) {
     var font = {
       id: "F" + (Object.keys(fonts).length + 1).toString(10),
@@ -2454,8 +2454,8 @@ function jsPDF(options) {
       fontName: fontName,
       fontStyle: fontStyle,
       encoding: encoding,
-      isStandardFont: isStandardFont || false,
-      metadata: {}
+      isStandardFont: metadata === null,
+      metadata: metadata ?? {}
     };
 
     events.publish("addFont", {
@@ -2475,8 +2475,7 @@ function jsPDF(options) {
         arrayOfFonts[i][0],
         arrayOfFonts[i][1],
         arrayOfFonts[i][2],
-        standardFonts[i][3],
-        true
+        standardFonts[i][3]
       );
 
       if (putOnlyUsedFonts === false) {
@@ -5004,8 +5003,8 @@ function jsPDF(options) {
   /**
    * Add a custom font to the current instance.
    *
-   * @param {string} postScriptName PDF specification full name for the font.
-   * @param {string} id PDF-document-instance-specific label assigned to the font.
+   * @param {Uint8Array} fontData TrueType font bytes.
+   * @param {string} fontName Family name to use with setFont.
    * @param {string} fontStyle Style of the Font.
    * @param {number | string} fontWeight Weight of the Font.
    * @param {Object} encoding Encoding_name-to-Font_metrics_object mapping.
@@ -5016,14 +5015,14 @@ function jsPDF(options) {
    * @returns {string} fontId
    */
   API.addFont = function(
-    postScriptName,
+    fontData: Uint8Array,
     fontName,
     fontStyle,
     fontWeight,
     encoding
   ) {
-    if (jsPDF.API.TTFFont && !this.existsFileInVFS(postScriptName)) {
-      throw new Error(`Register ${postScriptName} with addFileToVFS before calling addFont.`);
+    if (!(fontData instanceof Uint8Array)) {
+      throw new TypeError("addFont expects TrueType font bytes as a Uint8Array.");
     }
     var encodingOptions = [
       "StandardEncoding",
@@ -5038,7 +5037,15 @@ function jsPDF(options) {
       fontStyle = combineFontStyleAndFontWeight(fontStyle, fontWeight);
     }
     encoding = encoding || "Identity-H";
-    return addFont.call(this, postScriptName, fontName, fontStyle, encoding);
+    const metadata = jsPDF.API.TTFFont.open(fontData);
+    return addFont.call(
+      this,
+      metadata.name.postscriptName || fontName,
+      fontName,
+      fontStyle,
+      encoding,
+      metadata
+    );
   };
 
   var lineWidth = options.lineWidth || 0.200025; // 2mm

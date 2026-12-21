@@ -36,6 +36,8 @@ jsPDF.API.TTFFont = (function() {
       this.parse();
       this.subset = new Subset(this);
       this.registerTTF();
+      this.Unicode = { encoding: {}, kerning: {}, widths: [] };
+      this.glyIdsUsed = [0];
     }
   }
   /********************************************************/

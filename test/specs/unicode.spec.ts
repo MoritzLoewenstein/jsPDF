@@ -1,4 +1,4 @@
-/* global describe, it, jsPDF, loadBinaryResource, comparePdf */
+/* global describe, it, jsPDF, loadBytes, comparePdf */
 /**
  * Standard spec tests
  *
@@ -8,7 +8,7 @@
 
 describe("Module: Unicode: Russian", function() {
   beforeAll(loadGlobals);
-  var PTSans = loadBinaryResource("reference/PTSans.ttf");
+  var PTSans = loadBytes("reference/PTSans.ttf");
 
   it("simple pdf with russian text (1 line)", function() {
     const doc = new jsPDF({
@@ -17,8 +17,7 @@ describe("Module: Unicode: Russian", function() {
       floatPrecision: 2
     });
 
-    doc.addFileToVFS("PTSans.ttf", PTSans);
-    doc.addFont("PTSans.ttf", "PTSans", "normal");
+    doc.addFont(PTSans, "PTSans", "normal");
 
     doc.setFont("PTSans"); // set font
     doc.setFontSize(10);
@@ -34,8 +33,7 @@ describe("Module: Unicode: Russian", function() {
       floatPrecision: 2
     });
 
-    doc.addFileToVFS("PTSans.ttf", PTSans);
-    doc.addFont("PTSans.ttf", "PTSans", "normal");
+    doc.addFont(PTSans, "PTSans", "normal");
 
     doc.setFont("PTSans"); // set font
     doc.setFontSize(10);

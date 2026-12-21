@@ -79,7 +79,7 @@ export function normalizeFontFace(fontFace) {
     style: style,
     weight: weight,
     stretch: stretch,
-    src: fontFace.src || [],
+    src: fontFace.src,
 
     // The ref property maps this font-face to the font
     // added by the .addFont() method.

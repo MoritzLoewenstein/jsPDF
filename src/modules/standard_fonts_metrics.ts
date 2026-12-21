@@ -288,6 +288,7 @@ import { jsPDF } from "../jspdf.js";
     "addFont",
     function(data) {
       var font = data.font;
+      if (!font.isStandardFont) return;
 
       var metrics = fontMetrics["Unicode"][font.postScriptName];
       if (metrics) {

@@ -70,6 +70,11 @@ if (globalVar.isNode === true) {
   };
 }
 
+globalVar.loadBytes = function(path: string) {
+  const binary: string = globalVar.loadBinaryResource(path);
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+};
+
 function resetFile(pdfFile) {
   pdfFile = pdfFile.replace(
     /\/CreationDate \([^)]+\)/,

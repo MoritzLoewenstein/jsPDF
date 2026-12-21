@@ -1,11 +1,11 @@
-/* global describe, it, loadBinaryResource, jsPDF, comparePdf */
+/* global describe, it, loadBytes, jsPDF, comparePdf */
 
 describe("Module: Unicode: Arabic", function() {
   //https://fonts.google.com/specimen/Amiri?selection.family=Amiri
   let AmiriRegular;
   beforeAll(async () => {
     await loadGlobals();
-    AmiriRegular = loadBinaryResource("reference/Amiri-Regular.ttf", true);
+    AmiriRegular = loadBytes("reference/Amiri-Regular.ttf");
   });
 
   it("simple pdf with arabic text", function() {
@@ -14,8 +14,7 @@ describe("Module: Unicode: Arabic", function() {
       putOnlyUsedFonts: true
     });
 
-    doc.addFileToVFS("Amiri-Regular.ttf", AmiriRegular);
-    doc.addFont("Amiri-Regular.ttf", "Amiri", "normal");
+    doc.addFont(AmiriRegular, "Amiri", "normal");
 
     doc.setFont("Amiri"); // set font
     doc.setFontSize(50);
@@ -33,8 +32,7 @@ describe("Module: Unicode: Arabic", function() {
       putOnlyUsedFonts: true
     });
 
-    doc.addFileToVFS("Amiri-Regular.ttf", AmiriRegular);
-    doc.addFont("Amiri-Regular.ttf", "Amiri", "normal");
+    doc.addFont(AmiriRegular, "Amiri", "normal");
 
     doc.setFont("Amiri"); // set font
     doc.setFontSize(10);
