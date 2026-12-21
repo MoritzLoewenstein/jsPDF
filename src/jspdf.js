@@ -1054,6 +1054,8 @@ function jsPDF(options) {
   var fontStateStack = []; //
   var patterns = {}; // collection of pattern objects
   var patternMap = {}; // see fonts
+  var patternCount = 0;
+  var patternUses; // Forms inherit the pattern resources of their caller.
   var gStates = {}; // collection of graphic state objects
   var gStatesMap = {}; // see fonts
   var activeGState = null;
@@ -1468,7 +1470,7 @@ function jsPDF(options) {
     if (patternMap[key]) return;
 
     var prefix = pattern instanceof ShadingPattern ? "Sh" : "P";
-    var patternKey = prefix + (Object.keys(patterns).length + 1).toString(10);
+    var patternKey = prefix + ++patternCount;
     pattern.id = patternKey;
 
     patternMap[key] = patternKey;
@@ -1561,6 +1563,7 @@ function jsPDF(options) {
 
     // retrieve the stream
     pattern.stream = pages[currentPage].join("\n");
+    pattern.uses = patternUses;
 
     addPattern(key, pattern);
 
@@ -2194,7 +2197,8 @@ function jsPDF(options) {
 
     deferredResourceDictionaryIds.push({
       resourcesOid: resourcesObjectId,
-      objectOid: patternObjectId
+      objectOid: patternObjectId,
+      uses: pattern.uses
     });
 
     pattern.objectNumber = patternObjectId;
@@ -2315,12 +2319,11 @@ function jsPDF(options) {
     out(">>");
   };
 
-  var putShadingPatternDict = function() {
-    if (Object.keys(patterns).length > 0) {
+  var putShadingPatternDict = function(keys) {
+    if (patternCount) {
       out("/Shading <<");
-      for (var patternKey in patterns) {
+      for (const patternKey of keys) {
         if (
-          patterns.hasOwnProperty(patternKey) &&
           patterns[patternKey] instanceof ShadingPattern &&
           patterns[patternKey].objectNumber >= 0
         ) {
@@ -2335,12 +2338,11 @@ function jsPDF(options) {
     }
   };
 
-  var putTilingPatternDict = function(objectOid) {
-    if (Object.keys(patterns).length > 0) {
+  var putTilingPatternDict = function(objectOid, keys) {
+    if (patternCount) {
       out("/Pattern <<");
-      for (var patternKey in patterns) {
+      for (const patternKey of keys) {
         if (
-          patterns.hasOwnProperty(patternKey) &&
           patterns[patternKey] instanceof API.TilingPattern &&
           patterns[patternKey].objectNumber >= 0 &&
           patterns[patternKey].objectNumber < objectOid // prevent cyclic dependencies
@@ -2378,8 +2380,9 @@ function jsPDF(options) {
     out("<<");
     out("/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]");
     putFontDict();
-    putShadingPatternDict();
-    putTilingPatternDict(objectIds.objectOid);
+    const keys = objectIds.uses || Object.keys(patterns);
+    putShadingPatternDict(keys);
+    putTilingPatternDict(objectIds.objectOid, keys);
     putGStatesDict();
     putXobjectDict();
     out(">>");
@@ -4378,6 +4381,7 @@ function jsPDF(options) {
       matrix || this.matrix
     );
     clone.stream = this.stream;
+    clone.uses = this.uses;
     var key = patternKey + "$$" + this.cloneIndex++ + "$$";
     addPattern(key, clone);
     return clone;
@@ -4428,6 +4432,7 @@ function jsPDF(options) {
       out(style);
       out("Q");
     }
+    if (patternUses && pattern) patternUses.add(patternId);
   };
 
   var clipRuleFromStyle = function(style) {
@@ -5771,6 +5776,7 @@ function jsPDF(options) {
     this.width = getUnscaledPageWidth(currentPage);
     this.height = getUnscaledPageHeight(currentPage);
     this.outputDestination = outputDestination;
+    this.patternUses = patternUses;
 
     this.id = ""; // set by endFormObject()
     this.objectNumber = -1; // will be set by putXObject()
@@ -5787,11 +5793,13 @@ function jsPDF(options) {
     setPageWidthWithoutScaling(currentPage, this.width);
     setPageHeightWithoutScaling(currentPage, this.height);
     outputDestination = this.outputDestination;
+    patternUses = this.patternUses;
   };
 
   var beginNewRenderTarget = function(x, y, width, height, matrix) {
     // save current state
     renderTargetStack.push(new RenderTarget());
+    patternUses = new Set();
 
     // clear pages
     page = currentPage = 0;
@@ -5882,6 +5890,9 @@ function jsPDF(options) {
    */
   API.doFormObject = function(key, matrix) {
     var xObject = renderTargets[renderTargetMap[key]];
+    if (patternUses) {
+      xObject.patternUses.forEach(id => patternUses.add(id));
+    }
     out("q");
     out(matrix.toString() + " cm");
     out("/" + xObject.id + " Do");
