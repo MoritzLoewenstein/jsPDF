@@ -68,7 +68,7 @@
       var scriptHeader = "(function (jsPDF) { 'use strict';\n"
 
       jsFile += moduleFormat === "es" ? esHeader : scriptHeader
-      jsFile += `const font = Uint8Array.from(atob("${window.loadedFileContents}"), c => c.charCodeAt(0));\n`;
+      jsFile += `const font = Uint8Array.fromBase64("${window.loadedFileContents}");\n`;
       jsFile += `var callAddFont = function () {\n`;
       jsFile += `  this.addFont(font, ${JSON.stringify(fontName)}, ${JSON.stringify(fontStyle)});\n};\n`;
       jsFile += 'jsPDF.API.events.push([\'addFonts\', callAddFont])\n';

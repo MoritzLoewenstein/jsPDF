@@ -3076,18 +3076,11 @@ function jsPDF(options) {
         return URL.createObjectURL(getBlob(buildDocument()));
       case "datauristring":
       case "dataurlstring":
-        var dataURI = "";
-        var pdfDocument = buildDocument();
-        try {
-          dataURI = btoa(pdfDocument);
-        } catch (e) {
-          dataURI = btoa(unescape(encodeURIComponent(pdfDocument)));
-        }
         return (
           "data:application/pdf;filename=" +
           encodeURIComponent(options.filename) +
           ";base64," +
-          dataURI
+          API.toUint8Array().toBase64()
         );
       case "pdfobjectnewwindow":
         if (typeof window !== "undefined") {

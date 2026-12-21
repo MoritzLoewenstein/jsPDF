@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import pkg from "jspdf/package.json" with { type: "json" };
 
-// Importing the package and writing bytes must not require Base64 globals.
+// Even Base64 input and output must work without the legacy globals.
 Reflect.deleteProperty(globalThis, "atob");
 Reflect.deleteProperty(globalThis, "btoa");
 const { default: PDF, jsPDF } = await import("jspdf");
@@ -18,6 +18,21 @@ assert.throws(() => createRequire(import.meta.url)("jspdf"), {
 assert.equal(jsPDF.version, pkg.version);
 const png = readFileSync(
   new URL("reference/images/3channels-8bit.png", import.meta.url),
+);
+const base64 = png.toString("base64");
+doc.addImage(base64, "PNG", 0, 0, 20, 20);
+doc.addImage(
+  `data:image/png;base64,${encodeURIComponent(base64)}`,
+  "PNG",
+  20,
+  0,
+  20,
+  20,
+);
+assert.equal(doc.output().match(/\/Subtype \/Image/g)?.length, 1);
+assert.equal(
+  doc.output("dataurlstring").split(",")[1],
+  Buffer.from(doc.toUint8Array()).toString("base64"),
 );
 assert.match(
   new PDF().addImage(png, "PNG", 0, 0, 20, 20).output(),

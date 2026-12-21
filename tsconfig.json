@@ -3,6 +3,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "es2022",
+    "lib": ["ES2022", "ESNext.TypedArrays", "DOM", "DOM.Iterable", "WebWorker.ImportScripts"],
     "types": ["node", "vite/client", "vitest/globals"],
     "moduleDetection": "force",
     "allowImportingTsExtensions": true,

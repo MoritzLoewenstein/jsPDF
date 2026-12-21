@@ -31,8 +31,17 @@
     "type": "git",
     "url": "https://github.com/parallax/jsPDF.git"
   },
+  "engines": {
+    "node": ">=26.0.0"
+  },
   "browserslist": [
-    "last 2 versions"
+    "Chrome >= 140",
+    "Edge >= 140",
+    "Firefox >= 133",
+    "Safari >= 18.2",
+    "iOS >= 18.2",
+    "and_chr >= 140",
+    "and_ff >= 133"
   ],
   "dependencies": {
     "fast-png": "^8.0.0",

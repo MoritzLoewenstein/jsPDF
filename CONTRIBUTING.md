@@ -62,7 +62,7 @@ preparing a pull request please follow these guidelines:
 
 ### Building and Testing jsPDF
 
-Use Node 22.22+ or a recent 24/26 release. Build with `npm ci && npm run build`. This will fetch all dependencies and then compile the `dist`
+Use Node 26 or newer. Build with `npm ci && npm run build`. This will fetch all dependencies and then compile the `dist`
 files and prepare the static examples in `generated/`. Run `npm start` to view them at `localhost:8000`.
 Run `npm run test-typings` to check the source and public declarations. `npm run generate-docs` strips types before JSDoc reads the comments.
 

@@ -428,7 +428,7 @@ getImageFromUrl('thinking-monkey.jpg', createPDF);
     var PTSans = "AAEAAAAUAQA..."; //shortened. see demoUsingTTFFont in examples/js/basic.js for full base64 encoded ttffile
     var doc = new jsPDF();
 
-    const bytes = Uint8Array.from(atob(PTSans), c => c.charCodeAt(0));
+    const bytes = Uint8Array.fromBase64(PTSans);
     doc.addFont(bytes, "PTSans", "normal");
 
     doc.setFont('PTSans'); // set font

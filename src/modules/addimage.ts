@@ -382,11 +382,7 @@ import { jsPDF } from "../jspdf.js";
 
       //is base64 encoded dataUrl, directly process it
       if (src.indexOf("data:image/") === 0) {
-        return atob(
-          unescape(src)
-            .split("base64,")
-            .pop()
-        );
+        return decodeImageString(src);
       }
 
       if (!element.naturalWidth) {
@@ -423,12 +419,7 @@ import { jsPDF } from "../jspdf.js";
           mimeType = "image/jpeg";
           break;
       }
-      return atob(
-        element
-          .toDataURL(mimeType, 1.0)
-          .split("base64,")
-          .pop()
-      );
+      return decodeImageString(element.toDataURL(mimeType, 1.0));
     }
   };
 
@@ -948,11 +939,14 @@ import { jsPDF } from "../jspdf.js";
   };
 
   function decodeImageString(value: string) {
-    const binary = convertBase64ToBinaryString(unescape(value), false);
-    if (!binary) {
-      throw new Error("Pass image bytes as a Uint8Array, not a path or URL.");
+    try {
+      const data = value.includes("%") ? decodeURIComponent(value) : value;
+      const bytes = Uint8Array.fromBase64(extractImageFromDataUrl(data) ?? data);
+      if (bytes.length) return bytes;
+    } catch (error) {
+      if (!(error instanceof SyntaxError || error instanceof URIError)) throw error;
     }
-    return binary;
+    throw new Error("Pass image bytes as a Uint8Array, not a path or URL.");
   }
 
   var processImageData = function(imageData, format, alias, compression) {
@@ -1015,35 +1009,9 @@ import { jsPDF } from "../jspdf.js";
    * @param {string} stringData
    * @returns {string} binary string
    */
-  var convertBase64ToBinaryString = (jsPDFAPI.__addimage__.convertBase64ToBinaryString = function(
-    stringData,
-    throwError
-  ) {
-    throwError = typeof throwError === "boolean" ? throwError : true;
-    var imageData = "";
-    var rawData;
-
-    if (typeof stringData === "string") {
-      rawData = extractImageFromDataUrl(stringData) ?? stringData;
-
-      try {
-        imageData = atob(rawData);
-      } catch (e) {
-        if (throwError) {
-          if (!validateStringAsBase64(rawData)) {
-            throw new Error(
-              "Supplied Data is not a valid base64-String jsPDF.convertBase64ToBinaryString "
-            );
-          } else {
-            throw new Error(
-              "atob-Error in jsPDF.convertBase64ToBinaryString " + e.message
-            );
-          }
-        }
-      }
-    }
-    return imageData;
-  });
+  jsPDFAPI.__addimage__.convertBase64ToBinaryString = function(stringData) {
+    return arrayBufferToBinaryString(decodeImageString(stringData));
+  };
 
   /**
    * @name getImageProperties
