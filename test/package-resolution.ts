@@ -16,7 +16,7 @@ assert.match(
   new PDF().addImage(png, "PNG", 0, 0, 20, 20).output(),
   /\/Subtype \/Image/,
 );
-for (const format of ["node", "es", "umd"]) {
+for (const format of ["node", "es", "iife"]) {
   for (const suffix of ["", ".min"]) {
     const path = new URL(
       import.meta.resolve(`jspdf/dist/jspdf.${format}${suffix}.js`),

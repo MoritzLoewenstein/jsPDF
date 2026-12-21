@@ -22,19 +22,19 @@ npm install jspdf --save
 yarn add jspdf
 ```
 
-Or always get latest version via [unpkg](https://unpkg.com/browse/jspdf/)
+For a classic browser script, load the IIFE build from your installed package:
 
 ```html
-<script src="https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js"></script>
+<script src="dist/jspdf.iife.min.js"></script>
 ```
 
 The `dist` folder of this package contains different kinds of files:
 
 - **jspdf.es.\*.js**: ES modules for modern browsers and bundlers.
 - **jspdf.node.\*.js**: For running in Node. Uses file operations for loading/saving files instead of browser APIs.
-- **jspdf.umd.\*.js**: Browser global only. The filename preserves existing script URLs.
-- **polyfills\*.js**: Polyfills for missing browser APIs. The es variant simply imports all
-  required polyfills from `core-js`, the umd variant is self-contained.
+- **jspdf.iife.js** and **jspdf.iife.min.js**: Classic scripts that expose `window.jspdf`.
+- **polyfills.es.js** and **polyfills.iife.js**: Optional browser API polyfills. The ES module imports
+  `core-js` from your installation. The classic script bundles it.
 
 Usually it is not necessary to specify the exact file in the import statement. Build tools or Node automatically figure
 out the right file, so importing "jspdf" is enough.
@@ -81,6 +81,9 @@ doc.save("a4.pdf"); // will save the file in the current working directory
 
 ### Browser script tags
 
+The script adds one global, `window.jspdf`. It contains the `jsPDF` constructor, its `default` alias,
+`GState`, `ShadingPattern`, `TilingPattern`, and the `AcroForm` namespace and form helpers.
+
 ```js
 const { jsPDF } = window.jspdf;
 
@@ -121,43 +124,13 @@ Warning: We strongly recommend the Node flags over `jsPDF.allowFsRead`, as the f
 
 ### Optional dependencies
 
-Some functions of jsPDF require optional dependencies. E.g. the `html` method, which depends on `html2canvas` and,
-when supplied with a string HTML document, `dompurify`. jsPDF uses existing browser globals when available
-and otherwise loads these dependencies with dynamic imports. Build tools like Webpack will automatically create separate
-chunks for each of the optional dependencies. If your application does not use any of the optional dependencies, you
-can prevent Webpack from generating the chunks by defining them as external dependencies:
+`html()` uses `html2canvas` and also `dompurify` for HTML strings. `addSvgAsImage()` uses `canvg`.
+jsPDF checks for `window.html2canvas`, `window.DOMPurify` and `window.canvg` before importing the
+corresponding package dynamically. The browser script does not install those globals. If you use these
+features without a bundler, supply the globals or an import map for the packages.
 
-```js
-// webpack.config.js
-module.exports = {
-  // ...
-  externals: {
-    // only define the dependencies you are NOT using as externals!
-    canvg: "canvg",
-    html2canvas: "html2canvas",
-    dompurify: "dompurify"
-  }
-};
-```
-
-In **Vue CLI** projects, externals can be defined via the [configureWebpack](https://cli.vuejs.org/config/#configurewebpack)
-or [chainWebpack](https://cli.vuejs.org/config/#chainwebpack) properties of the `vue.config.js` file
-(needs to be created, first, in fresh projects).
-
-In **Angular** projects, externals can be defined using
-[custom webpack builders](https://github.com/just-jeb/angular-builders/tree/master/packages/custom-webpack).
-
-In **React** (`create-react-app`) projects, externals can be defined by either using
-[react-app-rewired](https://github.com/timarney/react-app-rewired) or ejecting.
-
-### TypeScript/Angular/Webpack/React/etc. Configuration:
-
-jsPDF can be imported just like any other 3rd party library. This works with all major toolkits and frameworks. jsPDF
-also offers a typings file for TypeScript projects.
-
-```js
-import { jsPDF } from "jspdf";
-```
+jsPDF ships TypeScript declarations. Bundlers such as Vite and Webpack can split dynamic imports into
+separate chunks. Webpack is not required to build or use jsPDF.
 
 You can add jsPDF to your meteor-project as follows:
 
@@ -167,15 +140,17 @@ meteor add jspdf:core
 
 ### Polyfills
 
-The bundles use modern JavaScript syntax. Polyfills provide missing APIs but cannot make older browsers parse
-new syntax. If your target needs syntax transforms, transpile jsPDF and its dependencies in your build. To load the API polyfills:
+The main bundles do not load polyfills. Modern browsers usually need none. If your environment lacks
+an API, load the polyfills **before** jsPDF. They cover promises, selected array, object, string and
+typed array methods, `Number.isInteger`, Base64 (`atob` and `btoa`), and fallbacks for `Blob`, `File`,
+`FileReader` and object URLs. They cannot make older engines parse ES2022 syntax.
 
 ```js
 import "jspdf/dist/polyfills.es.js";
+import { jsPDF } from "jspdf";
 ```
 
-Alternatively, you can load the prebundled polyfill file. This is not recommended, since you might end up
-loading polyfills multiple times. Might still be nifty for small applications or quick POCs.
+For classic scripts, load `dist/polyfills.iife.js` before `dist/jspdf.iife.min.js` instead.
 
 ### Measuring text
 

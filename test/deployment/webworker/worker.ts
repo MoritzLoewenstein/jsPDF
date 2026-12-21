@@ -1,4 +1,4 @@
-importScripts("/base/dist/jspdf.umd.js");
+importScripts("/base/dist/jspdf.iife.js");
 
 var doc = new jspdf.jsPDF();
 doc.text("Webworker test", 30, 30);

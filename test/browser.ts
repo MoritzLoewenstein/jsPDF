@@ -15,7 +15,7 @@ function script(src) {
 Object.assign(window, { canvg, DOMPurify, html2canvas });
 const mode = import.meta.env.MODE;
 if (mode !== "webworker" && mode !== "typescript") {
-  if (mode === "globals") await script("/dist/jspdf.umd.js");
+  if (mode === "globals") await script("/dist/jspdf.iife.js");
   else
     window.jspdf =
       mode === "esm"

@@ -13,9 +13,8 @@ const banner = readFileSync("src/license.txt", "utf8")
   .replace("@COMMIT@", revision.slice(0, 10));
 writeFileSync("generated/src/license.js", banner);
 
-// Keep the historical .umd.js URLs for classic browser scripts.
-for (const target of ["es", "node", "umd"]) {
-  const script = target === "umd";
+for (const target of ["es", "node", "iife"]) {
+  const script = target === "iife";
   const external = Object.keys(pkg.optionalDependencies);
   if (!script) external.push(...Object.keys(pkg.dependencies));
   for (const min of [false, true]) {
@@ -27,7 +26,8 @@ for (const target of ["es", "node", "umd"]) {
       },
       build: {
         target: "es2022",
-        emptyOutDir: false,
+        // Clean once so prepack never ships bundles from previous builds.
+        emptyOutDir: target === "es" && !min,
         sourcemap: true,
         minify: min ? "oxc" : false,
         lib: {
@@ -51,7 +51,8 @@ for (const target of ["es", "node", "umd"]) {
   }
 }
 
-for (const script of [true, false]) {
+for (const format of ["iife", "es"] as const) {
+  const script = format === "iife";
   await build({
     configFile: false,
     build: {
@@ -59,8 +60,8 @@ for (const script of [true, false]) {
       lib: {
         entry: "src/polyfills.ts",
         name: "jspdfPolyfills",
-        formats: [script ? "iife" : "es"],
-        fileName: () => `polyfills.${script ? "umd" : "es"}.js`,
+        formats: [format],
+        fileName: () => `polyfills.${format}.js`,
       },
       rolldownOptions: {
         external: script ? [] : /^core-js\//,

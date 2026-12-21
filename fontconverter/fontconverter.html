@@ -27,7 +27,7 @@
         <label for='moduleFormat'>Module format</label>
         <select name='moduleFormat' id='moduleFormat'>
           <option value='es'>ES modules</option>
-          <option value='umd'>UMD</option>
+          <option value='iife'>Browser script (IIFE)</option>
         </select>
       </div>
       <div class='pure-control-group'>
@@ -66,21 +66,17 @@
       var createdFileName = fontName + '-' + fontStyle + '.ttf';
 
       var esHeader = 'import { jsPDF } from "jspdf"\n'
-      var umdHeader = "(function (global, factory) {\n" +
-          "    typeof exports === 'object' && typeof module !== 'undefined' ? factory(require('jspdf')) :\n" +
-          "    typeof define === 'function' && define.amd ? define(['jspdf'], factory) :\n" +
-          "    (global = global || self, factory(global.jspdf));\n" +
-          "}(this, (function (jspdf) { 'use strict';\nvar jsPDF = jspdf.jsPDF;\n"
+      var scriptHeader = "(function (jsPDF) { 'use strict';\n"
 
-      jsFile += moduleFormat === "es" ? esHeader : umdHeader
+      jsFile += moduleFormat === "es" ? esHeader : scriptHeader
       jsFile += 'var font = \'' + window.loadedFileContents + '\';\n';
       jsFile += 'var callAddFont = function () {\n';
       jsFile += 'this.addFileToVFS(\'' + createdFileName + '\', font);\n';
       jsFile += 'this.addFont(\'' + createdFileName + '\', \'' + fontName + '\', \'' + fontStyle + '\');\n};\n';
       jsFile += 'jsPDF.API.events.push([\'addFonts\', callAddFont])\n';
 
-      if (moduleFormat === "umd") {
-        jsFile += "})));"
+      if (moduleFormat === "iife") {
+        jsFile += "})(globalThis.jspdf.jsPDF);"
       }
 
       var newJsfile = new File([jsFile], fontName + '-' + fontStyle + '.js', { type: 'text/plain;charset=utf-8' });

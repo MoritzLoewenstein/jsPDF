@@ -12,7 +12,7 @@ The commits retain the original authors. Where two patches fix the same issue, t
 | [4058](https://github.com/parallax/jsPDF/pull/4058) | ahmed-i-badawi | Applied text auto-paging fix. Lines at page boundaries no longer disappear. |
 | [4057](https://github.com/parallax/jsPDF/pull/4057) | starkbbk | Applied requested-size wrapping in `getTextDimensions` so measurement need not change the active font size. |
 | [4056](https://github.com/parallax/jsPDF/pull/4056) | PriyanujBora | Applied rotated and multiline alignment after the spacing correction so offsets follow the text direction. |
-| [4055](https://github.com/parallax/jsPDF/pull/4055) | Malmeu | Adapted with co-author credit. fast-png 8 drops pako. Bundle the ESM decoder in CommonJS and UMD, leave it external for ESM. |
+| [4055](https://github.com/parallax/jsPDF/pull/4055) | Malmeu | Adapted with co-author credit. fast-png 8 drops pako. Bundle the decoder in the browser script and leave it external for ESM. |
 | [4052](https://github.com/parallax/jsPDF/pull/4052) | JayPokale | Applied comment corrections. No runtime change. |
 | [4047](https://github.com/parallax/jsPDF/pull/4047) | zenidith | Applied full-view hashing so images differing in their second half no longer reuse the wrong resource. |
 | [4045](https://github.com/parallax/jsPDF/pull/4045) | yucheng-du | Applied GIF transparency preservation instead of painting transparent pixels as opaque. |
