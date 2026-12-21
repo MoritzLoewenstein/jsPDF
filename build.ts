@@ -50,27 +50,3 @@ for (const target of ["es", "node", "iife"]) {
     });
   }
 }
-
-for (const format of ["iife", "es"] as const) {
-  const script = format === "iife";
-  await build({
-    configFile: false,
-    build: {
-      emptyOutDir: false,
-      lib: {
-        entry: "src/polyfills.ts",
-        name: "jspdfPolyfills",
-        formats: [format],
-        fileName: () => `polyfills.${format}.js`,
-      },
-      rolldownOptions: {
-        external: script ? [] : /^core-js\//,
-        output: {
-          banner: script
-            ? `${banner}\n/*! ${readFileSync("node_modules/core-js/LICENSE", "utf8")} */`
-            : banner,
-        },
-      },
-    },
-  });
-}

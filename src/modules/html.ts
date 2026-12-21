@@ -754,16 +754,8 @@ import { globalObject } from "../libs/globalObject.js";
       onRejected = onRejected.bind(self);
     }
 
-    // Cast self into a Promise to avoid polyfills recursively defining `then`.
-    var isNative =
-      Promise.toString().indexOf("[native code]") !== -1 &&
-      Promise.name === "Promise";
-    var selfPromise = isNative
-      ? self
-      : Worker.convert(Object.assign({}, self), Promise.prototype);
-
     // Return the promise, after casting it into a Worker and preserving props.
-    var returnVal = thenBase.call(selfPromise, onFulfilled, onRejected);
+    var returnVal = thenBase.call(self, onFulfilled, onRejected);
     return Worker.convert(returnVal, self.__proto__);
   };
 

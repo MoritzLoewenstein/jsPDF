@@ -42,7 +42,6 @@
   },
   "optionalDependencies": {
     "canvg": "^4.0.3",
-    "core-js": "^3.52.0",
     "dompurify": "^3.5.2",
     "html2canvas": "^1.4.1"
   },

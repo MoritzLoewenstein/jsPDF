@@ -33,8 +33,6 @@ The `dist` folder of this package contains different kinds of files:
 - **jspdf.es.\*.js**: ES modules for modern browsers and bundlers.
 - **jspdf.node.\*.js**: For running in Node. Uses file operations for loading/saving files instead of browser APIs.
 - **jspdf.iife.js** and **jspdf.iife.min.js**: Classic scripts that expose `window.jspdf`.
-- **polyfills.es.js** and **polyfills.iife.js**: Optional browser API polyfills. The ES module imports
-  `core-js` from your installation. The classic script bundles it.
 
 Usually it is not necessary to specify the exact file in the import statement. Build tools or Node automatically figure
 out the right file, so importing "jspdf" is enough.
@@ -138,19 +136,12 @@ You can add jsPDF to your meteor-project as follows:
 meteor add jspdf:core
 ```
 
-### Polyfills
+### Runtime requirements
 
-The main bundles do not load polyfills. Modern browsers usually need none. If your environment lacks
-an API, load the polyfills **before** jsPDF. They cover promises, selected array, object, string and
-typed array methods, `Number.isInteger`, Base64 (`atob` and `btoa`), and fallbacks for `Blob`, `File`,
-`FileReader` and object URLs. They cannot make older engines parse ES2022 syntax.
-
-```js
-import "jspdf/dist/polyfills.es.js";
-import { jsPDF } from "jspdf";
-```
-
-For classic scripts, load `dist/polyfills.iife.js` before `dist/jspdf.iife.min.js` instead.
+jsPDF targets ES2022 and uses native APIs including `atob`, `btoa` and typed arrays. Blob output
+requires `Blob`, and object URLs require `URL.createObjectURL`. In a worker, use `doc.output("arraybuffer")`
+and send the result to the main thread for download. HTML rendering, SVG rasterization and opening
+viewer windows require a browser DOM.
 
 ### Measuring text
 

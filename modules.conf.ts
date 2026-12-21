@@ -6,13 +6,6 @@ var configuration = {
     deps: []
   },
 
-  polyfills: {
-    name: "Polyfill",
-    folder: "",
-    description: "Adds missing functions to older browsers",
-    deps: []
-  },
-
   jspdf: {
     name: "Core",
     folder: "",
