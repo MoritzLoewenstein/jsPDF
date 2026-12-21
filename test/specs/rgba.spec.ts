@@ -5,6 +5,18 @@
 
 describe("Module: RGBASupport", () => {
   beforeAll(loadGlobals);
+  it("writes transparent and partial alpha as a grayscale soft mask", () => {
+    const data = new Uint8ClampedArray([255, 0, 0, 0, 0, 0, 255, 128]);
+    const doc = new jsPDF();
+    doc.addImage({ data, width: 2, height: 1 }, 0, 0, 10, 5);
+    const pdf = doc.output();
+    const mask = pdf.match(/\/SMask (\d+) 0 R/);
+    expect(mask).not.toBeNull();
+    const object = pdf.split(`\n${mask[1]} 0 obj\n`)[1].split("endobj")[0];
+    expect(object).toContain("/ColorSpace /DeviceGray");
+    expect(object).toContain("stream\n\x00\x80\nendstream");
+  });
+
   it("black pixel", () => {
     var blackpixel = new Uint8ClampedArray([0, 0, 0, 255]);
     var blackpixelData = {

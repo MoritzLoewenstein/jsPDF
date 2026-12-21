@@ -52,6 +52,7 @@ import { jsPDF } from "../jspdf.js";
     var alphaOut = new Uint8Array(length / 4);
     var outIndex = 0;
     var alphaIndex = 0;
+    let needsMask = false;
 
     for (var i = 0; i < length; i += 4) {
       var r = imagePixels[i];
@@ -62,13 +63,13 @@ import { jsPDF } from "../jspdf.js";
       rgbOut[outIndex++] = g;
       rgbOut[outIndex++] = b;
       alphaOut[alphaIndex++] = alpha;
+      if (alpha !== 255) needsMask = true;
     }
 
     var rgbData = this.__addimage__.arrayBufferToBinaryString(rgbOut);
-    var alphaData = this.__addimage__.arrayBufferToBinaryString(alphaOut);
 
     return {
-      alpha: alphaData,
+      sMask: needsMask ? this.__addimage__.arrayBufferToBinaryString(alphaOut) : undefined,
       data: rgbData,
       index: index,
       alias: alias,
