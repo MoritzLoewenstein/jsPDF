@@ -2,16 +2,25 @@
 declare const ace: { edit(id: string): any };
 declare const $: {
   (element: string | Document): any;
-  get(url: string, callback: (source: string) => void, type: string): any;
 };
 declare const PDFObject: { embed(source: string | URL, selector: string, options?: object): void };
 declare const doc: import("jspdf").jsPDF;
 declare const pdf: import("jspdf").jsPDF;
+declare function downloadPDF(doc: import("jspdf").jsPDF, filename: string): void;
 /**
  * jsPDFEditor
  * @return {[type]} [description]
  */
 var jsPDFEditor = (function() {
+  // The evaluated snippets use the selected example's preloaded bytes.
+  let demoAsset: Uint8Array;
+  const assets = {
+    "images.js": "examples/images/Octonyan.jpg",
+    "password.js": "examples/images/Octonyan.jpg",
+    "arabic.js": "test/reference/Amiri-Regular.ttf",
+    "russian.js": "test/reference/PTSans.ttf",
+    "japanese.js": "test/reference/MouhitsuBold.ttf"
+  };
   var editor,
     demos = {
       "images.js": "Images",
@@ -71,7 +80,7 @@ var jsPDFEditor = (function() {
       .on("change", loadSelectedFile);
   };
 
-  var loadSelectedFile = function() {
+  var loadSelectedFile = async function() {
     if ($("#template").val() == "user-input.js") {
       $(".controls .checkbox").hide();
       $(".controls .alert").show();
@@ -81,20 +90,30 @@ var jsPDFEditor = (function() {
       $(".controls .alert").hide();
     }
 
-    $.get(
-      "generated/examples/js/" + $("#template").val(),
-      function(response) {
-        // Vite appends an inline source map when serving JavaScript as text.
-        editor.setValue(response.replace(/^\/\/# sourceMappingURL=data:.*$/m, ""));
-        editor.gotoLine(0);
+    const selected = $("#template").val();
+    try {
+      const snippet = await fetch("generated/examples/js/" + selected);
+      if (!snippet.ok) throw new Error(`Cannot load ${selected}`);
+      const response = await snippet.text();
+      if (selected !== $("#template").val()) return;
+      const path = assets[selected];
+      if (path) {
+        const asset = await fetch(path);
+        if (!asset.ok) throw new Error(`Cannot load ${path}`);
+        const bytes = new Uint8Array(await asset.arrayBuffer());
+        if (selected !== $("#template").val()) return;
+        demoAsset = bytes;
+      }
+      // Vite appends an inline source map when serving JavaScript as text.
+      editor.setValue(response.replace(/^\/\/# sourceMappingURL=data:.*$/m, ""));
+      editor.gotoLine(0);
 
-        // If autorefresh isn't on, then force it when we change examples
-        if (!$("#auto-refresh").is(":checked")) {
-          jsPDFEditor.update();
-        }
-      },
-      "text"
-    ).fail(function() {
+      // If autorefresh isn't on, then force it when we change examples
+      if (!$("#auto-refresh").is(":checked")) {
+        jsPDFEditor.update();
+      }
+    } catch (error) {
+      console.error(error);
       $(".template-picker").html(
         '<p class="source">More examples in <b>examples/js/</b>. We can\'t load them in automatically because of local filesystem security precautions.</p>'
       );
@@ -112,7 +131,7 @@ var jsPDFEditor = (function() {
       source += "doc.addImage(imgData, 10, 40, 180, 180);\n";
       editor.setValue(source);
       editor.gotoLine(0);
-    });
+    }
   };
 
   var initAutoRefresh = function() {
@@ -144,10 +163,10 @@ var jsPDFEditor = (function() {
         file = "demo";
       }
       if (typeof doc !== "undefined") {
-        doc.save(file + ".pdf");
+        downloadPDF(doc, file + ".pdf");
       } else if (typeof pdf !== "undefined") {
         setTimeout(function() {
-          pdf.save(file + ".pdf");
+          downloadPDF(pdf, file + ".pdf");
         }, 2000);
       } else {
         alert("Error 0xE001BADF");

@@ -1,9 +1,13 @@
 /* global describe, it, jsPDF, comparePdf */
 
-const render = (markup, opts = {}) =>
+const render = (markup, opts: import("jspdf").HTMLOptions = {}) =>
   new Promise<import("jspdf").jsPDF>(resolve => {
     const doc = jsPDF({ floatPrecision: 2 });
 
+    for (const face of opts.fontFaces ?? []) {
+      const url = face.src[0].url;
+      doc.addFileToVFS(url, loadBinaryResource(url.replace("base/test/", ""), true));
+    }
     doc.html(markup, { ...opts, callback: resolve });
   });
 
@@ -125,7 +129,7 @@ describe("Module: html", () => {
   });
 
   it.skip("renders font-faces", async () => {
-    const opts = {
+    const opts: import("jspdf").HTMLOptions = {
       fontFaces: [
         {
           family: "Roboto",

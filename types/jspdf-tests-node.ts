@@ -51,7 +51,7 @@ function test_simple_two_page_document() {
   doc.text("This is client-side Javascript, pumping out a PDF.", 20, 20);
   doc.addPage();
   doc.text("Do you like that?", 20, 20);
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_add_pages_with_different_format() {
@@ -63,13 +63,13 @@ function test_add_pages_with_different_format() {
   doc.text("Do you like that?", 20, 20);
   doc.addPage([595.28, 841.89]);
   doc.text("Do you like that?", 20, 20);
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_landscape() {
   const doc = new jsPDF("landscape");
   doc.text("Hello landscape world!", 20, 20);
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_metadata() {
@@ -86,7 +86,7 @@ function test_metadata() {
     keywords: "generated, javascript, web 2.0, ajax",
     creator: "MEEE"
   });
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_user_input() {
@@ -103,7 +103,7 @@ function test_user_input() {
     keywords: "generated, javascript, web 2.0, ajax",
     creator: "MEEE"
   });
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_font_sizes() {
@@ -112,7 +112,7 @@ function test_font_sizes() {
   doc.text("This is a title", 20, 20);
   doc.setFontSize(16);
   doc.text("This is some normal sized text underneath.", 20, 30);
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_font() {
@@ -129,7 +129,7 @@ function test_text_colors() {
   doc.setTextColor(0, 255, 0);
   doc.setTextColor(0, 0, 255);
   doc.setTextColor("red");
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_font_metrics_based_line_sizing_split() {
@@ -157,7 +157,7 @@ function test_font_metrics_based_line_sizing_split() {
       verticalOffset += ((lines.length + 0.5) * size) / 72;
     }
   }
-  pdf.save("Test.pdf");
+  pdf.toUint8Array();
 }
 
 function test_rect_squares() {
@@ -177,7 +177,7 @@ function test_rect_squares() {
   doc.setDrawColor(0);
   doc.setFillColor(255, 255, 255);
   doc.roundedRect(140, 20, 10, 10, 3, 3, "FD"); //  Black sqaure with rounded corners
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_lines() {
@@ -198,7 +198,7 @@ function test_lines() {
   doc.line(110, 20, 110, 60);
   doc.setLineWidth(1.5);
   doc.line(115, 20, 115, 60);
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_circles_ellipses() {
@@ -210,7 +210,7 @@ function test_circles_ellipses() {
   doc.setDrawColor(0);
   doc.setFillColor(255, 0, 0);
   doc.circle(120, 20, 5, "FD");
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_triangles() {
@@ -220,7 +220,7 @@ function test_triangles() {
   doc.setDrawColor(255, 0, 0);
   doc.setFillColor(0, 0, 255);
   doc.triangle(100, 100, 110, 100, 120, 130, "FD");
-  doc.save("My file.pdf");
+  doc.toUint8Array();
 }
 
 function test_images() {
@@ -602,13 +602,6 @@ function test_addImage() {
   });
 }
 
-function test_loadFile() {
-  const doc = new jsPDF();
-  doc.loadFile("../image.png");
-  doc.loadFile("../image.png", false, function(data) {
-    return data;
-  });
-}
 
 function test_simpleTwoPageDocumentWithEncryption() {
   const doc = new jsPDF({
@@ -621,7 +614,7 @@ function test_simpleTwoPageDocumentWithEncryption() {
   doc.text("This is client-side Javascript, pumping out a PDF.", 20, 20);
   doc.addPage();
   doc.text("Do you like that?", 20, 20);
-  doc.save("Test.pdf");
+  doc.toUint8Array();
 }
 
 function test_addImageWithEncryption() {

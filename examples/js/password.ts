@@ -1,3 +1,5 @@
+declare const demoAsset: Uint8Array;
+// The editor preloads examples/images/Octonyan.jpg into demoAsset.
 var doc = new jsPDF({
   // jsPDF supports encryption of PDF version 1.3.
   // Version 1.3 just uses RC4 40-bit which is kown to be weak and is NOT state of the art.
@@ -12,4 +14,4 @@ var doc = new jsPDF({
 
 doc.setFontSize(40);
 doc.text("Octonyan loves jsPDF", 35, 25);
-doc.addImage("examples/images/Octonyan.jpg", "JPEG", 15, 40, 180, 180);
+doc.addImage(demoAsset, "JPEG", 15, 40, 180, 180);

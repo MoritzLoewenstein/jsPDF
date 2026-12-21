@@ -16,8 +16,11 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       doc.text("If you can see this, the import issue has been fixed.", 10, 20);
 
-      // Save the PDF
-      doc.save("test-vite-jspdf.pdf");
+      const link = document.createElement("a");
+      link.download = "test-vite-jspdf.pdf";
+      link.href = URL.createObjectURL(new Blob([doc.toUint8Array()], { type: "application/pdf" }));
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 
       status.innerHTML =
         '<span style="color: green;">✅ Success! PDF generated successfully.</span>';

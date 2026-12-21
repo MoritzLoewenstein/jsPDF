@@ -30,8 +30,7 @@ For a classic browser script, load the IIFE build from your installed package:
 
 The `dist` folder of this package contains different kinds of files:
 
-- **jspdf.es.\*.js**: ES modules for modern browsers and bundlers.
-- **jspdf.node.\*.js**: For running in Node. Uses file operations for loading/saving files instead of browser APIs.
+- **jspdf.es.js** and **jspdf.es.min.js**: The same ES module for Node, browsers and workers.
 - **jspdf.iife.js** and **jspdf.iife.min.js**: Classic scripts that expose `window.jspdf`.
 
 Usually it is not necessary to specify the exact file in the import statement. Build tools or Node automatically figure
@@ -48,7 +47,7 @@ import { jsPDF } from "jspdf";
 const doc = new jsPDF();
 
 doc.text("Hello world!", 10, 10);
-doc.save("a4.pdf");
+const bytes = doc.toUint8Array();
 ```
 
 If you want to change the paper size, orientation, or units, you can do:
@@ -62,7 +61,7 @@ const doc = new jsPDF({
 });
 
 doc.text("Hello world!", 1, 1);
-doc.save("two-by-four.pdf");
+const bytes = doc.toUint8Array();
 ```
 
 ### Running in Node.js
@@ -70,11 +69,13 @@ doc.save("two-by-four.pdf");
 The package is ESM-only. Replace `require("jspdf")` with an ES import, or use `await import("jspdf")` inside an async function.
 
 ```javascript
-import { jsPDF } from "jspdf"; // automatically loads the Node build
+import { jsPDF } from "jspdf";
+import { readFile, writeFile } from "node:fs/promises";
 
 const doc = new jsPDF();
 doc.text("Hello world!", 10, 10);
-doc.save("a4.pdf"); // will save the file in the current working directory
+doc.addImage(await readFile("logo.png"), "PNG", 10, 20, 30, 30);
+await writeFile("a4.pdf", doc.toUint8Array());
 ```
 
 ### Browser script tags
@@ -87,7 +88,11 @@ const { jsPDF } = window.jspdf;
 
 const doc = new jsPDF();
 doc.text("Hello world!", 10, 10);
-doc.save("a4.pdf");
+const link = document.createElement("a");
+link.download = "a4.pdf";
+link.href = URL.createObjectURL(new Blob([doc.toUint8Array()], { type: "application/pdf" }));
+link.click();
+setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 ```
 
 ## Security
@@ -96,29 +101,20 @@ We strongly advise you to sanitize user input before passing it to jsPDF!
 
 For reporting security vulnerabilities, please see [SECURITY.md](https://github.com/parallax/jsPDF/blob/master/SECURITY.md).
 
-### Reading files from the local file system on node
+### Migrating file access
 
-When running under Node.js, jsPDF will restrict reading files from the local file system by default.
+`doc.toUint8Array()` synchronously returns a fresh copy of the PDF bytes. It replaces `save()` and
+`output("save")`. The application decides whether to write, download, upload or transfer the bytes.
+After `html()` finishes, call `toUint8Array()` on the document in its callback instead of using `worker.save()`.
 
-Strongly recommended: use Node's permission flags so the runtime enforces access:
+Replace `loadFile()`, `loadImageFile()` and `allowFsRead` with application code that validates paths or URLs
+before reading them. Use `readFile` in Node or `new Uint8Array(await response.arrayBuffer())` after a successful
+`fetch`. Pass image bytes directly to `addImage` or `getImageProperties`. These methods no longer fetch URLs.
+For original image fidelity, prefer the encoded bytes over a decoded DOM image, which is redrawn on a canvas
+and requires same-origin or CORS permission. HTML and SVG rendering can still load external resources.
 
-```sh
-node --permission --allow-fs-read=... ./scripts/generate.js
-```
-
-See [Node's documentation](https://nodejs.org/api/permissions.html) for details. Note that you need to include
-all imported JavaScript files (including all dependencies) in the `--allow-fs-read` flag.
-
-Fallback (not recommended): you can allow jsPDF to read specific files by setting `jsPDF.allowFsRead` in your script.
-
-```js
-import { jsPDF } from "jspdf";
-
-const doc = new jsPDF();
-doc.allowFsRead = ["./fonts/*", "./images/logo.png"]; // allow everything under ./fonts and a single file
-```
-
-Warning: We strongly recommend the Node flags over `jsPDF.allowFsRead`, as the flags are enforced by the runtime and offer stronger security.
+Register font bytes in the document’s virtual file system (VFS) before `addFont`. For `html(markup, { fontFaces })`
+use each TrueType source’s `url` as its VFS key before rendering. Binary strings and base64 still work.
 
 ### Optional dependencies
 
@@ -162,13 +158,14 @@ The fontconverter will create a js-file with the content of the provided ttf-fil
 and additional code for jsPDF. You just have to add this generated js-File to your project.
 You are then ready to go to use setFont-method in your code and write your UTF-8 encoded text.
 
-Alternatively you can just load the content of the \*.ttf file as a binary string using `fetch` or `XMLHttpRequest` and
-add the font to the PDF file:
+Alternatively, register TrueType bytes directly:
 
 ```js
 const doc = new jsPDF();
 
-const myFont = ... // load the *.ttf font file as binary string
+const response = await fetch("MyFont.ttf");
+if (!response.ok) throw new Error(`Font request failed: ${response.status}`);
+const myFont = new Uint8Array(await response.arrayBuffer());
 
 // add the font to jsPDF
 doc.addFileToVFS("MyFont.ttf", myFont);

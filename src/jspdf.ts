@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
 
-import { saveAs } from "./libs/FileSaver.js";
 import { globalObject } from "./libs/globalObject.js";
 import { RGBColor } from "./libs/rgbcolor.js";
 import { btoa } from "./libs/AtobBtoa.js";
@@ -3100,9 +3099,6 @@ function jsPDF(options) {
     switch (type) {
       case undefined:
         return buildDocument();
-      case "save":
-        API.save(options.filename);
-        break;
       case "arraybuffer":
         return getArrayBuffer(buildDocument());
       case "blob":
@@ -5026,6 +5022,9 @@ function jsPDF(options) {
     fontWeight,
     encoding
   ) {
+    if (jsPDF.API.TTFFont && !this.existsFileInVFS(postScriptName)) {
+      throw new Error(`Register ${postScriptName} with addFileToVFS before calling addFont.`);
+    }
     var encodingOptions = [
       "StandardEncoding",
       "MacRomanEncoding",
@@ -5926,55 +5925,14 @@ function jsPDF(options) {
   };
 
   /**
-   * Saves as PDF document. An alias of jsPDF.output('save', 'filename.pdf').
-   * Uses FileSaver.js-method saveAs.
-   *
+   * Serialize the document into a fresh byte array without performing I/O.
    * @memberof jsPDF#
-   * @name save
-   * @function
-   * @instance
-   * @param  {string} filename The filename including extension.
-   * @param  {Object} options An Object with additional options, possible options: 'returnPromise'.
-   * @returns {jsPDF|Promise} jsPDF-instance     */
-  API.save = function(filename, options) {
-    filename = filename || "generated.pdf";
-
-    options = options || {};
-    options.returnPromise = options.returnPromise || false;
-
-    if (import.meta.env.JSPDF_NODE) {
-      const fs = process.getBuiltinModule("fs");
-      const buffer = new Uint8Array(getArrayBuffer(buildDocument()));
-      if (options.returnPromise) return fs.promises.writeFile(filename, buffer);
-      fs.writeFileSync(filename, buffer);
-      return;
-    }
-
-    if (options.returnPromise === false) {
-      saveAs(getBlob(buildDocument()), filename);
-      if (typeof saveAs.unload === "function") {
-        if (globalObject.setTimeout) {
-          setTimeout(saveAs.unload, 911);
-        }
-      }
-      return this;
-    } else {
-      return new Promise(function(resolve, reject) {
-        try {
-          var result = saveAs(getBlob(buildDocument()), filename);
-          if (typeof saveAs.unload === "function") {
-            if (globalObject.setTimeout) {
-              setTimeout(saveAs.unload, 911);
-            }
-          }
-          resolve(result);
-        } catch (e) {
-          reject(e.message);
-        }
-      });
-    }
+   * @name toUint8Array
+   * @returns {Uint8Array}
+   */
+  API.toUint8Array = function() {
+    return new Uint8Array(getArrayBuffer(buildDocument()));
   };
-
   // applying plugins (more methods) ON TOP of built-in API.
   // this is intentional as we allow plugins to override
   // built-ins

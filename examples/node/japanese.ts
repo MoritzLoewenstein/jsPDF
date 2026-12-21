@@ -3,9 +3,7 @@
 import fs from "node:fs";
 import { jsPDF } from "jspdf";
 
-var MouhitsuBold = fs.readFileSync("../../test/reference/MouhitsuBold.ttf", {
-  encoding: "latin1"
-});
+var MouhitsuBold = fs.readFileSync("../../test/reference/MouhitsuBold.ttf");
 
 var doc = new jsPDF({ compress: true });
 
@@ -17,4 +15,4 @@ doc.setFontSize(20);
 
 doc.text("なに", 20, 20);
 
-fs.writeFileSync("japanese.pdf", doc.output(), "ascii");
+fs.writeFileSync("japanese.pdf", doc.toUint8Array());

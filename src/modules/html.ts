@@ -180,7 +180,6 @@ import { globalObject } from "../libs/globalObject.js";
       stack: []
     },
     opt: {
-      filename: "file.pdf",
       margin: [0, 0, 0, 0],
       enableLinks: true,
       x: 0,
@@ -520,7 +519,7 @@ import { globalObject } from "../libs/globalObject.js";
     return this.thenList(prereqs).then(function outputPdf_main() {
       /* Currently implemented output types:
        *    https://rawgit.com/MrRio/jsPDF/master/docs/jspdf.js.html#line992
-       *  save(options), arraybuffer, blob, bloburi/bloburl,
+       *  arraybuffer, blob, bloburi/bloburl,
        *  datauristring/dataurlstring, dataurlnewwindow, datauri/dataurl
        */
       return this.prop.pdf.output(type, options);
@@ -553,22 +552,6 @@ import { globalObject } from "../libs/globalObject.js";
     });
   };
 
-  Worker.prototype.save = function save(filename) {
-    // Set up function prerequisites.
-    var prereqs = [
-      function checkPdf() {
-        return this.prop.pdf || this.toPdf();
-      }
-    ];
-
-    // Fulfill prereqs, update the filename (if provided), and save the PDF.
-    return this.thenList(prereqs)
-      .set(filename ? { filename: filename } : null)
-      .then(function save_main() {
-        this.prop.pdf.save(this.opt.filename);
-      });
-  };
-
   Worker.prototype.doCallback = function doCallback() {
     // Set up function prerequisites.
     var prereqs = [
@@ -577,7 +560,6 @@ import { globalObject } from "../libs/globalObject.js";
       }
     ];
 
-    // Fulfill prereqs, update the filename (if provided), and save the PDF.
     return this.thenList(prereqs).then(function doCallback_main() {
       this.prop.callback(this.prop.pdf);
     });
@@ -800,7 +782,6 @@ import { globalObject } from "../libs/globalObject.js";
   /* ----- ALIASES ----- */
 
   Worker.prototype.using = Worker.prototype.set;
-  Worker.prototype.saveAs = Worker.prototype.save;
   Worker.prototype.export = Worker.prototype.output;
   Worker.prototype.run = Worker.prototype.then;
 
@@ -986,10 +967,9 @@ import { globalObject } from "../libs/globalObject.js";
    * </li>
    * </ul>
    * Default is <code>true</code>.
-   * @param {string} [options.filename] name of the file
    * @param {HTMLOptionImage} [options.image] image settings when converting HTML to image
    * @param {Html2CanvasOptions} [options.html2canvas] html2canvas options
-   * @param {FontFace[]} [options.fontFaces] A list of font-faces to match when resolving fonts. Fonts will be added to the PDF based on the specified URL. If omitted, the font match algorithm falls back to old algorithm.
+   * @param {FontFace[]} [options.fontFaces] A list of font-faces to match when resolving fonts. Register each TrueType font in the VFS under its src.url before calling html(). If omitted, the font match algorithm falls back to old algorithm.
    * @param {jsPDF} [options.jsPDF] jsPDF instance
    * @param {number=} [options.x] x position on the PDF document in jsPDF units.
    * @param {number=} [options.y] y position on the PDF document in jsPDF units.
@@ -1005,7 +985,7 @@ import { globalObject } from "../libs/globalObject.js";
    *
    * doc.html(document.body, {
    *    callback: function (doc) {
-   *      doc.save();
+   *      const bytes = doc.toUint8Array();
    *    },
    *    x: 10,
    *    y: 10

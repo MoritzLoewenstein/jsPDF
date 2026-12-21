@@ -19,7 +19,7 @@ import { jsPDF } from "../jspdf.js";
 
   var _initializeVFS = function() {
     if (typeof this.internal.vFS === "undefined") {
-      this.internal.vFS = {};
+      this.internal.vFS = Object.create(null);
     }
     return true;
   };
@@ -45,7 +45,7 @@ import { jsPDF } from "../jspdf.js";
    * @name addFileToVFS
    * @function
    * @param {string} filename The name of the file which should be added.
-   * @param {string} filecontent The content of the file.
+   * @param {string|Uint8Array} filecontent The content of the file.
    * @returns {jsPDF}
    * @example
    * doc.addFileToVFS("someFile.txt", "BADFACE1");
@@ -62,7 +62,7 @@ import { jsPDF } from "../jspdf.js";
    * @name getFileFromVFS
    * @function
    * @param {string} The name of the file which gets requested.
-   * @returns {string}
+   * @returns {string|Uint8Array|null}
    * @example
    * doc.getFileFromVFS("someFile.txt");
    */

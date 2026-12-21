@@ -9,7 +9,8 @@
 	<meta name="description" content="">
 
 	<script src='js/jquery/jquery-1.7.1.min.js' type='text/javascript'></script>
-	<script src='../dist/jspdf.debug.js' type='text/javascript'></script>
+	<script src='../dist/jspdf.iife.js' type='text/javascript'></script>
+  <script src="../generated/examples/js/download.js"></script>
 
 	<style>
 		body {
@@ -132,7 +133,7 @@
 
 		function createPDFObject(imgData, type, format, compress) {
 
-			var doc = new jsPDF('p', 'pt', 'a4', false);
+			var doc = new jspdf.jsPDF('p', 'pt', 'a4', false);
 
 			doc.setFontSize(40);
 			doc.setDrawColor(0);
@@ -141,7 +142,7 @@
 			doc.text(35, 100, type);
 			doc.addImage(imgData, format, 100, 200, 280, 210, undefined, compress);
 
-			doc.save(type + '.pdf')
+			downloadPDF(doc, type + '.pdf')
 		}
 
 	</script>

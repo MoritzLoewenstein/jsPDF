@@ -26,7 +26,7 @@ import { jsPDF } from "../jspdf.js";
    * var doc = new jsPDF()
    * doc.text(10, 10, 'This is a test')
    * doc.setLanguage("en-US")
-   * doc.save('english.pdf')
+   * const bytes = doc.toUint8Array();
    */
   jsPDFAPI.setLanguage = function(langCode) {
     "use strict";

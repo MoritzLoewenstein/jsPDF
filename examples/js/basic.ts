@@ -1,3 +1,4 @@
+declare function downloadPDF(doc: unknown, filename: string): void;
 /* global jsPDF */
 function demoTwoPageDocument() {
   var doc = new jsPDF();
@@ -7,7 +8,7 @@ function demoTwoPageDocument() {
   doc.text(20, 20, "Do you like that?");
 
   // Save the PDF
-  doc.save("Test.pdf");
+  downloadPDF(doc, "Test.pdf");
 }
 
 function demoLandscape() {
@@ -15,7 +16,7 @@ function demoLandscape() {
   doc.text(20, 20, "Hello landscape world!");
 
   // Save the PDF
-  doc.save("Test.pdf");
+  downloadPDF(doc, "Test.pdf");
 }
 
 function demoFontSizes() {
@@ -26,7 +27,7 @@ function demoFontSizes() {
   doc.setFontSize(16);
   doc.text(20, 30, "This is some normal sized text underneath.");
 
-  doc.save("Test.pdf");
+  downloadPDF(doc, "Test.pdf");
 }
 
 function demoFontTypes() {
@@ -50,7 +51,7 @@ function demoFontTypes() {
   doc.setFontType("bolditalic");
   doc.text(20, 60, "This is courier bolditalic.");
 
-  doc.save("Test.pdf");
+  downloadPDF(doc, "Test.pdf");
 }
 
 function demoTextColors() {
@@ -92,7 +93,7 @@ function demoMetadata() {
     creator: "MEEE"
   });
 
-  doc.save("Test.pdf");
+  downloadPDF(doc, "Test.pdf");
 }
 
 function demoUserInput() {
@@ -117,7 +118,7 @@ function demoUserInput() {
   for (i = 1; i <= 12; i++) {
     doc.text(20, 30 + i * 10, i + " x " + multiplier + " = " + i * multiplier);
   }
-  doc.save("Test.pdf");
+  downloadPDF(doc, "Test.pdf");
 }
 
 function demoRectangles() {
@@ -145,7 +146,7 @@ function demoRectangles() {
   doc.setFillColor(255, 255, 255);
   doc.roundedRect(140, 20, 10, 10, 3, 3, "FD"); //  Black square with rounded corners
 
-  doc.save("Test.pdf");
+  downloadPDF(doc, "Test.pdf");
 }
 
 function demoLines() {
@@ -193,7 +194,7 @@ function demoCircles() {
   doc.setFillColor(255, 0, 0);
   doc.circle(120, 20, 5, "FD");
 
-  doc.save("Test.pdf");
+  downloadPDF(doc, "Test.pdf");
 }
 
 function demoTriangles() {
@@ -206,7 +207,7 @@ function demoTriangles() {
   doc.setFillColor(0, 0, 255);
   doc.triangle(100, 100, 110, 100, 120, 130, "FD");
 
-  doc.save("Test.pdf");
+  downloadPDF(doc, "Test.pdf");
 }
 
 function demoImages() {
@@ -263,7 +264,7 @@ function demoImages() {
     doc.addImage(imgData, "JPEG", 10, 10, 50, 50);
     doc.addImage(imgData, "JPEG", 70, 10, 100, 120);
 
-    doc.save("output.pdf");
+    downloadPDF(doc, "output.pdf");
   };
 
   getImageFromUrl("thinking-monkey.jpg", createPDF);
@@ -318,7 +319,7 @@ function demoStringSplitting() {
     }
   }
 
-  pdf.save("Test.pdf");
+  downloadPDF(pdf, "Test.pdf");
 }
 
 function demoTextAlign() {
@@ -352,7 +353,7 @@ function demoTextAlign() {
   pdf.circle(460, 200, 2, "F");
   pdf.text("This right aligned text\r\rhas an empty line.", 460, 200, "right");
 
-  pdf.save("Test.pdf");
+  downloadPDF(pdf, "Test.pdf");
 }
 
 function demoUsingTTFFont() {
@@ -368,5 +369,5 @@ function demoUsingTTFFont() {
 
   doc.text("إذا لم تستح فاصنع ما شئت", 10, 10);
 
-  doc.save("test.pdf");
+  downloadPDF(doc, "test.pdf");
 }

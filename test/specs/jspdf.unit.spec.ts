@@ -1901,7 +1901,6 @@ describe("Core: Unit Tests", () => {
     // doc.text( "middle", 65, 30, {baseline: 'middle', scope: doc});
     // doc.text( "alphabetic", 90, 30, {baseline: 'alphabetic', scope: doc});
     // doc.text( "hanging", 120, 30, {baseline: 'hanging', scope: doc});
-    // doc.save()
 
     //multiline
     doc = jsPDF({ floatPrecision: 2 });

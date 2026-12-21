@@ -97,7 +97,7 @@ import { jsPDF } from "../jspdf.js";
    * var doc = new jsPDF()
    * doc.text('This is a test', 10, 10)
    * doc.viewerPreferences({'FitWindow': true}, true)
-   * doc.save("viewerPreferences.pdf")
+   * const bytes = doc.toUint8Array();
    *
    * // Example printing 10 copies, using cropbox, and hiding UI.
    * doc.viewerPreferences({

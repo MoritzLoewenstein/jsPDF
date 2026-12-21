@@ -148,13 +148,6 @@ var configuration = {
     deps: ["jspdf"]
   },
 
-  fileloading: {
-    name: "FileLoading Plugin",
-    folder: "modules",
-    description: "",
-    deps: ["jspdf"]
-  },
-
   outline: {
     name: "Outline Plugin",
     folder: "modules",
@@ -266,19 +259,6 @@ var configuration = {
     deps: ["jspdf"]
   },
 
-  FileSaver: {
-    name: "FileSaver",
-    folder: "libs",
-    description: "",
-    deps: ["Blob"]
-  },
-
-  Blob: {
-    name: "Blob",
-    folder: "libs",
-    description: "",
-    deps: []
-  },
   md5: {
     name: "md5",
     folder: "libs",

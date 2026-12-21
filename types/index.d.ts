@@ -169,7 +169,6 @@ declare module "jspdf" {
     ): HTMLWorker;
     progress: HTMLWorkerProgress;
     error(msg: string): void;
-    save(filename: string): Promise<void>;
     set(opt: HTMLOptions): HTMLWorker;
     get(key: "string"): HTMLWorker;
     get(key: "string", cbk: (value: string) => void): string;
@@ -229,7 +228,6 @@ declare module "jspdf" {
     callback?: (doc: jsPDF) => void;
     margin?: number | number[];
     autoPaging?: boolean | "slice" | "text";
-    filename?: string;
     image?: HTMLOptionImage;
     html2canvas?: Html2CanvasOptions;
     jsPDF?: jsPDF;
@@ -752,17 +750,6 @@ declare module "jspdf" {
         | "WinAnsiEncoding",
       isStandardFont?: boolean
     ): string;
-    addFont(
-      url: URL,
-      id: string,
-      fontStyle: string,
-      fontWeight?: string | number,
-      encoding?:
-        | "StandardEncoding"
-        | "MacRomanEncoding"
-        | "Identity-H"
-        | "WinAnsiEncoding"
-    ): string;
     addGState(key: string, gState: GState): jsPDF;
     addPage(
       format?: string | number[],
@@ -877,8 +864,7 @@ declare module "jspdf" {
       ry: number,
       style?: string | null
     ): jsPDF;
-    save(filename: string, options: { returnPromise: true }): Promise<void>;
-    save(filename?: string): jsPDF;
+    toUint8Array(): Uint8Array<ArrayBuffer>;
     saveGraphicsState(): jsPDF;
     setCharSpace(charSpace: number): jsPDF;
     setCreationDate(date?: Date | string): jsPDF;
@@ -971,7 +957,6 @@ declare module "jspdf" {
      *  - Canvas
      *  - Cell
      *  - Context2D
-     *  - fileloading
      *  - html
      *  - JavaScript
      *  - split_text_to_size
@@ -1113,14 +1098,6 @@ declare module "jspdf" {
 
     //jsPDF plugin: Outline
     outline: Outline;
-    // jsPDF plugin: fileloading
-    loadFile(url: string, sync?: true): string;
-    loadFile(
-      url: string,
-      sync: false,
-      callback: (data: string) => string
-    ): void;
-    allowFsRead: string[] | undefined;
 
     // jsPDF plugin: html
     html(src: string | HTMLElement, options?: HTMLOptions): HTMLWorker;
@@ -1358,8 +1335,8 @@ declare module "jspdf" {
 
     // jsPDF plugin: vfs
     existsFileInVFS(filename: string): boolean;
-    addFileToVFS(filename: string, filecontent: string): jsPDF;
-    getFileFromVFS(filename: string): string;
+    addFileToVFS(filename: string, filecontent: string | Uint8Array): jsPDF;
+    getFileFromVFS(filename: string): string | Uint8Array | null;
 
     // jsPDF plugin: xmp_metadata
     addMetadata(metadata: string, namespaceUri?: string): jsPDF;

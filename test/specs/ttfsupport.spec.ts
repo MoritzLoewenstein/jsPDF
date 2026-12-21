@@ -8,19 +8,13 @@
 
 describe("TTFSupport", () => {
   beforeAll(loadGlobals);
-  it("should parse directly the file", () => {
+  it("parses a binary string", () => {
     var doc = new jsPDF({
       filters: ["ASCIIHexEncode"],
       putOnlyUsedFonts: true,
       floatPrecision: 2
     });
-    var PTSans;
-    if (typeof global === "object" && global.isNode === true) {
-      doc.allowFsRead = ["./test/reference/PTSans.ttf"];
-      PTSans = doc.loadFile("./test/reference/PTSans.ttf");
-    } else {
-      PTSans = doc.loadFile("base/test/reference/PTSans.ttf");
-    }
+    const PTSans = loadBinaryResource("reference/PTSans.ttf", true);
     doc.addFileToVFS("PTSans.ttf", PTSans);
     doc.addFont("PTSans.ttf", "PTSans", "normal");
 
@@ -30,19 +24,18 @@ describe("TTFSupport", () => {
     comparePdf(doc.output(), "russian-1line.pdf", "unicode");
   });
 
-  it("should parse directly the file var 2", () => {
+  it("parses only the supplied byte view", () => {
     var doc = new jsPDF({
       filters: ["ASCIIHexEncode"],
       putOnlyUsedFonts: true,
       floatPrecision: 2
     });
 
-    if (typeof global === "object" && global.isNode === true) {
-      doc.allowFsRead = ["./test/reference/PTSans.ttf"];
-      doc.addFont("./test/reference/PTSans.ttf", "PTSans", "normal");
-    } else {
-      doc.addFont("base/test/reference/PTSans.ttf", "PTSans", "normal");
-    }
+    const font = loadBinaryResource("reference/PTSans.ttf", true);
+    const bytes = new Uint8Array(font.length + 5);
+    for (let i = 0; i < font.length; i++) bytes[i + 3] = font.charCodeAt(i);
+    doc.addFileToVFS("PTSans.ttf", bytes.subarray(3, -2));
+    doc.addFont("PTSans.ttf", "PTSans", "normal");
     doc.setFont("PTSans"); // set font
     doc.setFontSize(10);
     doc.text("А ну чики брики и в дамки!", 10, 10);
@@ -58,13 +51,9 @@ describe("TTFSupport", () => {
         ["Roboto-Italic.ttf", "italic"]
       ];
       faces.forEach(function(face) {
-        var path = "test/reference/fonts/Roboto/" + face[0];
-        if (typeof global === "object" && global.isNode === true) {
-          doc.allowFsRead = ["./" + path];
-          doc.addFont("./" + path, "Roboto", face[1]);
-        } else {
-          doc.addFont("base/" + path, "Roboto", face[1]);
-        }
+        const path = "reference/fonts/Roboto/" + face[0];
+        doc.addFileToVFS(face[0], loadBinaryResource(path, true));
+        doc.addFont(face[0], "Roboto", face[1]);
         doc.setFont("Roboto", face[1]);
         doc.text("Roboto " + face[1], 10, 10 + 10 * faces.indexOf(face));
       });

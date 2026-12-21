@@ -1,9 +1,7 @@
 import fs from "node:fs";
 import { jsPDF } from "jspdf";
 
-var AmiriRegular = fs.readFileSync("../../test/reference/Amiri-Regular.ttf", {
-  encoding: "latin1"
-});
+var AmiriRegular = fs.readFileSync("../../test/reference/Amiri-Regular.ttf");
 
 var doc = new jsPDF({ compress: true });
 doc.addFileToVFS("Amiri-Regular.ttf", AmiriRegular);
@@ -14,4 +12,4 @@ doc.setFontSize(10);
 
 doc.text("إذا لم تستح فاصنع ما شئت", 200, 10, { align: "right" });
 
-fs.writeFileSync("arabic.pdf", doc.output(), "ascii");
+fs.writeFileSync("arabic.pdf", doc.toUint8Array());

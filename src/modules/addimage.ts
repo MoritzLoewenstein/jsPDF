@@ -390,11 +390,15 @@ import { atob } from "../libs/AtobBtoa.js";
         );
       }
 
-      //it is probably an url, try to load it
-      var tmpImageData = jsPDFAPI.loadFile(src, true);
-      if (tmpImageData !== undefined) {
-        return tmpImageData;
+      if (!element.naturalWidth) {
+        throw new Error("Decode the image first or pass its bytes as a Uint8Array.");
       }
+      const canvas = element.ownerDocument.createElement("canvas");
+      canvas.width = element.naturalWidth;
+      canvas.height = element.naturalHeight;
+      canvas.getContext("2d").drawImage(element, 0, 0);
+      element = canvas;
+      if (!format || format === UNKNOWN) format = "PNG";
     }
 
     if (element.nodeName === "CANVAS") {
@@ -944,6 +948,14 @@ import { atob } from "../libs/AtobBtoa.js";
     return this;
   };
 
+  function decodeImageString(value: string) {
+    const binary = convertBase64ToBinaryString(unescape(value), false);
+    if (!binary) {
+      throw new Error("Pass image bytes as a Uint8Array, not a path or URL.");
+    }
+    return binary;
+  }
+
   var processImageData = function(imageData, format, alias, compression) {
     var result, dataAsBinaryString;
 
@@ -951,17 +963,7 @@ import { atob } from "../libs/AtobBtoa.js";
       typeof imageData === "string" &&
       getImageFileTypeByImageData(imageData) === UNKNOWN
     ) {
-      imageData = unescape(imageData);
-      var tmpImageData = convertBase64ToBinaryString(imageData, false);
-
-      if (tmpImageData !== "") {
-        imageData = tmpImageData;
-      } else {
-        tmpImageData = jsPDFAPI.loadFile(imageData, true);
-        if (tmpImageData !== undefined) {
-          imageData = tmpImageData;
-        }
-      }
+      imageData = decodeImageString(imageData);
     }
 
     if (isDOMElement(imageData)) {
@@ -1052,7 +1054,6 @@ import { atob } from "../libs/AtobBtoa.js";
    */
   jsPDFAPI.getImageProperties = function(imageData) {
     var image;
-    var tmpImageData = "";
     var format;
 
     if (isDOMElement(imageData)) {
@@ -1063,12 +1064,7 @@ import { atob } from "../libs/AtobBtoa.js";
       typeof imageData === "string" &&
       getImageFileTypeByImageData(imageData) === UNKNOWN
     ) {
-      tmpImageData = convertBase64ToBinaryString(imageData, false);
-
-      if (tmpImageData === "") {
-        tmpImageData = jsPDFAPI.loadFile(imageData) || "";
-      }
-      imageData = tmpImageData;
+      imageData = decodeImageString(imageData);
     }
 
     format = getImageFileTypeByImageData(imageData);

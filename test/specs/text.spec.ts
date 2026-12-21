@@ -257,13 +257,7 @@ break`
 
   it("should justify custom font", () => {
     const doc = jsPDF({ floatPrecision: 2 });
-    var PTSans;
-    if (typeof global === "object" && global.isNode === true) {
-      doc.allowFsRead = ["./test/reference/PTSans.ttf"];
-      PTSans = doc.loadFile("./test/reference/PTSans.ttf");
-    } else {
-      PTSans = doc.loadFile("base/test/reference/PTSans.ttf");
-    }
+    const PTSans = loadBinaryResource("reference/PTSans.ttf", true);
     doc.addFileToVFS("PTSans.ttf", PTSans);
     doc.addFont("PTSans.ttf", "PTSans", "normal");
     doc.setFont("PTSans");

@@ -25,7 +25,7 @@ import { jsPDF } from "../jspdf.js";
    * var doc = new jsPDF();
    * doc.text(10, 10, 'This is a test');
    * doc.autoPrint({variant: 'non-conform'});
-   * doc.save('autoprint.pdf');
+   * const bytes = doc.toUint8Array();
    */
   jsPDFAPI.autoPrint = function(options) {
     "use strict";
