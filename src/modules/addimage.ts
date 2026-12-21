@@ -534,6 +534,11 @@ import { jsPDF } from "../jspdf.js";
 
     var images = getImages.call(this);
 
+    // Soft masks require PDF 1.4. The header precedes image serialization.
+    if (image.sMask !== undefined && Number(this.internal.getPDFVersion()) < 1.4) {
+      this.__private__.setPdfVersion("1.4");
+    }
+
     width = dims[0];
     height = dims[1];
     images[image.index] = image;

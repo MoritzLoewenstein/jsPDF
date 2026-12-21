@@ -7,6 +7,19 @@ const inflate = (value) => [...unzlibSync(bytes(value))];
 describe("PNG image streams", () => {
   beforeAll(loadGlobals);
 
+  it("requires PDF 1.4 for soft masks without downgrading newer documents", () => {
+    const png = loadBytes("reference/images/4channels-8bit.png");
+    const doc = new jsPDF();
+    doc.addImage(loadBytes("reference/images/3channels-8bit.png"), 0, 0, 1, 1);
+    expect(doc.output().slice(0, 8)).toBe("%PDF-1.3");
+    doc.addImage(png, 1, 0, 1, 1);
+    expect(doc.output().slice(0, 8)).toBe("%PDF-1.4");
+    const newer = new jsPDF();
+    newer.__private__.setPdfVersion("1.7");
+    newer.addImage(png, 0, 0, 1, 1);
+    expect(newer.output().slice(0, 8)).toBe("%PDF-1.7");
+  });
+
   it("joins validated IDAT chunks from a view and stops at IEND", () => {
     const png = bytes(
       atob(
