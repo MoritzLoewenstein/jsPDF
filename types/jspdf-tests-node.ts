@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
-import jspdf = require("jspdf");
-const {
+import {
   jsPDF,
   AcroFormButton,
   AcroFormCheckBox,
@@ -16,7 +15,7 @@ const {
   GState,
   ShadingPattern,
   TilingPattern
-} = jspdf;
+} from "jspdf";
 
 function pubsub() {
   const doc = new jsPDF();
@@ -223,33 +222,11 @@ function test_triangles() {
   doc.toUint8Array();
 }
 
-function test_images() {
-  const getImageFromUrl = function(url: string, callback: Function) {
-    const img = new Image();
-    img.onerror = function() {
-      alert('Cannot load image: "' + url + '"');
-    };
-    img.onload = function() {
-      callback(img);
-    };
-    img.src = url;
-  };
-
-  const createPDF = function(imgData: string) {
-    const doc = new jsPDF();
-    doc.addImage(imgData, "JPEG", 10, 10, 50, 50, "monkey"); // Cache the image using the alias 'monkey'
-    doc.addImage("monkey", 70, 10, 100, 120); // use the cached 'monkey' image, JPEG is optional regardless
-    doc.addImage({
-      imageData: imgData,
-      rotation: -20,
-      x: 10,
-      y: 78,
-      width: 45,
-      height: 58
-    });
-    doc.output("datauri", { filename: "test.pdf" });
-  };
-  getImageFromUrl("thinking-monkey.jpg", createPDF);
+function test_images(imgData: Buffer): Uint8Array {
+  const doc = new jsPDF();
+  doc.addImage(imgData, "JPEG", 10, 10, 50, 50);
+  doc.addImage({ imageData: imgData, rotation: -20, x: 10, y: 78, width: 45, height: 58 });
+  return doc.toUint8Array();
 }
 
 function test_context2d_smiley() {
@@ -572,18 +549,6 @@ function test_AcroForm() {
   const textField = doc.AcroForm.TextField();
   textField.value = "Test";
   textField.defaultValue = "";
-}
-
-function test_html() {
-  const doc = new jsPDF();
-
-  doc.html(document.body, {
-    callback: function(doc) {},
-    html2canvas: {
-      allowTaint: false
-    },
-    jsPDF: doc
-  });
 }
 
 function test_addImage() {

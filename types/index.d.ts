@@ -50,6 +50,11 @@
  */
 
 declare module "jspdf" {
+  // Resolve browser instances only when the consumer includes DOM declarations.
+  type DOMInstance<Name extends string> = typeof globalThis extends Record<
+    Name, { prototype: infer Instance }
+  > ? Instance : never;
+
   export interface Annotation {
     type: "text" | "freetext" | "link";
     title?: string;
@@ -97,7 +102,7 @@ declare module "jspdf" {
     foreignObjectRendering?: boolean;
 
     /** Predicate function which removes the matching elements from the render. */
-    ignoreElements?: (element: HTMLElement) => boolean;
+    ignoreElements?: (element: DOMInstance<"HTMLElement">) => boolean;
 
     /** Timeout for loading images, in milliseconds. Setting it to 0 will result in no timeout. */
     imageTimeout?: number;
@@ -109,7 +114,7 @@ declare module "jspdf" {
     logging?: boolean;
 
     /** Callback function which is called when the Document has been cloned for rendering, can be used to modify the contents that will be rendered without affecting the original source document. */
-    onclone?: { (doc: HTMLDocument): void };
+    onclone?: { (doc: DOMInstance<"HTMLDocument">): void };
 
     /** Url to the proxy which is to be used for loading cross-origin images. If left empty, cross-origin images won't be loaded. */
     proxy?: string;
@@ -164,7 +169,7 @@ declare module "jspdf" {
 
   export interface HTMLWorker extends Promise<any> {
     from(
-      src: HTMLElement | string,
+      src: DOMInstance<"HTMLElement"> | string,
       type: "container" | "canvas" | "img" | "pdf" | "context2d"
     ): HTMLWorker;
     progress: HTMLWorkerProgress;
@@ -526,8 +531,8 @@ declare module "jspdf" {
   export interface ImageOptions {
     imageData:
       | string
-      | HTMLImageElement
-      | HTMLCanvasElement
+      | DOMInstance<"HTMLImageElement">
+      | DOMInstance<"HTMLCanvasElement">
       | Uint8Array
       | RGBAData;
     x: number;
@@ -836,7 +841,7 @@ declare module "jspdf" {
     output(
       type: "pdfobjectnewwindow" | "pdfjsnewwindow" | "dataurlnewwindow",
       options?: { filename?: string }
-    ): Window;
+    ): DOMInstance<"Window">;
     output(
       type: "dataurl" | "datauri",
       options?: { filename?: string }
@@ -966,8 +971,8 @@ declare module "jspdf" {
     addImage(
       imageData:
         | string
-        | HTMLImageElement
-        | HTMLCanvasElement
+        | DOMInstance<"HTMLImageElement">
+        | DOMInstance<"HTMLCanvasElement">
         | Uint8Array
         | RGBAData,
       format: string,
@@ -982,8 +987,8 @@ declare module "jspdf" {
     addImage(
       imageData:
         | string
-        | HTMLImageElement
-        | HTMLCanvasElement
+        | DOMInstance<"HTMLImageElement">
+        | DOMInstance<"HTMLCanvasElement">
         | Uint8Array
         | RGBAData,
       x: number,
@@ -996,7 +1001,7 @@ declare module "jspdf" {
     ): jsPDF;
     addImage(options: ImageOptions): jsPDF;
     getImageProperties(
-      imageData: string | HTMLImageElement | HTMLCanvasElement | Uint8Array
+      imageData: string | DOMInstance<"HTMLImageElement"> | DOMInstance<"HTMLCanvasElement"> | Uint8Array
     ): ImageProperties;
     processPNG(
       imageData: Uint8Array | ArrayBuffer,
@@ -1095,7 +1100,7 @@ declare module "jspdf" {
     outline: Outline;
 
     // jsPDF plugin: html
-    html(src: string | HTMLElement, options?: HTMLOptions): HTMLWorker;
+    html(src: string | DOMInstance<"HTMLElement">, options?: HTMLOptions): HTMLWorker;
 
     // jsPDF plugin: JavaScript
     addJS(javascript: string): jsPDF;
