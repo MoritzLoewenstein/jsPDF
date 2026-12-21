@@ -1032,7 +1032,7 @@ declare module "jspdf" {
     createAnnotation(options: Annotation): void;
     link(x: number, y: number, w: number, h: number, options: any): void;
     textWithLink(text: string, x: number, y: number, options: any): number;
-    getTextWidth(text: string): number;
+    getTextWidth(text: string, options?: { exact?: boolean }): number;
 
     // jsPDF plugin: AutoPrint
     autoPrint(options?: AutoPrintInput): jsPDF;

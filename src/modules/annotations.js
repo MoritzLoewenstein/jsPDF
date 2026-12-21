@@ -396,12 +396,14 @@ import { jsPDF } from "../jspdf.js";
    * @name getTextWidth
    * @function
    * @param {string} text
+   * @param {Object} [options]
+   * @param {boolean} [options.exact=false] Measure unkerned WinAnsi advances at full AFM precision.
    * @returns {number} txtWidth
    */
-  jsPDFAPI.getTextWidth = function(text) {
+  jsPDFAPI.getTextWidth = function(text, options) {
     var fontSize = this.internal.getFontSize();
     var txtWidth =
-      (this.getStringUnitWidth(text) * fontSize) / this.internal.scaleFactor;
+      (this.getStringUnitWidth(text, options) * fontSize) / this.internal.scaleFactor;
     return txtWidth;
   };
 

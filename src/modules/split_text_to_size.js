@@ -25,6 +25,7 @@
  */
 
 import { jsPDF } from "../jspdf.js";
+import { winAnsiWidths } from "../libs/winansi.js";
 
 /**
  * jsPDF split_text_to_size plugin
@@ -61,6 +62,10 @@ import { jsPDF } from "../jspdf.js";
     var kerningFractionOf = kerning.fof ? kerning.fof : 1;
     var doKerning = options.doKerning === false ? false : true;
     var kerningValue = 0;
+    // Tj paints unkerned advances. Keep legacy wrapping metrics by default.
+    var advances = options.exact && !options.widths && activeFont.isStandardFont &&
+      winAnsiWidths[activeFont.postScriptName];
+    var encoding = advances && activeFont.metadata.Unicode.encoding.WinAnsiEncoding;
 
     var i;
     var length = text.length;
@@ -72,7 +77,10 @@ import { jsPDF } from "../jspdf.js";
     for (i = 0; i < length; i++) {
       char_code = text.charCodeAt(i);
 
-      if (typeof activeFont.metadata.widthOfString === "function") {
+      var advance = advances && advances[(encoding[char_code] || char_code) - 32];
+      if (advance) {
+        output.push(advance / 1000);
+      } else if (typeof activeFont.metadata.widthOfString === "function") {
         output.push(
           (activeFont.metadata.widthOfGlyph(
             activeFont.metadata.characterToGlyph(char_code)

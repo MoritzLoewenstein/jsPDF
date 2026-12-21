@@ -6,6 +6,16 @@
 
 describe("Module: split_text_to_size", () => {
   beforeAll(loadGlobals);
+  it("measures painted WinAnsi advances without kerning or hundredth-em rounding", () => {
+    const doc = new jsPDF({ unit: "pt" });
+    doc.setFont("helvetica", "normal").setFontSize(10);
+    expect(doc.getTextWidth("AV€", { exact: true })).toBeCloseTo(18.9, 8);
+    doc.setFont("times", "normal").setCharSpace(2);
+    expect(doc.getTextWidth("AV", { exact: true })).toBeCloseTo(16.44, 8);
+    doc.setFont("courier", "bold");
+    expect(doc.getTextWidth("AV", { exact: true })).toBeCloseTo(14, 8);
+  });
+
   it("uses the document unit for spacing between glyphs", () => {
     const doc = new jsPDF({ unit: "mm" });
     doc.setFont("courier");
