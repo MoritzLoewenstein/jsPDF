@@ -13,7 +13,7 @@ const banner = readFileSync("src/license.txt", "utf8")
   .replace("@COMMIT@", revision.slice(0, 10));
 writeFileSync("generated/src/license.js", banner);
 
-for (const target of ["es", "node", "iife"]) {
+for (const target of ["es", "iife"]) {
   const script = target === "iife";
   const external = Object.keys(pkg.optionalDependencies);
   if (!script) external.push(...Object.keys(pkg.dependencies));
@@ -21,7 +21,6 @@ for (const target of ["es", "node", "iife"]) {
     await build({
       configFile: false,
       define: {
-        "import.meta.env.JSPDF_NODE": target === "node",
         "import.meta.env.JSPDF_VERSION": JSON.stringify(pkg.version),
       },
       build: {

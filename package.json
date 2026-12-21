@@ -3,15 +3,13 @@
   "version": "4.2.1",
   "homepage": "https://github.com/parallax/jsPDF",
   "description": "PDF Document creation from JavaScript",
-  "main": "dist/jspdf.node.min.js",
+  "main": "dist/jspdf.es.min.js",
   "module": "dist/jspdf.es.min.js",
   "browser": "dist/jspdf.es.min.js",
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
       "require": null,
-      "node": "./dist/jspdf.node.min.js",
-      "browser": "./dist/jspdf.es.min.js",
       "default": "./dist/jspdf.es.min.js"
     },
     "./dist/*": "./dist/*",
