@@ -296,7 +296,8 @@ declare module "jspdf" {
     readOnly: boolean;
     required: boolean;
     noExport: boolean;
-    textAlign: "left" | "center" | "right";
+    get textAlign(): "left" | "center" | "right";
+    set textAlign(value: "left" | "center" | "right" | 0 | 1 | 2);
   }
 
   export class AcroFormChoiceField {}
@@ -305,7 +306,7 @@ declare module "jspdf" {
     getOptions(): string[];
     setOptions(value: string[]): void;
     addOption(value: string): void;
-    removeOption(value: string, allEntries: boolean): void;
+    removeOption(value: string, allEntries?: boolean): void;
     combo: boolean;
     edit: boolean;
     sort: boolean;
@@ -341,11 +342,17 @@ declare module "jspdf" {
     Parent: any;
     optionName: string;
     caption: string;
-    appearanceState: "On" | "Off";
+    Rect: number[];
+    AS: string;
+    appearanceState: string;
   }
 
   export class AcroFormRadioButton {}
   export interface AcroFormRadioButton extends AcroFormButton {
+    setAppearance(appearance: {
+      createAppearanceStream(name: string): object;
+      getCA(): string;
+    }): void;
     setAppearance(appearance: string): void;
     createOption(name: string): AcroFormChildClass;
   }

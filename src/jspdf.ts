@@ -6187,7 +6187,7 @@ jsPDF.API = {
 jsPDF.version = import.meta.env.JSPDF_VERSION || "0.0.0";
 
 const Document = jsPDF as typeof jsPDF & typeof PDF.jsPDF & {
-  AcroForm: Record<string, object>;
+  AcroForm: typeof import("./modules/acroform.js").AcroForm;
   getPageSize: (orientation: string | PDF.jsPDFOptions, unit?: string, format?: string | number[]) => object;
   __bidiEngine__: Factory<any, [object]>;
   prototype: { __bidiEngine__: Factory<any, [object]> };

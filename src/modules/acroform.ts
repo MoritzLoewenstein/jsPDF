@@ -815,6 +815,7 @@ var toPdfString = function(string, objId, scope) {
  * @classdesc A AcroFormPDFObject
  */
 type FormObject = { scope: typeof jsPDF.API; objId: number };
+type FieldConstructor<T> = { (): void; new (): T & FormObject & Record<string, any> };
 var AcroFormPDFObject = function() {
   this._objId = undefined;
   this._scope = undefined;
@@ -1950,7 +1951,7 @@ var AcroFormChoiceField = function() {
   });
 
   this.hasAppearanceStream = false;
-};
+} as FieldConstructor<import("jspdf").AcroFormChoiceField>;
 inherit(AcroFormChoiceField, AcroFormField);
 
 /**
@@ -1964,7 +1965,7 @@ var AcroFormListBox = function() {
 
   //PDF 32000-1:2008, page 444
   this.combo = false;
-};
+} as FieldConstructor<import("jspdf").AcroFormListBox>;
 inherit(AcroFormListBox, AcroFormChoiceField);
 
 /**
@@ -1976,7 +1977,7 @@ inherit(AcroFormListBox, AcroFormChoiceField);
 var AcroFormComboBox = function() {
   AcroFormListBox.call(this);
   this.combo = true;
-};
+} as FieldConstructor<import("jspdf").AcroFormComboBox>;
 inherit(AcroFormComboBox, AcroFormListBox);
 
 /**
@@ -1989,7 +1990,7 @@ inherit(AcroFormComboBox, AcroFormListBox);
 var AcroFormEditBox = function() {
   AcroFormComboBox.call(this);
   this.edit = true;
-};
+} as FieldConstructor<import("jspdf").AcroFormEditBox>;
 inherit(AcroFormEditBox, AcroFormComboBox);
 
 /**
@@ -2168,7 +2169,7 @@ var AcroFormButton = function() {
       _AS = "/" + pdfEscapeName(value);
     }
   });
-};
+} as FieldConstructor<import("jspdf").AcroFormButton>;
 inherit(AcroFormButton, AcroFormField);
 
 /**
@@ -2179,7 +2180,7 @@ inherit(AcroFormButton, AcroFormField);
 var AcroFormPushButton = function() {
   AcroFormButton.call(this);
   this.pushButton = true;
-};
+} as FieldConstructor<import("jspdf").AcroFormPushButton>;
 inherit(AcroFormPushButton, AcroFormButton);
 
 /**
@@ -2207,7 +2208,7 @@ var AcroFormRadioButton = function() {
       }
     }
   });
-};
+} as FieldConstructor<import("jspdf").AcroFormRadioButton>;
 inherit(AcroFormRadioButton, AcroFormButton);
 
 /**
@@ -2385,7 +2386,7 @@ var AcroFormCheckBox = function() {
   this.value = "On";
   this.textAlign = "center";
   this.appearanceStreamContent = AcroFormAppearance.CheckBox.createAppearanceStream();
-};
+} as FieldConstructor<import("jspdf").AcroFormCheckBox>;
 inherit(AcroFormCheckBox, AcroFormButton);
 
 /**
@@ -2560,7 +2561,7 @@ var AcroFormTextField = function() {
       return this.V || this.DV;
     }
   });
-};
+} as FieldConstructor<import("jspdf").AcroFormTextField>;
 inherit(AcroFormTextField, AcroFormField);
 
 /**
@@ -2593,7 +2594,7 @@ var AcroFormPasswordField = function() {
     }
   });
   this.password = true;
-};
+} as FieldConstructor<import("jspdf").AcroFormPasswordField>;
 inherit(AcroFormPasswordField, AcroFormTextField);
 
 // Contains Methods for creating standard appearances
@@ -3164,7 +3165,7 @@ jsPDFAPI.AcroForm = {
   Appearance: AcroFormAppearance
 };
 
-jsPDF.AcroForm = {
+const AcroForm = {
   ChoiceField: AcroFormChoiceField,
   ListBox: AcroFormListBox,
   ComboBox: AcroFormComboBox,
@@ -3178,7 +3179,7 @@ jsPDF.AcroForm = {
   Appearance: AcroFormAppearance
 };
 
-var AcroForm = jsPDF.AcroForm;
+jsPDF.AcroForm = AcroForm;
 
 export {
   AcroForm,
