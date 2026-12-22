@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 
 import { PDFWriter, pdfBytes, streamBytes } from "./libs/pdfWriter.js";
-import { RGBColor } from "./libs/rgbcolor.js";
+import { parseRGB } from "./libs/rgbcolor.js";
 import { toPDFName } from "./libs/pdfname.js";
 import { methods, hooks } from "./modules.js";
 import { AcroForm } from "./modules/acroform.js";
@@ -1570,9 +1570,9 @@ function initializeDocument(API: Record<string, any>, options: DocumentOptions) 
       options.pdfColorType === "draw" ? ["G", "RG", "K"] : ["g", "rg", "k"];
 
     if (typeof ch1 === "string" && ch1.charAt(0) !== "#") {
-      var rgbColor = new RGBColor(ch1);
-      if (rgbColor.ok) {
-        ch1 = rgbColor.toHex();
+      const rgbColor = parseRGB(ch1);
+      if (rgbColor) {
+        ch1 = rgbColor;
       } else if (!/^\d*\.?\d*$/.test(ch1)) {
         throw new Error(
           'Invalid color "' + ch1 + '" passed to jsPDF.encodeColorString.'

@@ -8,7 +8,7 @@
  */
 
 import type { ModuleMethods } from "../modules.js";
-import { RGBColor } from "../libs/rgbcolor.js";
+import { parseRGB } from "../libs/rgbcolor.js";
 import {
   buildFontFaceMap,
   parseFontFamily,
@@ -1701,12 +1701,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
           a = 1;
 
           if (typeof style === "string" && style.charAt(0) !== "#") {
-            var rgbColor = new RGBColor(style);
-            if (rgbColor.ok) {
-              style = rgbColor.toHex();
-            } else {
-              style = "#000000";
-            }
+            style = parseRGB(style) ?? "#000000";
           }
 
           if (style.length === 4) {
