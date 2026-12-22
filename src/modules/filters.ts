@@ -66,7 +66,7 @@ import { zlibSync } from "../libs/fflate.js";
     var regexCheckIfHex = new RegExp(/^([0-9A-Fa-f]{2})+$/);
     value = value.replace(/\s/g, "");
     if (value.indexOf(">") !== -1) {
-      value = value.substr(0, value.indexOf(">"));
+      value = value.slice(0, value.indexOf(">"));
     }
     if (value.length % 2) {
       value += "0";

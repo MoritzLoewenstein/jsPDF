@@ -227,10 +227,10 @@ var calculateX = function(formObject, text) {
     fontSize: ""
   };
   // Remove Brackets
-  text = text.substr(0, 1) == "(" ? text.substr(1) : text;
+  text = text.slice(0, 1) == "(" ? text.slice(1) : text;
   text =
-    text.substr(text.length - 1) == ")"
-      ? text.substr(0, text.length - 1)
+    text.slice(text.length - 1) == ")"
+      ? text.slice(0, text.length - 1)
       : text;
   // split into array of words
   var textSplit = text.split(" ");
@@ -310,8 +310,8 @@ var calculateX = function(formObject, text) {
         } else {
           lastLine += textSplit[i][currWord] + " ";
           lastLine =
-            lastLine.substr(lastLine.length - 1) == " "
-              ? lastLine.substr(0, lastLine.length - 1)
+            lastLine.slice(lastLine.length - 1) == " "
+              ? lastLine.slice(0, lastLine.length - 1)
               : lastLine;
           var key = i;
           var nextLineIsSmaller = isSmallerThanWidth(key, lastLine, fontSize);
@@ -371,8 +371,8 @@ var calculateX = function(formObject, text) {
 
         // Remove last blank
         line =
-          line.substr(line.length - 1) == " "
-            ? line.substr(0, line.length - 1)
+          line.slice(line.length - 1) == " "
+            ? line.slice(0, line.length - 1)
             : line;
         // lastLength -= blankSpace.width;
         lastLength = calculateFontSpace(line, formObject, fontSize).width;
@@ -759,8 +759,8 @@ var arrayToPdfArray = (jsPDFAPI.__acroform__.arrayToPdfArray = function(
           content += array[i].toString();
           break;
         case "string":
-          if (array[i].substr(0, 1) === "/") {
-            content += "/" + pdfEscapeName(array[i].substr(1));
+          if (array[i].slice(0, 1) === "/") {
+            content += "/" + pdfEscapeName(array[i].slice(1));
           } else {
             if (typeof objId !== "undefined" && scope)
               encryptor = scope.internal.getEncryptor(objId);
@@ -1383,8 +1383,8 @@ var AcroFormField = function() {
     set: function(value) {
       value = value.toString();
       if (this instanceof AcroFormButton === false) {
-        if (value.substr(0, 1) === "(") {
-          _DV = pdfUnescape(value.substr(1, value.length - 2));
+        if (value.slice(0, 1) === "(") {
+          _DV = pdfUnescape(value.slice(1, -1));
         } else {
           _DV = pdfUnescape(value);
         }
@@ -1406,7 +1406,7 @@ var AcroFormField = function() {
     configurable: true,
     get: function() {
       if (this instanceof AcroFormButton === true) {
-        return pdfUnescape(_DV.substr(1, _DV.length - 1));
+        return pdfUnescape(_DV.slice(1));
       } else {
         return _DV;
       }
@@ -1450,8 +1450,8 @@ var AcroFormField = function() {
     set: function(value) {
       value = value.toString();
       if (this instanceof AcroFormButton === false) {
-        if (value.substr(0, 1) === "(") {
-          _V = pdfUnescape(value.substr(1, value.length - 2));
+        if (value.slice(0, 1) === "(") {
+          _V = pdfUnescape(value.slice(1, -1));
         } else {
           _V = pdfUnescape(value);
         }
@@ -1473,7 +1473,7 @@ var AcroFormField = function() {
     configurable: true,
     get: function() {
       if (this instanceof AcroFormButton === true) {
-        return pdfUnescape(_V.substr(1, _V.length - 1));
+        return pdfUnescape(_V.slice(1));
       } else {
         return _V;
       }
@@ -2146,8 +2146,8 @@ var AcroFormButton = function() {
     },
     set: function(value) {
       var name = value === undefined || value === null ? "" : value.toString();
-      if (name.substr(0, 1) === "/") {
-        name = name.substr(1);
+      if (name.slice(0, 1) === "/") {
+        name = name.slice(1);
       }
       _AS = "/" + pdfEscapeName(name);
     }
@@ -2163,7 +2163,7 @@ var AcroFormButton = function() {
     enumerable: true,
     configurable: true,
     get: function() {
-      return _AS.substr(1, _AS.length - 1);
+      return _AS.slice(1);
     },
     set: function(value) {
       _AS = "/" + pdfEscapeName(value);
@@ -2303,8 +2303,8 @@ var AcroFormChildClass = function() {
     },
     set: function(value) {
       var name = value === undefined || value === null ? "" : value.toString();
-      if (name.substr(0, 1) === "/") {
-        name = name.substr(1);
+      if (name.slice(0, 1) === "/") {
+        name = name.slice(1);
       }
       _AS = "/" + pdfEscapeName(name);
     }
@@ -2320,12 +2320,12 @@ var AcroFormChildClass = function() {
     enumerable: true,
     configurable: true,
     get: function() {
-      return _AS.substr(1, _AS.length - 1);
+      return _AS.slice(1);
     },
     set: function(value) {
       var name = value === undefined || value === null ? "" : value.toString();
-      if (name.substr(0, 1) === "/") {
-        name = name.substr(1);
+      if (name.slice(0, 1) === "/") {
+        name = name.slice(1);
       }
       _AS = "/" + pdfEscapeName(name);
     }

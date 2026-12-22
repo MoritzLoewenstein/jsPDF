@@ -45,7 +45,7 @@ import { jsPDF } from "../jspdf.js";
 
     var replaceExpression;
     var totalNumberOfPages = 0;
-    if (parseInt(this.internal.getFont().id.substr(1), 10) < 15) {
+    if (parseInt(this.internal.getFont().id.slice(1), 10) < 15) {
       replaceExpression = new RegExp(pageExpression, "g");
       totalNumberOfPages = this.internal.getNumberOfPages();
     } else {

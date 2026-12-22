@@ -659,14 +659,14 @@ function jsPDF(options) {
   var convertPDFDateToDate = (API.__private__.convertPDFDateToDate = function(
     parmPDFDate
   ) {
-    var year = parseInt(parmPDFDate.substr(2, 4), 10);
-    var month = parseInt(parmPDFDate.substr(6, 2), 10) - 1;
-    var date = parseInt(parmPDFDate.substr(8, 2), 10);
-    var hour = parseInt(parmPDFDate.substr(10, 2), 10);
-    var minutes = parseInt(parmPDFDate.substr(12, 2), 10);
-    var seconds = parseInt(parmPDFDate.substr(14, 2), 10);
-    // var timeZoneHour = parseInt(parmPDFDate.substr(16, 2), 10);
-    // var timeZoneMinutes = parseInt(parmPDFDate.substr(20, 2), 10);
+    var year = parseInt(parmPDFDate.slice(2, 6), 10);
+    var month = parseInt(parmPDFDate.slice(6, 8), 10) - 1;
+    var date = parseInt(parmPDFDate.slice(8, 10), 10);
+    var hour = parseInt(parmPDFDate.slice(10, 12), 10);
+    var minutes = parseInt(parmPDFDate.slice(12, 14), 10);
+    var seconds = parseInt(parmPDFDate.slice(14, 16), 10);
+    // var timeZoneHour = parseInt(parmPDFDate.slice(16, 18), 10);
+    // var timeZoneMinutes = parseInt(parmPDFDate.slice(20, 22), 10);
 
     var resultingDate = new Date(year, month, date, hour, minutes, seconds, 0);
     return resultingDate;
@@ -729,7 +729,7 @@ function jsPDF(options) {
 
   var padd2Hex = (API.__private__.padd2Hex = function(hexString) {
     hexString = hexString.toString();
-    return ("00" + hexString).substr(hexString.length);
+    return ("00" + hexString).slice(hexString.length);
   });
 
   var objectNumber = 0; // 'n' Current object number
@@ -1675,7 +1675,7 @@ function jsPDF(options) {
     }
 
     if (typeof ch1 === "string" && /^#[0-9A-Fa-f]{6}$/.test(ch1)) {
-      var hex = parseInt(ch1.substr(1), 16);
+      var hex = parseInt(ch1.slice(1), 16);
       ch1 = (hex >> 16) & 255;
       ch2 = (hex >> 8) & 255;
       ch3 = hex & 255;
@@ -2700,7 +2700,7 @@ function jsPDF(options) {
 
     format = [width, height];
 
-    switch (orientation.substr(0, 1)) {
+    switch (orientation.slice(0, 1)) {
       case "l":
         if (height > width) {
           format = [height, width];
@@ -2823,8 +2823,8 @@ function jsPDF(options) {
       if (documentProperties.hasOwnProperty(key) && documentProperties[key]) {
         out(
           "/" +
-            key.substr(0, 1).toUpperCase() +
-            key.substr(1) +
+            key.slice(0, 1).toUpperCase() +
+            key.slice(1) +
             " (" +
             pdfEscape(encryptor(documentProperties[key])) +
             ")"
@@ -2861,7 +2861,7 @@ function jsPDF(options) {
         break;
       default:
         var pcn = "" + zoomMode;
-        if (pcn.substr(pcn.length - 1) === "%")
+        if (pcn.slice(pcn.length - 1) === "%")
           zoomMode = parseInt(zoomMode) / 100;
         if (typeof zoomMode === "number") {
           out("/OpenAction [3 0 R /XYZ null null " + f2(zoomMode) + "]");

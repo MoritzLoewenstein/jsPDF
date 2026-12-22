@@ -705,7 +705,7 @@ import { jsPDF } from "../jspdf.js";
 
     if (
       /^[A-Za-z0-9+/]+$/.test(
-        possibleBase64String.substr(0, possibleBase64String.length - 2)
+        possibleBase64String.slice(0, possibleBase64String.length - 2)
       ) === false
     ) {
       result = false;
@@ -713,7 +713,7 @@ import { jsPDF } from "../jspdf.js";
 
     if (
       /^[A-Za-z0-9/][A-Za-z0-9+/]|[A-Za-z0-9+/]=|==$/.test(
-        possibleBase64String.substr(-2)
+        possibleBase64String.slice(-2)
       ) === false
     ) {
       result = false;

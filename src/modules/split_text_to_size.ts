@@ -243,7 +243,7 @@ import { winAnsiWidths } from "../libs/winansi.js";
 
       word = words[i];
       if (lineIndent && word[0] == "\n") {
-        word = word.substr(1);
+        word = word.slice(1);
         force = 1;
       }
       widths_array = getCharWidthsArray.apply(this, [word, options]);

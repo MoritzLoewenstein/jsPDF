@@ -12,7 +12,7 @@ function RGBColor(color_string) {
   // strip any leading #
   if (color_string.charAt(0) == "#") {
     // remove # if any
-    color_string = color_string.substr(1, 6);
+    color_string = color_string.slice(1, 7);
   }
 
   color_string = color_string.replace(/ /g, "");

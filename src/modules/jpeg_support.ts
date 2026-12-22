@@ -79,11 +79,11 @@ import { jsPDF } from "../jspdf.js";
 
   // TIFF tag 0x0112. Returns 1..8, or 0 when this APP1 segment is not Exif.
   var readExifApp1Orientation = function(data, start, length) {
-    if (length < 16 || data.substr(start, 6) !== "Exif\x00\x00") {
+    if (length < 16 || data.slice(start, start + 6) !== "Exif\x00\x00") {
       return 0;
     }
     var tiff = start + 6;
-    var order = data.substr(tiff, 2);
+    var order = data.slice(tiff, tiff + 2);
     var little = order === "II";
     if (!little && order !== "MM") {
       return 0;
