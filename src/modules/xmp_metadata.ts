@@ -26,6 +26,8 @@
 
 
 
+const encoder = new TextEncoder();
+
 function postPutResources() {
   const metadata = this.internal.__metadata__.metadata;
 
@@ -50,7 +52,7 @@ function postPutResources() {
       xmpmetaEnding;
   }
 
-  const bytes = new TextEncoder().encode(content);
+  const bytes = encoder.encode(content);
   this.internal.__metadata__.metadataObjectNumber = this.internal.newObject();
   this.internal.write(
     "<< /Type /Metadata /Subtype /XML /Length " + bytes.length + " >>"

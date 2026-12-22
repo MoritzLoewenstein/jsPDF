@@ -3,6 +3,8 @@
   "compilerOptions": { "strict": true },
   "include": [
     "src/compression.ts",
+    "src/libs/graphemes.ts",
+    "src/modules/canvas.ts",
     "src/libs/pdfWriter.ts",
     "src/libs/pdfname.ts",
     "src/libs/rgbcolor.ts",

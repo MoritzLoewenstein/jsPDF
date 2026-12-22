@@ -6,6 +6,13 @@
 
 describe("Module: split_text_to_size", () => {
   beforeAll(loadGlobals);
+  it("keeps oversized graphemes intact without inserting empty lines", () => {
+    const doc = new jsPDF({ unit: "pt" });
+    doc.setFontSize(10);
+    for (const cluster of ["e\u0301", "😀", "👩🏽‍💻", "🇩🇪"]) {
+      expect(doc.splitTextToSize(cluster.repeat(2), 6)).toEqual([cluster, cluster]);
+    }
+  });
   it("measures painted WinAnsi advances without kerning or hundredth-em rounding", () => {
     const doc = new jsPDF({ unit: "pt" });
     doc.setFont("helvetica", "normal").setFontSize(10);

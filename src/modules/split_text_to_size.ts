@@ -26,6 +26,7 @@
 
 import type { ModuleMethods } from "../moduleMethods.js";
 import { winAnsiWidths } from "../libs/winansi.js";
+import { graphemes } from "../libs/graphemes.js";
 
 /**
  * jsPDF split_text_to_size plugin
@@ -139,7 +140,7 @@ export default function install(API: ModuleMethods) {
     var output = [];
 
     for (i = 0; i < length; i++) {
-      char_code = text.charCodeAt(i);
+      char_code = text.codePointAt(i);
 
       var advance = advances && advances[(encoding[char_code] || char_code) - 32];
       if (advance) {
@@ -166,6 +167,11 @@ export default function install(API: ModuleMethods) {
           (widths[char_code] || default_char_width) / widthsFractionOf +
             kerningValue
         );
+      }
+      // Keep indices aligned with UTF-16 slices without measuring a second glyph.
+      if (char_code > 0xffff && typeof activeFont.metadata.widthOfString === "function") {
+        output.push(0);
+        i++;
       }
       prior_char_code = char_code;
     }
@@ -214,45 +220,34 @@ export default function install(API: ModuleMethods) {
         }, 0);
     }
     // Spacing changes the distance between glyphs, not the final glyph width.
-    var gaps = Math.max(text.length - 1, 0);
+    if (!charSpace) return result;
+    const count = typeof font.metadata.widthOfString === "function" ? Array.from(text).length : text.length;
+    var gaps = Math.max(count - 1, 0);
     return result + (gaps * charSpace * this.internal.scaleFactor) / fontSize;
   });
 
   /**
   returns array of lines
   */
-  var splitLongWord = function(word, widths_array, firstLineMaxLen, maxLen) {
-    var answer = [];
-
-    // 1st, chop off the piece that can fit on the hanging line.
-    var i = 0,
-      l = word.length,
-      workingLen = 0;
-    while (i !== l && workingLen + widths_array[i] < firstLineMaxLen) {
-      workingLen += widths_array[i];
-      i++;
-    }
-    // this is first line.
-    answer.push(word.slice(0, i));
-
-    // 2nd. Split the rest into maxLen pieces.
-    var startOfLine = i;
-    workingLen = 0;
-    while (i !== l) {
-      if (workingLen + widths_array[i] > maxLen) {
-        answer.push(word.slice(startOfLine, i));
-        workingLen = 0;
-        startOfLine = i;
+  function splitLongWord(word: string, widths: number[], first: number, max: number) {
+    const pieces: string[] = [];
+    let start = 0, offset = 0, used = 0;
+    for (const cluster of graphemes(word)) {
+      const end = offset + cluster.length;
+      let width = 0;
+      for (let i = offset; i < end; i++) width += widths[i];
+      // Preserve the historical strict fit on the first (possibly partial) line.
+      if (pieces.length ? used + width > max : used + width >= first) {
+        pieces.push(word.slice(start, offset));
+        start = offset;
+        used = 0;
       }
-      workingLen += widths_array[i];
-      i++;
+      used += width;
+      offset = end;
     }
-    if (startOfLine !== i) {
-      answer.push(word.slice(startOfLine, i));
-    }
-
-    return answer;
-  };
+    pieces.push(word.slice(start));
+    return pieces;
+  }
 
   // Note, all sizing inputs for this function must be in "font measurement units"
   // By default, for PDF, it's "point".
@@ -322,20 +317,16 @@ export default function install(API: ModuleMethods) {
         if (current_word_length > maxlen) {
           // this happens when you have space-less long URLs for example.
           // we just chop these to size. We do NOT insert hiphens
-          tmp = splitLongWord.apply(this, [
+          tmp = splitLongWord(
             word,
             widths_array,
             maxlen - (line_length + separator_length),
             maxlen
-          ]);
-          // first line we add to existing line object
-          line.push(tmp.shift()); // it's ok to have extra space indicator there
-          // last line we make into new line object
-          line = [tmp.pop()];
-          // lines in the middle we apped to lines object as whole lines
-          while (tmp.length) {
-            lines.push([tmp.shift()]); // single fragment occupies whole line
-          }
+          );
+          if (tmp[0]) line.push(tmp[0]);
+          else if (!line.length) lines.pop();
+          for (let j = 1; j < tmp.length - 1; j++) lines.push([tmp[j]]);
+          line = [tmp.at(-1)];
           current_word_length = widths_array
             .slice(word.length - (line[0] ? line[0].length : 0))
             .reduce(function(pv, cv) {

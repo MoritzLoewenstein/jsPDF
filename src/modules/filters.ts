@@ -10,6 +10,8 @@
 import { pdfBytes } from "../libs/pdfWriter.js";
 import type { ModuleMethods } from "../moduleMethods.js";
 
+const decoder = new TextDecoder();
+
 export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
@@ -36,7 +38,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
   }
 
   function ASCII85Decode(data: Uint8Array) {
-    const digits = new TextDecoder().decode(data).replace(/\s/g, "").replace(/~>$/, "").replaceAll("z", "!!!!!");
+    const digits = decoder.decode(data).replace(/\s/g, "").replace(/~>$/, "").replaceAll("z", "!!!!!");
     const result = new Uint8Array(Math.floor(digits.length * 4 / 5));
     let offset = 0;
     for (let i = 0; i < digits.length; i += 5) {
@@ -53,7 +55,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
   }
 
   function ASCIIHexDecode(bytes: Uint8Array) {
-    let hex = new TextDecoder().decode(bytes).split(">", 1)[0].replace(/\s/g, "");
+    let hex = decoder.decode(bytes).split(">", 1)[0].replace(/\s/g, "");
     if (!/^[0-9a-f]*$/i.test(hex)) return new Uint8Array();
     if (hex.length % 2) hex += "0";
     return Uint8Array.fromHex(hex);

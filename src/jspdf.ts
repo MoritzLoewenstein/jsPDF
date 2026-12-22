@@ -2,6 +2,7 @@
 
 import { PDFWriter, pdfBytes, streamBytes } from "./libs/pdfWriter.js";
 import { parseRGB } from "./libs/rgbcolor.js";
+import { graphemes } from "./libs/graphemes.js";
 import { toPDFName } from "./libs/pdfname.js";
 import { methods, hooks } from "./modules.js";
 import { TTFFont } from "./libs/ttffont.js";
@@ -3906,7 +3907,7 @@ class jsPDF {
       typeof options.R2L === "boolean" ? options.R2L : this.#R2L;
     if (doReversing === true) {
       text = processTextByFunction(text, function (text, posX, posY) {
-        return [text.split("").reverse().join(""), posX, posY];
+        return [graphemes(text).reverse().join(""), posX, posY];
       });
     }
 

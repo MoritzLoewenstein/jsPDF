@@ -34,6 +34,9 @@ describe("Module: Unicode: Russian", function() {
     const pdf = pdfString(doc.toUint8Array());
     expect(pdf).toContain("<0024> Tj");
     expect(pdf).toContain("<0024><d83dde00>");
+    expect(doc.getCharWidthsArray("😀")).toEqual([doc.getStringUnitWidth("😀"), 0]);
+    doc.setR2L(true).text("😀", 10, 20);
+    expect(pdfString(doc.toUint8Array()).match(/<0024> Tj/g)).toHaveLength(2);
   });
 
   it("simple pdf with russian text (1 line)", function() {
