@@ -73,12 +73,6 @@ declare module "jspdf" {
     zoom?: number;
   }
 
-  //jsPDF plugin:AutoPrint
-
-  export interface AutoPrintInput {
-    variant: "non-conform" | "javascript";
-  }
-
   //jsPDF plugin: viewerPreferences
 
   export interface ViewerPreferencesInput {
@@ -781,11 +775,9 @@ declare module "jspdf" {
      *  - AcroForm
      *  - AddImage
      *  - Annotations
-     *  - AutoPrint
      *  - Canvas
      *  - Cell
      *  - Context2D
-     *  - JavaScript
      *  - split_text_to_size
      *  - total_pages
      *  - utf8
@@ -847,9 +839,6 @@ declare module "jspdf" {
     link(x: number, y: number, w: number, h: number, options: any): void;
     textWithLink(text: string, x: number, y: number, options: any): number;
     getTextWidth(text: string, options?: { exact?: boolean }): number;
-
-    // jsPDF plugin: AutoPrint
-    autoPrint(options?: AutoPrintInput): jsPDF;
 
     // jsPDF plugin: AcroForm
     addField(field: AcroFormField): jsPDF;
@@ -920,9 +909,6 @@ declare module "jspdf" {
 
     //jsPDF plugin: Outline
     outline: Outline;
-
-    // jsPDF plugin: JavaScript
-    addJS(javascript: string): jsPDF;
 
     // jsPDF plugin: split_text_to_size
     getCharWidthsArray(text: string, options?: any): any[];

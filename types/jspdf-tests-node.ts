@@ -414,12 +414,6 @@ function test_put_total_pages() {
   }
 }
 
-function test_autoprint() {
-  const doc = new jsPDF();
-  doc.text("This is a test", 10, 10);
-  doc.autoPrint();
-  doc.autoPrint({ variant: "javascript" });
-}
 
 function test_viewerpreferences() {
   const doc = new jsPDF();

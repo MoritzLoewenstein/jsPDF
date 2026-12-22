@@ -105,12 +105,6 @@ var configuration = {
     deps: ["jspdf", "standard_fonts_metrics", "split_text_to_size"]
   },
 
-  autoprint: {
-    name: "AutoPrint Plugin",
-    folder: "modules",
-    description: "",
-    deps: ["jspdf"]
-  },
 
   cell: {
     name: "cell Plugin",
@@ -132,12 +126,6 @@ var configuration = {
     deps: ["jspdf"]
   },
 
-  javascript: {
-    name: "Javascript Plugin",
-    folder: "modules",
-    description: "",
-    deps: ["jspdf"]
-  },
   canvas: {
     name: "Canvas Plugin",
     folder: "modules",

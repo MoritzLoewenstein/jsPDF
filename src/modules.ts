@@ -2,12 +2,10 @@ import forms from "./modules/acroform.js";
 import images from "./modules/addimage.js";
 import annotations from "./modules/annotations.js";
 import arabic from "./modules/arabic.js";
-import autoPrint from "./modules/autoprint.js";
 import canvas from "./modules/canvas.js";
 import cell from "./modules/cell.js";
 import context2d from "./modules/context2d.js";
 import filters from "./modules/filters.js";
-import javascript from "./modules/javascript.js";
 import outline from "./modules/outline.js";
 import jpeg from "./modules/jpeg_support.js";
 import rgba from "./modules/rgba_support.js";
@@ -31,12 +29,10 @@ for (const install of [
   images,
   annotations,
   arabic,
-  autoPrint,
   canvas,
   cell,
   context2d,
   filters,
-  javascript,
   outline,
   jpeg,
   rgba,
