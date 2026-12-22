@@ -421,7 +421,7 @@ class jsPDF {
   #fonts = {};
   #fontmap = {};
   #activeFontKey: string;
-  #fontStateStack = [];
+  #graphicsStateStack = [];
   #patterns = {};
   #patternMap = {};
   #patternCount = 0;
@@ -5474,11 +5474,15 @@ class jsPDF {
    */
   saveGraphicsState() {
     this.#out("q");
-    // as we cannot set font key and size independently we must keep track of both
-    this.#fontStateStack.push({
+    this.#graphicsStateStack.push({
       key: this.#activeFontKey,
       size: this.#activeFontSize,
       color: this.#textColor,
+      fill: this.#fillColor,
+      stroke: this.#strokeColor,
+      width: this.#lineWidth,
+      cap: this.#lineCapID,
+      join: this.#lineJoinID,
     });
     return this;
   }
@@ -5493,11 +5497,15 @@ class jsPDF {
   restoreGraphicsState() {
     this.#out("Q");
 
-    // restore previous font state
-    var fontState = this.#fontStateStack.pop();
-    this.#activeFontKey = fontState.key;
-    this.#activeFontSize = fontState.size;
-    this.#textColor = fontState.color;
+    const state = this.#graphicsStateStack.pop();
+    this.#activeFontKey = state.key;
+    this.#activeFontSize = state.size;
+    this.#textColor = state.color;
+    this.#fillColor = state.fill;
+    this.#strokeColor = state.stroke;
+    this.#lineWidth = state.width;
+    this.#lineCapID = state.cap;
+    this.#lineJoinID = state.join;
 
     this.#activeGState = null;
 

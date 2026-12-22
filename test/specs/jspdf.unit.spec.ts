@@ -1,5 +1,17 @@
 describe("Core: Unit Tests", () => {
   beforeAll(loadGlobals);
+  it("keeps drawing settings in sync with nested graphics state restores", () => {
+    const doc = new jsPDF();
+    doc.setLineWidth(3).setDrawColor("#ff0000").setFillColor("#0000ff");
+    doc.saveGraphicsState().setFillColor("#00ff00");
+    doc.saveGraphicsState().setLineWidth(1).setDrawColor(0).setFillColor(0);
+    doc.restoreGraphicsState();
+    expect(doc.getFillColor()).toBe("#00ff00");
+    doc.restoreGraphicsState();
+    expect(doc.getLineWidth()).toBe(3);
+    expect(doc.getDrawColor()).toBe("#ff0000");
+    expect(doc.getFillColor()).toBe("#0000ff");
+  });
   //PubSub-Functionality
 
   it("jsPDF PubSub basic check", () => {
