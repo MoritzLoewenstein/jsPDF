@@ -771,7 +771,7 @@ function jsPDF(options) {
   };
 
   var out = (API.__private__.out = function(string) {
-    string = string.toString();
+    if (!(string instanceof Uint8Array)) string = string.toString();
     contentLength += string.length + 1;
     outputDestination.push(string);
 
@@ -781,7 +781,7 @@ function jsPDF(options) {
   var write = (API.__private__.write = function(value) {
     return out(
       arguments.length === 1
-        ? value.toString()
+        ? value
         : Array.prototype.join.call(arguments, " ")
     );
   });
@@ -2963,6 +2963,11 @@ function jsPDF(options) {
       let offset = 0;
       for (const chunk of content) {
         if (offset) bytes[offset++] = 10;
+        if (chunk instanceof Uint8Array) {
+          bytes.set(chunk, offset);
+          offset += chunk.length;
+          continue;
+        }
         // Streams already contain binary data. UTF-8 would change xref offsets.
         for (let i = 0; i < chunk.length; i++) bytes[offset++] = chunk.charCodeAt(i);
       }

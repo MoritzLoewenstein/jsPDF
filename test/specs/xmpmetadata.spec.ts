@@ -3,6 +3,12 @@
 describe("Module: xmp_metadata", () => {
   beforeAll(loadGlobals);
 
+  it("writes the UTF-8 byte length and replaces isolated surrogates", () => {
+    const doc = new jsPDF();
+    doc.addMetadata("<x>é😀\ud800</x>", true);
+    const pdf = pdfString(doc.toUint8Array());
+    expect(pdf).toContain("/Length 16 >>\nstream\n<x>\xc3\xa9\xf0\x9f\x98\x80\xef\xbf\xbd</x>\nendstream");
+  });
   it("make some metadata var. 1", () => {
     var doc = new jsPDF({ putOnlyUsedFonts: true, floatPrecision: 2 });
     doc.addMetadata("My metadata as a string.", "http://my.namespace.uri/");

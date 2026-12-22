@@ -28,12 +28,11 @@ import { jsPDF } from "../jspdf.js";
 
 function postPutResources() {
   const metadata = this.internal.__metadata__.metadata;
-  const utf8Metadata = unescape(encodeURIComponent(metadata));
 
   const rawXml = this.internal.__metadata__.rawXml;
   let content;
   if (rawXml) {
-    content = utf8Metadata;
+    content = metadata;
   } else {
     const xmpmetaBeginning = '<x:xmpmeta xmlns:x="adobe:ns:meta/">';
     const rdfBeginning =
@@ -46,17 +45,18 @@ function postPutResources() {
     content =
       xmpmetaBeginning +
       rdfBeginning +
-      escapeXml(utf8Metadata) +
+      escapeXml(metadata) +
       rdfEnding +
       xmpmetaEnding;
   }
 
+  const bytes = new TextEncoder().encode(content);
   this.internal.__metadata__.metadataObjectNumber = this.internal.newObject();
   this.internal.write(
-    "<< /Type /Metadata /Subtype /XML /Length " + content.length + " >>"
+    "<< /Type /Metadata /Subtype /XML /Length " + bytes.length + " >>"
   );
   this.internal.write("stream");
-  this.internal.write(content);
+  this.internal.write(bytes);
   this.internal.write("endstream");
   this.internal.write("endobj");
 }
