@@ -16,23 +16,18 @@ export default function install(jsPDFAPI: ModuleMethods) {
   /***************************************************************************************************/
   var pdfEscape16 = (jsPDFAPI.pdfEscape16 = function(text, font) {
     var widths = font.metadata.Unicode.widths;
-    var padz = ["", "0", "00", "000", "0000"];
     var ar = [""];
-    for (var i = 0, l = text.length, t; i < l; ++i) {
-      t = font.metadata.characterToGlyph(text.charCodeAt(i));
+    for (const character of text) {
+      const scalar = character.codePointAt(0);
+      const t = font.metadata.characterToGlyph(scalar);
       font.metadata.glyIdsUsed.push(t);
-      font.metadata.toUnicode[t] = text.charCodeAt(i);
+      // Glyph zero is .notdef and can represent many different missing characters.
+      if (t) font.metadata.toUnicode[t] = scalar;
       if (widths.indexOf(t) == -1) {
         widths.push(t);
         widths.push([parseInt(font.metadata.widthOfGlyph(t), 10)]);
       }
-      if (t == "0") {
-        //Spaces are not allowed in cmap.
-        return ar.join("");
-      } else {
-        t = t.toString(16);
-        ar.push(padz[4 - t.length], t);
-      }
+      ar.push(t.toString(16).padStart(4, "0"));
     }
     return ar.join("");
   });
@@ -63,7 +58,8 @@ export default function install(jsPDFAPI: ModuleMethods) {
         map[code] !== null &&
         typeof map[code].toString === "function"
       ) {
-        unicode = ("0000" + map[code].toString(16)).slice(-4);
+        unicode = String.fromCodePoint(map[code]).split("")
+          .map(unit => unit.charCodeAt(0).toString(16).padStart(4, "0")).join("");
         code = ("0000" + (+code).toString(16)).slice(-4);
         range.push("<" + code + "><" + unicode + ">");
       }
@@ -266,16 +262,10 @@ export default function install(jsPDFAPI: ModuleMethods) {
     var options = args.options || {};
     var mutex = args.mutex || {};
 
-    var pdfEscape = mutex.pdfEscape;
     var activeFontKey = mutex.activeFontKey;
     var fonts = mutex.fonts;
     var key = activeFontKey;
 
-    var str = "",
-      s = 0,
-      cmapConfirm;
-    var strText = "";
-    var encoding = fonts[key].encoding;
 
     if (fonts[key].encoding !== "Identity-H") {
       return {
@@ -286,56 +276,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
         mutex: mutex
       };
     }
-    strText = text;
-
-    key = activeFontKey;
-    if (Array.isArray(text)) {
-      strText = text[0];
-    }
-    for (s = 0; s < strText.length; s += 1) {
-      if (fonts[key].metadata.hasOwnProperty("cmap")) {
-        cmapConfirm =
-          fonts[key].metadata.cmap.unicode.codeMap[strText[s].charCodeAt(0)];
-        /*
-             if (Object.prototype.toString.call(text) === '[object Array]') {
-                var i = 0;
-               // for (i = 0; i < text.length; i += 1) {
-                    if (Object.prototype.toString.call(text[s]) === '[object Array]') {
-                        cmapConfirm = fonts[key].metadata.cmap.unicode.codeMap[strText[s][0].charCodeAt(0)]; //Make sure the cmap has the corresponding glyph id
-                    } else {
-
-                    }
-                //}
-
-            } else {
-                cmapConfirm = fonts[key].metadata.cmap.unicode.codeMap[strText[s].charCodeAt(0)]; //Make sure the cmap has the corresponding glyph id
-            }*/
-      }
-      if (!cmapConfirm) {
-        if (
-          strText[s].charCodeAt(0) < 256 &&
-          fonts[key].metadata.hasOwnProperty("Unicode")
-        ) {
-          str += strText[s];
-        } else {
-          str += "";
-        }
-      } else {
-        str += strText[s];
-      }
-    }
-    var result = "";
-    if (parseInt(key.slice(1)) < 14 || encoding === "WinAnsiEncoding") {
-      //For the default 13 font
-      result = pdfEscape(str, key)
-        .split("")
-        .map(function(cv) {
-          return cv.charCodeAt(0).toString(16);
-        })
-        .join("");
-    } else if (encoding === "Identity-H") {
-      result = pdfEscape16(str, fonts[key]);
-    }
+    const result = pdfEscape16(Array.isArray(text) ? text[0] : text, fonts[key]);
     mutex.isHex = true;
 
     return {

@@ -160,21 +160,14 @@ export class TTFFont {
     return this.hmtx.forGlyph(glyph).advance * scale;
   }
   widthOfString(string, size, charSpace) {
-    var charCode, i, scale, width, _ref;
-    string = "" + string;
-    width = 0;
-    for (
-      i = 0, _ref = string.length;
-      0 <= _ref ? i < _ref : i > _ref;
-      i = 0 <= _ref ? ++i : --i
-    ) {
-      charCode = string.charCodeAt(i);
+    let width = 0;
+    for (const character of String(string)) {
+      const charCode = character.codePointAt(0);
       width +=
         this.widthOfGlyph(this.characterToGlyph(charCode)) +
           charSpace * (1000 / size) || 0;
     }
-    scale = size / 1000;
-    return width * scale;
+    return width * (size / 1000);
   }
   lineHeight(size, includeGap) {
     var gap;
@@ -582,13 +575,33 @@ class CmapEntry {
     saveOffset = data.pos;
     data.pos = this.offset;
     this.format = data.readUInt16();
-    this.length = data.readUInt16();
-    this.language = data.readUInt16();
+    if (this.format === 12) data.readUInt16(); // reserved
+    this.length = this.format === 12 ? data.readUInt32() : data.readUInt16();
+    this.language = this.format === 12 ? data.readUInt32() : data.readUInt16();
     this.isUnicode =
+      (this.format === 12 && (this.platformID === 0 || (this.platformID === 3 && this.encodingID === 10))) ||
       (this.platformID === 3 && this.encodingID === 1 && this.format === 4) ||
       (this.platformID === 0 && this.format === 4);
     this.codeMap = {};
     switch (this.format) {
+      case 12: {
+        const count = data.readUInt32();
+        if (16 + count * 12 > this.length || this.offset + this.length > data.data.length) {
+          throw new Error("Invalid format 12 cmap length");
+        }
+        let previous = -1;
+        for (let group = 0; group < count; group++) {
+          const first = data.readUInt32();
+          const last = data.readUInt32();
+          const glyph = data.readUInt32();
+          if (first <= previous || first > last || last > 0x10ffff || glyph + last - first > 0xffff) {
+            throw new Error("Invalid format 12 cmap group");
+          }
+          for (let code = first; code <= last; code++) this.codeMap[code] = glyph + code - first;
+          previous = last;
+        }
+        break;
+      }
       case 0:
         for (i = 0; i < 256; ++i) {
           this.codeMap[i] = data.readByte();
@@ -894,7 +907,7 @@ class CmapTable extends Table {
       entry = new CmapEntry(data, this.offset);
       this.tables.push(entry);
       if (entry.isUnicode) {
-        if (this.unicode == null) {
+        if (this.unicode == null || entry.format > this.unicode.format) {
           this.unicode = entry;
         }
       }
