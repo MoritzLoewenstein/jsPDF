@@ -121,13 +121,8 @@ import { toPDFName } from "../libs/pdfname.js";
       //Tag with Identity-H
       var widths = font.metadata.Unicode.widths;
       var data = font.metadata.subset.encode(font.metadata.glyIdsUsed, 1);
-      var pdfOutput = data;
-      var pdfOutput2 = "";
-      for (var i = 0; i < pdfOutput.length; i++) {
-        pdfOutput2 += String.fromCharCode(pdfOutput[i]);
-      }
       var fontTable = newObject();
-      putStream({ data: pdfOutput2, addLength1: true, objectId: fontTable });
+      putStream({ data: new Uint8Array(data), addLength1: true, objectId: fontTable });
       out("endobj");
 
       var cmap = newObject();
@@ -208,13 +203,8 @@ import { toPDFName } from "../libs/pdfname.js";
     ) {
       //Tag with WinAnsi encoding
       var data = font.metadata.rawData;
-      var pdfOutput = data;
-      var pdfOutput2 = "";
-      for (var i = 0; i < pdfOutput.length; i++) {
-        pdfOutput2 += String.fromCharCode(pdfOutput[i]);
-      }
       var fontTable = newObject();
-      putStream({ data: pdfOutput2, addLength1: true, objectId: fontTable });
+      putStream({ data, addLength1: true, objectId: fontTable });
       out("endobj");
 
       var cmap = newObject();

@@ -7,19 +7,20 @@
  * http://opensource.org/licenses/mit-license
  */
 
+import { pdfBytes } from "../libs/pdfWriter.js";
 import { jsPDF } from "../jspdf.js";
 import { zlibSync } from "../libs/fflate.js";
 
 (function(jsPDFAPI) {
   "use strict";
 
-  function ASCII85Encode(data: string) {
+  function ASCII85Encode(data: Uint8Array) {
     let result = "";
     for (let i = 0; i < data.length; i += 4) {
       const count = Math.min(4, data.length - i);
       let value = 0;
       for (let j = 0; j < 4; j++) {
-        value = value * 256 + (j < count ? data.charCodeAt(i + j) : 0);
+        value = value * 256 + (j < count ? data[i + j] : 0);
       }
       if (value === 0 && count === 4) {
         result += "z";
@@ -32,12 +33,13 @@ import { zlibSync } from "../libs/fflate.js";
       }
       result += group.slice(0, count + 1);
     }
-    return result + "~>";
+    return pdfBytes(result + "~>");
   }
 
-  function ASCII85Decode(data: string) {
-    const digits = data.replace(/\s/g, "").replace(/~>$/, "").replaceAll("z", "!!!!!");
-    let result = "";
+  function ASCII85Decode(data: Uint8Array) {
+    const digits = new TextDecoder().decode(data).replace(/\s/g, "").replace(/~>$/, "").replaceAll("z", "!!!!!");
+    const result = new Uint8Array(Math.floor(digits.length * 4 / 5));
+    let offset = 0;
     for (let i = 0; i < digits.length; i += 5) {
       const count = Math.min(5, digits.length - i);
       let value = 0;
@@ -45,71 +47,24 @@ import { zlibSync } from "../libs/fflate.js";
         value = value * 85 + (j < count ? digits.charCodeAt(i + j) - 33 : 84);
       }
       for (let j = 0; j < count - 1; j++) {
-        result += String.fromCharCode((value >>> (24 - 8 * j)) & 255);
+        result[offset++] = value >>> (24 - 8 * j);
       }
     }
-    return result;
+    return result.subarray(0, offset);
   }
 
-  var ASCIIHexEncode = function(value) {
-    return (
-      value
-        .split("")
-        .map(function(value) {
-          return ("0" + value.charCodeAt().toString(16)).slice(-2);
-        })
-        .join("") + ">"
-    );
-  };
-
-  var ASCIIHexDecode = function(value) {
-    var regexCheckIfHex = new RegExp(/^([0-9A-Fa-f]{2})+$/);
-    value = value.replace(/\s/g, "");
-    if (value.indexOf(">") !== -1) {
-      value = value.slice(0, value.indexOf(">"));
-    }
-    if (value.length % 2) {
-      value += "0";
-    }
-    if (regexCheckIfHex.test(value) === false) {
-      return "";
-    }
-    var result = "";
-    for (var i = 0; i < value.length; i += 2) {
-      result += String.fromCharCode(Number("0x" + value[i] + value[i + 1]));
-    }
-    return result;
-  };
-  /*
-  var FlatePredictors = {
-      None: 1,
-      TIFF: 2,
-      PNG_None: 10,
-      PNG_Sub: 11,
-      PNG_Up: 12,
-      PNG_Average: 13,
-      PNG_Paeth: 14,
-      PNG_Optimum: 15
-  };
-  */
-
-  var FlateEncode = function(data) {
-    var arr = new Uint8Array(data.length);
-    var i = data.length;
-    while (i--) {
-      arr[i] = data.charCodeAt(i);
-    }
-    arr = zlibSync(arr);
-    data = arr.reduce(function(data, byte) {
-      return data + String.fromCharCode(byte);
-    }, "");
-    return data;
-  };
+  function ASCIIHexDecode(bytes: Uint8Array) {
+    let hex = new TextDecoder().decode(bytes).split(">", 1)[0].replace(/\s/g, "");
+    if (!/^[0-9a-f]*$/i.test(hex)) return new Uint8Array();
+    if (hex.length % 2) hex += "0";
+    return Uint8Array.fromHex(hex);
+  }
 
   jsPDFAPI.processDataByFilters = function(origData, filterChain) {
     "use strict";
     var i = 0;
-    var data = origData || "";
+    const stringInput = typeof origData === "string";
+    let data = stringInput ? pdfBytes(origData) : origData;
     var reverseChain = [];
     filterChain = filterChain || [];
 
@@ -136,12 +91,12 @@ import { zlibSync } from "../libs/fflate.js";
           break;
         case "ASCIIHexEncode":
         case "/ASCIIHexEncode":
-          data = ASCIIHexEncode(data);
+          data = pdfBytes(data.toHex() + ">");
           reverseChain.push("/ASCIIHexDecode");
           break;
         case "FlateEncode":
         case "/FlateEncode":
-          data = FlateEncode(data);
+          data = zlibSync(data);
           reverseChain.push("/FlateDecode");
           break;
         default:
@@ -151,6 +106,9 @@ import { zlibSync } from "../libs/fflate.js";
       }
     }
 
-    return { data: data, reverseChain: reverseChain.reverse().join(" ") };
+    return {
+      data: stringInput ? jsPDFAPI.__addimage__.arrayBufferToBinaryString(data) : data,
+      reverseChain: reverseChain.reverse().join(" ")
+    };
   };
 })(jsPDF.API);

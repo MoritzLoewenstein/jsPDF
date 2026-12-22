@@ -12,6 +12,7 @@
  * @module AcroForm
  */
 
+import { streamBytes } from "../libs/pdfWriter.js";
 import { jsPDF } from "../jspdf.js";
 
 var jsPDFAPI = jsPDF.API;
@@ -215,7 +216,7 @@ var calculateAppearanceStream = function(formObject) {
 
   var appearanceStreamContent = createFormXObject(formObject);
   appearanceStreamContent.scope = formObject.scope;
-  appearanceStreamContent.stream = stream.join("\n");
+  appearanceStreamContent.stream = streamBytes(stream);
   return appearanceStreamContent;
 };
 
@@ -932,7 +933,7 @@ var AcroFormXObject = function() {
     enumerable: false,
     configurable: true,
     set: function(value) {
-      _stream = value.trim();
+      _stream = typeof value === "string" ? value.trim() : value;
     },
     get: function() {
       if (_stream) {
@@ -2625,7 +2626,7 @@ var AcroFormAppearance = {
       stream.push("ET");
       stream.push("Q");
       stream.push("EMC");
-      xobj.stream = stream.join("\n");
+      xobj.stream = streamBytes(stream);
       return xobj;
     },
 
@@ -2659,7 +2660,7 @@ var AcroFormAppearance = {
       stream.push(calcRes.text);
       stream.push("ET");
       stream.push("Q");
-      xobj.stream = stream.join("\n");
+      xobj.stream = streamBytes(stream);
       return xobj;
     },
 
@@ -2681,7 +2682,7 @@ var AcroFormAppearance = {
           " re"
       );
       stream.push("f");
-      xobj.stream = stream.join("\n");
+      xobj.stream = streamBytes(stream);
       return xobj;
     }
   },
@@ -2783,7 +2784,7 @@ var AcroFormAppearance = {
         );
         stream.push("f");
         stream.push("Q");
-        xobj.stream = stream.join("\n");
+        xobj.stream = streamBytes(stream);
         return xobj;
       },
       YesPushDown: function(formObject) {
@@ -2888,7 +2889,7 @@ var AcroFormAppearance = {
         );
         stream.push("f");
         stream.push("Q");
-        xobj.stream = stream.join("\n");
+        xobj.stream = streamBytes(stream);
         return xobj;
       },
       OffPushDown: function(formObject) {
@@ -2927,7 +2928,7 @@ var AcroFormAppearance = {
         stream.push(kc + " -" + k + " " + k + " -" + kc + " " + k + " 0 c");
         stream.push("f");
         stream.push("Q");
-        xobj.stream = stream.join("\n");
+        xobj.stream = streamBytes(stream);
         return xobj;
       }
     },
@@ -2978,7 +2979,7 @@ var AcroFormAppearance = {
         stream.push(f2(cross.x3.x) + " " + f2(cross.x3.y) + " l");
         stream.push("s");
         stream.push("Q");
-        xobj.stream = stream.join("\n");
+        xobj.stream = streamBytes(stream);
         return xobj;
       },
       YesPushDown: function(formObject) {
@@ -3011,7 +3012,7 @@ var AcroFormAppearance = {
         stream.push(f2(cross.x3.x) + " " + f2(cross.x3.y) + " l");
         stream.push("s");
         stream.push("Q");
-        xobj.stream = stream.join("\n");
+        xobj.stream = streamBytes(stream);
         return xobj;
       },
       OffPushDown: function(formObject) {
@@ -3027,7 +3028,7 @@ var AcroFormAppearance = {
             " re"
         );
         stream.push("f");
-        xobj.stream = stream.join("\n");
+        xobj.stream = streamBytes(stream);
         return xobj;
       }
     }

@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 
+import { PDFWriter, pdfBytes, streamBytes } from "./libs/pdfWriter.js";
 import { RGBColor } from "./libs/rgbcolor.js";
 import { toPDFName } from "./libs/pdfname.js";
 import type * as PDF from "jspdf";
@@ -716,20 +717,18 @@ function jsPDF(options) {
 
   var objectNumber = 0; // 'n' Current object number
   var offsets = []; // List of offsets. Activated and reset by buildDocument(). Populated by various calls buildDocument makes.
-  var content = [];
-  var contentLength = 0;
+  let content = new PDFWriter();
   var additionalObjects = [];
 
   var pages = [];
   var currentPage;
   var hasCustomDestination = false;
-  var outputDestination = content;
+  let outputDestination: PDFWriter | (string | Uint8Array)[] = content;
 
   var resetDocument = function() {
     //reset fields relevant for objectNumber generation and xref.
     objectNumber = 0;
-    contentLength = 0;
-    content = [];
+    content = new PDFWriter();
     offsets = [];
     additionalObjects = [];
 
@@ -754,7 +753,7 @@ function jsPDF(options) {
 
   var out = (API.__private__.out = function(string) {
     if (!(string instanceof Uint8Array)) string = string.toString();
-    contentLength += string.length + 1;
+    if (hasCustomDestination && serializing) content.push(string);
     outputDestination.push(string);
 
     return outputDestination;
@@ -1540,7 +1539,7 @@ function jsPDF(options) {
     advancedApiModeTrap("endTilingPattern()");
 
     // retrieve the stream
-    pattern.stream = pages[currentPage].join("\n");
+    pattern.stream = streamBytes(pages[currentPage]);
     pattern.uses = patternUses;
 
     addPattern(key, pattern);
@@ -1561,14 +1560,14 @@ function jsPDF(options) {
   var newObjectDeferred = (API.__private__.newObjectDeferred = function() {
     objectNumber++;
     offsets[objectNumber] = function() {
-      return contentLength;
+      return content.position;
     };
     return objectNumber;
   });
 
   var newObjectDeferredBegin = function(oid, doOutput) {
     doOutput = typeof doOutput === "boolean" ? doOutput : false;
-    offsets[oid] = contentLength;
+    offsets[oid] = content.position;
     if (doOutput) {
       out(oid + " 0 obj");
     }
@@ -1741,12 +1740,12 @@ function jsPDF(options) {
 
   var putStream = (API.__private__.putStream = function(options) {
     options = options || {};
-    var data = options.data || "";
+    const data = typeof options.data === "string" ? pdfBytes(options.data) : options.data ?? new Uint8Array();
     var filters = options.filters || getFilters();
     var alreadyAppliedFilters = options.alreadyAppliedFilters || [];
     var addLength1 = options.addLength1 || false;
     var valueOfLength1 = data.length;
-    let processedData: { data: string; reverseChain: string };
+    let processedData: { data: Uint8Array; reverseChain: string };
     if (filters === true) {
       filters = ["FlateEncode"];
     }
@@ -1909,12 +1908,8 @@ function jsPDF(options) {
     out(">>");
     out("endobj");
     // Page content
-    var pageContent = data.join("\n");
-
-    if (apiMode === ApiMode.ADVANCED) {
-      // if the user forgot to switch back to COMPAT mode, we must balance the graphics stack again
-      pageContent += "\nQ";
-    }
+    // Balance the graphics stack without modifying the stored page.
+    const pageContent = streamBytes(data, apiMode === ApiMode.ADVANCED ? "Q" : undefined);
 
     newObjectDeferredBegin(pageContentsObjId, true);
     putStream({
@@ -2028,7 +2023,7 @@ function jsPDF(options) {
     });
     // TODO: /Resources
 
-    var stream = xObject.pages[1].join("\n");
+    var stream = streamBytes(xObject.pages[1]);
     putStream({
       data: stream,
       additionalKeyValues: options,
@@ -2898,26 +2893,13 @@ function jsPDF(options) {
       putInfo();
       putCatalog();
 
-      var offsetOfXRef = contentLength;
+      var offsetOfXRef = content.position;
       putXRef();
       putTrailer();
       out("startxref");
       out("" + offsetOfXRef);
       out("%%EOF");
-      // out() counts a newline after every chunk, including the final EOF.
-      const bytes = new Uint8Array(contentLength - 1);
-      let offset = 0;
-      for (const chunk of content) {
-        if (offset) bytes[offset++] = 10;
-        if (chunk instanceof Uint8Array) {
-          bytes.set(chunk, offset);
-          offset += chunk.length;
-          continue;
-        }
-        // Streams already contain binary data. UTF-8 would change xref offsets.
-        for (let i = 0; i < chunk.length; i++) bytes[offset++] = chunk.charCodeAt(i);
-      }
-      return bytes;
+      return content.toUint8Array();
     } finally {
       serializing = false;
       setOutputDestination(pages[currentPage]);

@@ -2892,21 +2892,23 @@ This is a test too.`,
     ]);
   });
 
-  it("jsPDF private function putXRef", () => {
-    var doc = jsPDF({ floatPrecision: 2 });
-    var writeArray;
-
-    doc = jsPDF({ floatPrecision: 2 });
-    writeArray = [];
-    doc.__private__.setCustomOutputDestination(writeArray);
-    doc.__private__.putXRef();
-    expect(writeArray).toEqual([
-      "xref",
-      "0 3",
-      "0000000000 65535 f ",
-      "0000000040 00000 n ",
-      "0000000060 00000 n "
-    ]);
+  it("points startxref and every in-use xref entry to the exact bytes", () => {
+    const doc = new jsPDF({ compress: true });
+    doc.text("Résumé", 10, 20);
+    doc.addMetadata("日本語");
+    doc.addPage();
+    doc.text("Page two", 12, 24);
+    const pdf = pdfString(doc.toUint8Array());
+    const offset = Number(/startxref\n(\d+)\n%%EOF$/.exec(pdf)[1]);
+    const [marker, section, free, ...entries] = pdf.slice(offset).split("\n");
+    expect(marker).toBe("xref");
+    expect(free).toBe("0000000000 65535 f ");
+    const count = Number(section.split(" ")[1]);
+    expect(count).toBeGreaterThan(4);
+    for (let id = 1; id < count; id++) {
+      const position = Number(entries[id - 1].slice(0, 10));
+      expect(pdf.startsWith(`${id} 0 obj\n`, position)).toBe(true);
+    }
   });
 
   it("jsPDF private function putStream", () => {
@@ -2926,7 +2928,7 @@ This is a test too.`,
       "/Length 8",
       ">>",
       "stream",
-      "someData",
+      bufferFromString("someData"),
       "endstream"
     ]);
 
@@ -2945,7 +2947,7 @@ This is a test too.`,
       "/Length1 8",
       ">>",
       "stream",
-      "someData",
+      bufferFromString("someData"),
       "endstream"
     ]);
 
@@ -2963,7 +2965,7 @@ This is a test too.`,
       "/Filter [/FlateDecode /SomeFilter]",
       ">>",
       "stream",
-      "someData",
+      bufferFromString("someData"),
       "endstream"
     ]);
 
@@ -2981,7 +2983,7 @@ This is a test too.`,
       "/Filter [/FlateDecode /SomeFilter]",
       ">>",
       "stream",
-      "someData",
+      bufferFromString("someData"),
       "endstream"
     ]);
 
@@ -3007,13 +3009,13 @@ This is a test too.`,
     writeArray = [];
     doc.__private__.setCustomOutputDestination(writeArray);
     doc.__private__.putStream({ data: "streamData", filters: ["FlateEncode"] });
-    expect(bufferFromString(writeArray.join("\n"))).toEqual(expected);
+    expect(bufferFromString(writeArray.map(chunk => typeof chunk === "string" ? chunk : pdfString(chunk)).join("\n"))).toEqual(expected);
 
     doc = jsPDF({ floatPrecision: 2 });
     writeArray = [];
     doc.__private__.setCustomOutputDestination(writeArray);
     doc.__private__.putStream({ data: "streamData", filters: true });
-    expect(bufferFromString(writeArray.join("\n"))).toEqual(expected);
+    expect(bufferFromString(writeArray.map(chunk => typeof chunk === "string" ? chunk : pdfString(chunk)).join("\n"))).toEqual(expected);
 
     doc = jsPDF({ floatPrecision: 2 });
     writeArray = [];
@@ -3022,7 +3024,7 @@ This is a test too.`,
       data: "x\u009C+.)JMÌuI,I\u0004\u0000\u0016Ò\u0004\u0007",
       alreadyAppliedFilters: ["/FlateDecode"]
     });
-    expect(bufferFromString(writeArray.join("\n"))).toEqual(expected);
+    expect(bufferFromString(writeArray.map(chunk => typeof chunk === "string" ? chunk : pdfString(chunk)).join("\n"))).toEqual(expected);
   });
 
   it("jsPDF public function comment", () => {
@@ -3077,7 +3079,7 @@ This is a test too.`,
       "/Length 10",
       ">>",
       "stream",
-      "streamData",
+      bufferFromString("streamData"),
       "endstream",
       "endobj"
     ]);
@@ -3110,7 +3112,7 @@ This is a test too.`,
       "/Length 10",
       ">>",
       "stream",
-      "0.57 w\n0 G",
+      bufferFromString("0.57 w\n0 G"),
       "endstream",
       "endobj",
       "1 0 obj",
@@ -3351,7 +3353,7 @@ This is a test too.`,
       "/Length 10",
       ">>",
       "stream",
-      "0.57 w\n0 G",
+      bufferFromString("0.57 w\n0 G"),
       "endstream",
       "endobj",
       "1 0 obj",
