@@ -6,6 +6,7 @@ describe("Document isolation", () => {
   it("does not share overrides between documents", () => {
     expect(jsPDF).not.toHaveProperty("API");
     const first = new jsPDF();
+    expect(first).toBeInstanceOf(jsPDF);
     first.setLineDash = () => first;
     const second = new jsPDF();
     expect(second.setLineDash([3, 4], 0)).toBe(second);

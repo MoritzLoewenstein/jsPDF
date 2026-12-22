@@ -28,10 +28,26 @@ export type ModuleMethods = {
 // Build the method table once, including the standard font metrics.
 const builtins: ModuleMethods = { ...forms, addMetadata, events: [] };
 for (const install of [
-  images, annotations, arabic, autoPrint, canvas, cell, context2d, filters,
-  javascript, outline, jpeg, rgba, language, splitText,
-  metrics, totalPages, preferences, utf8
-]) install(builtins);
+  images,
+  annotations,
+  arabic,
+  autoPrint,
+  canvas,
+  cell,
+  context2d,
+  filters,
+  javascript,
+  outline,
+  jpeg,
+  rgba,
+  language,
+  splitText,
+  metrics,
+  totalPages,
+  preferences,
+  utf8,
+])
+  install(builtins);
 
 const { events, ...extensions } = builtins;
 // Text must pass through bidi reordering before UTF-8 font encoding.

@@ -39,7 +39,6 @@ for (const target of ["es", "iife"]) {
           output: {
             banner,
             comments: { legal: true },
-            // Legacy text overloads rely on arguments not aliasing parameters.
             strict: true,
             exports: "named",
           },

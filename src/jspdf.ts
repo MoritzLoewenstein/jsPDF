@@ -9,173 +9,126 @@ import { TTFFont } from "./libs/ttffont.js";
 import { BidiEngine } from "./libs/bidiEngine.js";
 import type * as PDF from "jspdf";
 
-// Factories accept both doc.Matrix(...) and new doc.Matrix(...).
-type Factory<T, Args extends unknown[]> = {
-  (...args: Args): T;
-  new (...args: Args): T;
-};
-type Resource = { id: string; objectNumber: number };
-type Tile = PDF.TilingPattern & Resource & { stream: Uint8Array; uses: Set<string>; cloneIndex: number };
-/**
- * jsPDF's Internal PubSub Implementation.
- * Backward compatible rewritten on 2014 by
- * Diego Casorran, https://github.com/diegocr
- *
- * @class
- * @name PubSub
- * @ignore
- */
-function PubSub(context, isSerializing = () => false) {
-  if (typeof context !== "object") {
-    throw new Error(
-      "Invalid Context passed to initialize PubSub (jsPDF-module)"
-    );
+// Drawing factories support both doc.Matrix(...) and new doc.Matrix(...).
+function callable<A extends unknown[], T>(Class: new (...args: A) => T) {
+  function create(...args: A) {
+    return new Class(...args);
   }
-  var topics = {};
+  create.prototype = Class.prototype;
+  return create as typeof create & typeof Class;
+}
 
-  this.subscribe = function(topic, callback, once) {
-    once = once || false;
-    if (
-      typeof topic !== "string" ||
-      typeof callback !== "function" ||
-      typeof once !== "boolean"
-    ) {
-      throw new Error(
-        "Invalid arguments passed to PubSub.subscribe (jsPDF-module)"
-      );
+class PubSub {
+  private topics: Record<string, Record<string, [Function, boolean]>> = Object.create(null);
+  private context: object;
+  private isSerializing: () => boolean;
+  private nextToken = 0;
+
+  constructor(context: object, isSerializing = () => false) {
+    if (typeof context !== "object" || context === null) {
+      throw new Error("Invalid Context passed to initialize PubSub (jsPDF-module)");
     }
+    this.context = context;
+    this.isSerializing = isSerializing;
+  }
 
-    if (!topics.hasOwnProperty(topic)) {
-      topics[topic] = {};
+  subscribe(topic: string, callback: Function, once = false) {
+    if (typeof topic !== "string" || typeof callback !== "function" || typeof once !== "boolean") {
+      throw new Error("Invalid arguments passed to PubSub.subscribe (jsPDF-module)");
     }
-
-    var token = Math.random().toString(35);
-    topics[topic][token] = [callback, !!once];
-
+    const token = String(++this.nextToken);
+    const handlers = this.topics[topic] ??= Object.create(null);
+    handlers[token] = [callback, once];
     return token;
-  };
+  }
 
-  this.unsubscribe = function(token) {
-    for (var topic in topics) {
-      if (topics[topic][token]) {
-        delete topics[topic][token];
-        if (Object.keys(topics[topic]).length === 0) {
-          delete topics[topic];
-        }
-        return true;
-      }
+  unsubscribe(token: string) {
+    for (const topic in this.topics) {
+      const handlers = this.topics[topic];
+      if (!handlers[token]) continue;
+      delete handlers[token];
+      if (!Object.keys(handlers).length) delete this.topics[topic];
+      return true;
     }
     return false;
-  };
+  }
 
-  this.publish = function(topic) {
-    if (topics.hasOwnProperty(topic)) {
-      var args = Array.prototype.slice.call(arguments, 1),
-        tokens = [];
-
-      for (var token in topics[topic]) {
-        var sub = topics[topic][token];
-        try {
-          sub[0].apply(context, args);
-        } catch (ex) {
-          if (isSerializing()) throw ex;
-          console.error("jsPDF PubSub Error", ex.message, ex);
-        }
-        if (sub[1]) tokens.push(token);
+  publish(topic: string, ...args: unknown[]) {
+    const handlers = this.topics[topic];
+    for (const token in handlers) {
+      const [callback, once] = handlers[token];
+      if (once) this.unsubscribe(token);
+      try {
+        callback.apply(this.context, args);
+      } catch (error) {
+        if (this.isSerializing()) throw error;
+        console.error("jsPDF PubSub Error", error.message, error);
       }
-      if (tokens.length) tokens.forEach(this.unsubscribe);
-    }
-  };
-
-  this.getTopics = function() {
-    return topics;
-  };
-}
-
-const GState = function(parameters: PDF.GState) {
-  if (!(this instanceof GState)) {
-    return new GState(parameters);
-  }
-
-  /**
-   * @name GState#opacity
-   * @type {any}
-   */
-  /**
-   * @name GState#stroke-opacity
-   * @type {any}
-   */
-  var supported = "opacity,stroke-opacity".split(",");
-  for (var p in parameters) {
-    if (parameters.hasOwnProperty(p) && supported.indexOf(p) >= 0) {
-      this[p] = parameters[p];
     }
   }
-  /**
-   * @name GState#id
-   * @type {string}
-   */
-  this.id = ""; // set by addGState()
-  /**
-   * @name GState#objectNumber
-   * @type {number}
-   */
-  this.objectNumber = -1; // will be set by putGState()
-} as Factory<PDF.GState & Resource, [PDF.GState]>;
 
-GState.prototype.equals = function equals(other) {
-  var ignore = "id,objectNumber,equals";
-  var p;
-  if (!other || typeof other !== typeof this) return false;
-  var count = 0;
-  for (p in this) {
-    if (ignore.indexOf(p) >= 0) continue;
-    if (this.hasOwnProperty(p) && !other.hasOwnProperty(p)) return false;
-    if (this[p] !== other[p]) return false;
-    count++;
+  getTopics() {
+    return this.topics;
   }
-  for (p in other) {
-    if (other.hasOwnProperty(p) && ignore.indexOf(p) < 0) count--;
-  }
-  return count === 0;
-};
-
-function Pattern(gState, matrix) {
-  this.gState = gState;
-  this.matrix = matrix;
-
-  this.id = ""; // set by addPattern()
-  this.objectNumber = -1; // will be set by putPattern()
 }
 
-const ShadingPattern = function(type, coords, colors, gState, matrix) {
-  if (!(this instanceof ShadingPattern)) {
-    return new ShadingPattern(type, coords, colors, gState, matrix);
+class GState {
+  id = "";
+  objectNumber = -1;
+  declare opacity?: number;
+  declare "stroke-opacity"?: number;
+
+  constructor(parameters: PDF.GState) {
+    for (const key of ["opacity", "stroke-opacity"] as const) {
+      if (Object.hasOwn(parameters, key)) this[key] = parameters[key];
+    }
   }
 
-  // see putPattern() for information how they are realized
-  this.type = type === "axial" ? 2 : 3;
-  this.coords = coords;
-  this.colors = colors;
-
-  Pattern.call(this, gState, matrix);
-} as Factory<PDF.ShadingPattern & Resource, ConstructorParameters<typeof PDF.ShadingPattern>>;
-
-const TilingPattern = function(boundingBox, xStep, yStep, gState, matrix) {
-  if (!(this instanceof TilingPattern)) {
-    return new TilingPattern(boundingBox, xStep, yStep, gState, matrix);
+  equals(other: PDF.GState) {
+    return !!other && this.opacity === other.opacity && this["stroke-opacity"] === other["stroke-opacity"];
   }
+}
 
-  this.boundingBox = boundingBox;
-  this.xStep = xStep;
-  this.yStep = yStep;
+class Pattern {
+  id = "";
+  objectNumber = -1;
+  gState?: PDF.GState;
+  matrix?: PDF.Matrix;
 
-  this.stream = new Uint8Array(); // set by endTilingPattern();
+  constructor(gState?: PDF.GState, matrix?: PDF.Matrix) {
+    this.gState = gState;
+    this.matrix = matrix;
+  }
+}
 
-  this.cloneIndex = 0;
+class ShadingPattern extends Pattern {
+  type: 2 | 3;
+  coords: number[];
+  colors: PDF.ShadingPatterStop[];
 
-  Pattern.call(this, gState, matrix);
-} as Factory<Tile, ConstructorParameters<typeof PDF.TilingPattern>>;
+  constructor(...[type, coords, colors, gState, matrix]: ConstructorParameters<typeof PDF.ShadingPattern>) {
+    super(gState, matrix);
+    this.type = type === "axial" ? 2 : 3;
+    this.coords = coords;
+    this.colors = colors;
+  }
+}
+
+class TilingPattern extends Pattern {
+  boundingBox: number[];
+  xStep: number;
+  yStep: number;
+  stream: Uint8Array = new Uint8Array();
+  uses = new Set<string>();
+  cloneIndex = 0;
+
+  constructor(...[boundingBox, xStep, yStep, gState, matrix]: ConstructorParameters<typeof PDF.TilingPattern>) {
+    super(gState, matrix);
+    this.boundingBox = boundingBox;
+    this.xStep = xStep;
+    this.yStep = yStep;
+  }
+}
 
 /**
  * Creates new jsPDF document object instance.
@@ -208,50 +161,54 @@ const TilingPattern = function(boundingBox, xStep, yStep, gState, matrix) {
  *
  * @constructor
  */
-function jsPDF(options) {
-  var orientation = typeof arguments[0] === "string" ? arguments[0] : "p";
-  var unit = arguments[1];
-  var format = arguments[2];
-  var compressPdf = arguments[3];
-  var filters = [];
-  var userUnit = 1.0;
-  var precision;
-  var floatPrecision = 16;
-  var defaultPathOperation = "S";
+interface jsPDF extends PDF.jsPDF {}
+class jsPDF {
+  static version = import.meta.env.JSPDF_VERSION || "0.0.0";
+  static AcroForm = AcroForm;
+  static __bidiEngine__ = BidiEngine;
+  internal = {} as PDF.jsPDF["internal"];
+  __private__ = {};
 
-  options = options || {};
-
-  if (typeof options === "object") {
-    orientation = options.orientation;
-    unit = options.unit || unit;
-    format = options.format || format;
-    compressPdf = options.compress || options.compressPdf || compressPdf;
-    if (options.encryption != null) {
-      throw new Error("PDF encryption is no longer supported. Refusing to create an unencrypted document.");
-    }
-    userUnit =
-      typeof options.userUnit === "number" ? Math.abs(options.userUnit) : 1.0;
-    if (typeof options.precision !== "undefined") {
-      precision = options.precision;
-    }
-    if (typeof options.floatPrecision !== "undefined") {
-      floatPrecision = options.floatPrecision;
-    }
-    defaultPathOperation = options.defaultPathOperation || "S";
+  constructor(
+    options: PDF.jsPDFOptions | PDF.jsPDFOptions["orientation"] = {},
+    unit?: PDF.jsPDFOptions["unit"],
+    format?: PDF.jsPDFOptions["format"],
+    compress?: boolean
+  ) {
+    const settings = typeof options === "string" ? { orientation: options } : options;
+    initializeDocument(this, { unit, format, compress, ...settings });
   }
+}
 
-  filters =
-    options.filters || (compressPdf === true ? ["FlateEncode"] : filters);
+type DocumentOptions = PDF.jsPDFOptions & {
+  encryption?: unknown;
+  compressPdf?: boolean;
+  defaultPathOperation?: string;
+  fontSize?: number;
+  R2L?: boolean;
+  lineWidth?: number;
+  lineHeight?: number;
+  strokeColor?: string;
+  fillColor?: string;
+  textColor?: string;
+  charSpace?: number;
+};
 
-  unit = unit || "mm";
-  orientation = ("" + (orientation || "P")).toLowerCase();
-  var putOnlyUsedFonts = options.putOnlyUsedFonts || false;
-  var usedFonts = {};
-
-  var API: Record<string, any> = {
-    internal: {},
-    __private__: {}
-  };
+function initializeDocument(API: Record<string, any>, options: DocumentOptions) {
+  if (options.encryption != null) {
+    throw new Error("PDF encryption is no longer supported. Refusing to create an unencrypted document.");
+  }
+  const unit = options.unit || "mm";
+  let orientation = (options.orientation || "p").toLowerCase();
+  let format = options.format || "a4";
+  const compress = options.compress ?? options.compressPdf;
+  const filters = options.filters ?? (compress ? ["FlateEncode"] : []);
+  const userUnit = typeof options.userUnit === "number" ? Math.abs(options.userUnit) : 1;
+  let precision = options.precision;
+  const floatPrecision = options.floatPrecision ?? 16;
+  let defaultPathOperation = options.defaultPathOperation || "S";
+  const putOnlyUsedFonts = options.putOnlyUsedFonts ?? false;
+  const usedFonts = {};
 
   API.__private__.PubSub = PubSub;
 
@@ -317,7 +274,6 @@ function jsPDF(options) {
     return pageFormats[value];
   });
 
-  format = format || "a4";
 
   var ApiMode = {
     COMPAT: "compat",
@@ -763,12 +719,8 @@ function jsPDF(options) {
     return outputDestination;
   });
 
-  var write = (API.__private__.write = function(value) {
-    return out(
-      arguments.length === 1
-        ? value
-        : Array.prototype.join.call(arguments, " ")
-    );
+  var write = (API.__private__.write = function(...values: unknown[]) {
+    return out(values.length === 1 ? values[0] : values.join(" "));
   });
 
 
@@ -1069,189 +1021,163 @@ function jsPDF(options) {
    * @param {number} ty
    * @constructor
    */
-  var Matrix = function(sx, shy, shx, sy, tx, ty) {
-    if (!(this instanceof Matrix)) {
-      return new Matrix(sx, shy, shx, sy, tx, ty);
+  class Matrix implements PDF.Matrix {
+    private _matrix: number[];
+    constructor(
+      sx?: number,
+      shy?: number,
+      shx?: number,
+      sy?: number,
+      tx?: number,
+      ty?: number,
+    ) {
+      if (isNaN(sx)) sx = 1;
+      if (isNaN(shy)) shy = 0;
+      if (isNaN(shx)) shx = 0;
+      if (isNaN(sy)) sy = 1;
+      if (isNaN(tx)) tx = 0;
+      if (isNaN(ty)) ty = 0;
+
+      this._matrix = [sx, shy, shx, sy, tx, ty];
     }
 
-    if (isNaN(sx)) sx = 1;
-    if (isNaN(shy)) shy = 0;
-    if (isNaN(shx)) shx = 0;
-    if (isNaN(sy)) sy = 1;
-    if (isNaN(tx)) tx = 0;
-    if (isNaN(ty)) ty = 0;
-
-    this._matrix = [sx, shy, shx, sy, tx, ty];
-  } as Factory<PDF.Matrix, [number, number, number, number, number, number]>;
-
-  /**
-   * @name sx
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "sx", {
-    get: function() {
+    /**
+     * @name sx
+     * @memberof Matrix#
+     */
+    get sx() {
       return this._matrix[0];
-    },
-    set: function(value) {
+    }
+    set sx(value: number) {
       this._matrix[0] = value;
     }
-  });
 
-  /**
-   * @name shy
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "shy", {
-    get: function() {
+    /**
+     * @name shy
+     * @memberof Matrix#
+     */
+    get shy() {
       return this._matrix[1];
-    },
-    set: function(value) {
+    }
+    set shy(value: number) {
       this._matrix[1] = value;
     }
-  });
 
-  /**
-   * @name shx
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "shx", {
-    get: function() {
+    /**
+     * @name shx
+     * @memberof Matrix#
+     */
+    get shx() {
       return this._matrix[2];
-    },
-    set: function(value) {
+    }
+    set shx(value: number) {
       this._matrix[2] = value;
     }
-  });
 
-  /**
-   * @name sy
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "sy", {
-    get: function() {
+    /**
+     * @name sy
+     * @memberof Matrix#
+     */
+    get sy() {
       return this._matrix[3];
-    },
-    set: function(value) {
+    }
+    set sy(value: number) {
       this._matrix[3] = value;
     }
-  });
 
-  /**
-   * @name tx
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "tx", {
-    get: function() {
+    /**
+     * @name tx
+     * @memberof Matrix#
+     */
+    get tx() {
       return this._matrix[4];
-    },
-    set: function(value) {
+    }
+    set tx(value: number) {
       this._matrix[4] = value;
     }
-  });
 
-  /**
-   * @name ty
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "ty", {
-    get: function() {
+    /**
+     * @name ty
+     * @memberof Matrix#
+     */
+    get ty() {
       return this._matrix[5];
-    },
-    set: function(value) {
+    }
+    set ty(value: number) {
       this._matrix[5] = value;
     }
-  });
 
-  Object.defineProperty(Matrix.prototype, "a", {
-    get: function() {
+    get a() {
       return this._matrix[0];
-    },
-    set: function(value) {
+    }
+    set a(value: number) {
       this._matrix[0] = value;
     }
-  });
 
-  Object.defineProperty(Matrix.prototype, "b", {
-    get: function() {
+    get b() {
       return this._matrix[1];
-    },
-    set: function(value) {
+    }
+    set b(value: number) {
       this._matrix[1] = value;
     }
-  });
 
-  Object.defineProperty(Matrix.prototype, "c", {
-    get: function() {
+    get c() {
       return this._matrix[2];
-    },
-    set: function(value) {
+    }
+    set c(value: number) {
       this._matrix[2] = value;
     }
-  });
 
-  Object.defineProperty(Matrix.prototype, "d", {
-    get: function() {
+    get d() {
       return this._matrix[3];
-    },
-    set: function(value) {
+    }
+    set d(value: number) {
       this._matrix[3] = value;
     }
-  });
 
-  Object.defineProperty(Matrix.prototype, "e", {
-    get: function() {
+    get e() {
       return this._matrix[4];
-    },
-    set: function(value) {
+    }
+    set e(value: number) {
       this._matrix[4] = value;
     }
-  });
 
-  Object.defineProperty(Matrix.prototype, "f", {
-    get: function() {
+    get f() {
       return this._matrix[5];
-    },
-    set: function(value) {
+    }
+    set f(value: number) {
       this._matrix[5] = value;
     }
-  });
 
-  /**
-   * @name rotation
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "rotation", {
-    get: function() {
+    /**
+     * @name rotation
+     * @memberof Matrix#
+     */
+    get rotation() {
       return Math.atan2(this.shx, this.sx);
     }
-  });
 
-  /**
-   * @name scaleX
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "scaleX", {
-    get: function() {
+    /**
+     * @name scaleX
+     * @memberof Matrix#
+     */
+    get scaleX() {
       return this.decompose().scale.sx;
     }
-  });
 
-  /**
-   * @name scaleY
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "scaleY", {
-    get: function() {
+    /**
+     * @name scaleY
+     * @memberof Matrix#
+     */
+    get scaleY() {
       return this.decompose().scale.sy;
     }
-  });
 
-  /**
-   * @name isIdentity
-   * @memberof Matrix#
-   */
-  Object.defineProperty(Matrix.prototype, "isIdentity", {
-    get: function() {
+    /**
+     * @name isIdentity
+     * @memberof Matrix#
+     */
+    get isIdentity() {
       if (this.sx !== 1) {
         return false;
       }
@@ -1272,153 +1198,152 @@ function jsPDF(options) {
       }
       return true;
     }
-  });
 
-  /**
-   * Join the Matrix Values to a String
-   *
-   * @function join
-   * @param {string} separator Specifies a string to separate each pair of adjacent elements of the array. The separator is converted to a string if necessary. If omitted, the array elements are separated with a comma (","). If separator is an empty string, all elements are joined without any characters in between them.
-   * @returns {string} A string with all array elements joined.
-   * @memberof Matrix#
-   */
-  Matrix.prototype.join = function(separator) {
-    return [this.sx, this.shy, this.shx, this.sy, this.tx, this.ty]
-      .map(hpf)
-      .join(separator);
-  };
-
-  /**
-   * Multiply the matrix with given Matrix
-   *
-   * @function multiply
-   * @param matrix
-   * @returns {Matrix}
-   * @memberof Matrix#
-   */
-  Matrix.prototype.multiply = function(matrix) {
-    var sx = matrix.sx * this.sx + matrix.shy * this.shx;
-    var shy = matrix.sx * this.shy + matrix.shy * this.sy;
-    var shx = matrix.shx * this.sx + matrix.sy * this.shx;
-    var sy = matrix.shx * this.shy + matrix.sy * this.sy;
-    var tx = matrix.tx * this.sx + matrix.ty * this.shx + this.tx;
-    var ty = matrix.tx * this.shy + matrix.ty * this.sy + this.ty;
-
-    return new Matrix(sx, shy, shx, sy, tx, ty);
-  };
-
-  /**
-   * @function decompose
-   * @memberof Matrix#
-   */
-  Matrix.prototype.decompose = function() {
-    var a = this.sx;
-    var b = this.shy;
-    var c = this.shx;
-    var d = this.sy;
-    var e = this.tx;
-    var f = this.ty;
-
-    var scaleX = Math.sqrt(a * a + b * b);
-    a /= scaleX;
-    b /= scaleX;
-
-    var shear = a * c + b * d;
-    c -= a * shear;
-    d -= b * shear;
-
-    var scaleY = Math.sqrt(c * c + d * d);
-    c /= scaleY;
-    d /= scaleY;
-    shear /= scaleY;
-
-    if (a * d < b * c) {
-      a = -a;
-      b = -b;
-      shear = -shear;
-      scaleX = -scaleX;
+    /**
+     * Join the Matrix Values to a String
+     *
+     * @function join
+     * @param {string} separator Specifies a string to separate each pair of adjacent elements of the array. The separator is converted to a string if necessary. If omitted, the array elements are separated with a comma (","). If separator is an empty string, all elements are joined without any characters in between them.
+     * @returns {string} A string with all array elements joined.
+     * @memberof Matrix#
+     */
+    join(separator?: string) {
+      return [this.sx, this.shy, this.shx, this.sy, this.tx, this.ty]
+        .map(hpf)
+        .join(separator);
     }
 
-    return {
-      scale: new Matrix(scaleX, 0, 0, scaleY, 0, 0),
-      translate: new Matrix(1, 0, 0, 1, e, f),
-      rotate: new Matrix(a, b, -b, a, 0, 0),
-      skew: new Matrix(1, 0, shear, 1, 0, 0)
-    };
-  };
+    /**
+     * Multiply the matrix with given Matrix
+     *
+     * @function multiply
+     * @param matrix
+     * @returns {Matrix}
+     * @memberof Matrix#
+     */
+    multiply(matrix) {
+      var sx = matrix.sx * this.sx + matrix.shy * this.shx;
+      var shy = matrix.sx * this.shy + matrix.shy * this.sy;
+      var shx = matrix.shx * this.sx + matrix.sy * this.shx;
+      var sy = matrix.shx * this.shy + matrix.sy * this.sy;
+      var tx = matrix.tx * this.sx + matrix.ty * this.shx + this.tx;
+      var ty = matrix.tx * this.shy + matrix.ty * this.sy + this.ty;
 
-  /**
-   * @function toString
-   * @memberof Matrix#
-   */
-  Matrix.prototype.toString = function(parmPrecision) {
-    return this.join(" ");
-  };
+      return new Matrix(sx, shy, shx, sy, tx, ty);
+    }
 
-  /**
-   * @function inversed
-   * @memberof Matrix#
-   */
-  Matrix.prototype.inversed = function() {
-    var a = this.sx,
-      b = this.shy,
-      c = this.shx,
-      d = this.sy,
-      e = this.tx,
-      f = this.ty;
+    /**
+     * @function decompose
+     * @memberof Matrix#
+     */
+    decompose() {
+      var a = this.sx;
+      var b = this.shy;
+      var c = this.shx;
+      var d = this.sy;
+      var e = this.tx;
+      var f = this.ty;
 
-    var quot = 1 / (a * d - b * c);
+      var scaleX = Math.sqrt(a * a + b * b);
+      a /= scaleX;
+      b /= scaleX;
 
-    var aInv = d * quot;
-    var bInv = -b * quot;
-    var cInv = -c * quot;
-    var dInv = a * quot;
-    var eInv = -aInv * e - cInv * f;
-    var fInv = -bInv * e - dInv * f;
+      var shear = a * c + b * d;
+      c -= a * shear;
+      d -= b * shear;
 
-    return new Matrix(aInv, bInv, cInv, dInv, eInv, fInv);
-  };
+      var scaleY = Math.sqrt(c * c + d * d);
+      c /= scaleY;
+      d /= scaleY;
+      shear /= scaleY;
 
-  /**
-   * @function applyToPoint
-   * @memberof Matrix#
-   */
-  Matrix.prototype.applyToPoint = function(pt) {
-    var x = pt.x * this.sx + pt.y * this.shx + this.tx;
-    var y = pt.x * this.shy + pt.y * this.sy + this.ty;
-    return new Point(x, y);
-  };
+      if (a * d < b * c) {
+        a = -a;
+        b = -b;
+        shear = -shear;
+        scaleX = -scaleX;
+      }
 
-  /**
-   * @function applyToRectangle
-   * @memberof Matrix#
-   */
-  Matrix.prototype.applyToRectangle = function(rect) {
-    var pt1 = this.applyToPoint(rect);
-    var pt2 = this.applyToPoint(new Point(rect.x + rect.w, rect.y + rect.h));
-    return new Rectangle(pt1.x, pt1.y, pt2.x - pt1.x, pt2.y - pt1.y);
-  };
+      return {
+        scale: new Matrix(scaleX, 0, 0, scaleY, 0, 0),
+        translate: new Matrix(1, 0, 0, 1, e, f),
+        rotate: new Matrix(a, b, -b, a, 0, 0),
+        skew: new Matrix(1, 0, shear, 1, 0, 0),
+      };
+    }
 
-  /**
-   * Clone the Matrix
-   *
-   * @function clone
-   * @memberof Matrix#
-   * @name clone
-   * @instance
-   */
-  Matrix.prototype.clone = function() {
-    var sx = this.sx;
-    var shy = this.shy;
-    var shx = this.shx;
-    var sy = this.sy;
-    var tx = this.tx;
-    var ty = this.ty;
+    /**
+     * @function toString
+     * @memberof Matrix#
+     */
+    toString() {
+      return this.join(" ");
+    }
 
-    return new Matrix(sx, shy, shx, sy, tx, ty);
-  };
+    /**
+     * @function inversed
+     * @memberof Matrix#
+     */
+    inversed() {
+      var a = this.sx,
+        b = this.shy,
+        c = this.shx,
+        d = this.sy,
+        e = this.tx,
+        f = this.ty;
 
-  API.Matrix = Matrix;
+      var quot = 1 / (a * d - b * c);
+
+      var aInv = d * quot;
+      var bInv = -b * quot;
+      var cInv = -c * quot;
+      var dInv = a * quot;
+      var eInv = -aInv * e - cInv * f;
+      var fInv = -bInv * e - dInv * f;
+
+      return new Matrix(aInv, bInv, cInv, dInv, eInv, fInv);
+    }
+
+    /**
+     * @function applyToPoint
+     * @memberof Matrix#
+     */
+    applyToPoint(pt) {
+      var x = pt.x * this.sx + pt.y * this.shx + this.tx;
+      var y = pt.x * this.shy + pt.y * this.sy + this.ty;
+      return new Point(x, y);
+    }
+
+    /**
+     * @function applyToRectangle
+     * @memberof Matrix#
+     */
+    applyToRectangle(rect) {
+      var pt1 = this.applyToPoint(rect);
+      var pt2 = this.applyToPoint(new Point(rect.x + rect.w, rect.y + rect.h));
+      return new Rectangle(pt1.x, pt1.y, pt2.x - pt1.x, pt2.y - pt1.y);
+    }
+
+    /**
+     * Clone the Matrix
+     *
+     * @function clone
+     * @memberof Matrix#
+     * @name clone
+     * @instance
+     */
+    clone() {
+      var sx = this.sx;
+      var shy = this.shy;
+      var shx = this.shx;
+      var sy = this.sy;
+      var tx = this.tx;
+      var ty = this.ty;
+
+      return new Matrix(sx, shy, shx, sy, tx, ty);
+    }
+  }
+  API.Matrix = callable(Matrix);
 
   /**
    * Multiplies two matrices. (see {@link Matrix})
@@ -1475,7 +1400,7 @@ function jsPDF(options) {
    * @constructor
    * @extends API.Pattern
    */
-  API.ShadingPattern = ShadingPattern;
+  API.ShadingPattern = callable(ShadingPattern);
 
   /**
    * A PDF Tiling pattern.
@@ -1491,7 +1416,7 @@ function jsPDF(options) {
    * @constructor
    * @extends API.Pattern
    */
-  API.TilingPattern = TilingPattern;
+  API.TilingPattern = callable(TilingPattern);
 
   /**
    * Adds a new {@link API.ShadingPattern} for later use. Only available in "advanced" API mode.
@@ -2686,7 +2611,7 @@ function jsPDF(options) {
       if (currentPage > page) {
         currentPage = page;
       }
-      this.setPage(currentPage);
+      API.setPage(currentPage);
     }
   };
 
@@ -3004,8 +2929,8 @@ function jsPDF(options) {
    * @memberof jsPDF#
    * @name addPage
    */
-  API.addPage = function() {
-    _addPage.apply(this, arguments);
+  API.addPage = function(format?, orientation?) {
+    _addPage(format, orientation);
     return this;
   };
   /**
@@ -3025,8 +2950,8 @@ function jsPDF(options) {
    * doc.setPage(1)
    * doc.text('I am on page 1', 10, 10)
    */
-  API.setPage = function() {
-    _setPage.apply(this, arguments);
+  API.setPage = function(pageNumber: number) {
+    _setPage(pageNumber);
     setOutputDestination.call(this, pages[currentPage]);
     return this;
   };
@@ -3090,8 +3015,8 @@ function jsPDF(options) {
    * @instance
    * @returns {jsPDF}
    */
-  API.deletePage = function() {
-    _deletePage.apply(this, arguments);
+  API.deletePage = function(pageNumber: number) {
+    _deletePage(pageNumber);
     return this;
   };
 
@@ -3131,7 +3056,7 @@ function jsPDF(options) {
    * @memberof jsPDF#
    * @name text
    */
-  API.__private__.text = API.text = function(text, x, y, options, transform) {
+  API.__private__.text = API.text = function(text, x, y, input?, transform?, legacyAlign?) {
     /*
      * Inserts something like this into PDF
      *   BT
@@ -3144,7 +3069,7 @@ function jsPDF(options) {
      *    T* (line three) Tj
      *   ET
      */
-    options = options || {};
+    let options = input || {};
     var scope = options.scope || this;
     var payload, da, angle, align, charSpace, maxWidth, flags, horizontalScale;
 
@@ -3166,10 +3091,10 @@ function jsPDF(options) {
 
     var transformationMatrix;
 
-    if (arguments[3] instanceof Matrix === false) {
-      flags = arguments[3];
-      angle = arguments[4];
-      align = arguments[5];
+    if (!(input instanceof Matrix)) {
+      flags = input;
+      angle = transform;
+      align = legacyAlign;
 
       if (typeof flags !== "object" || flags === null) {
         if (typeof angle === "string") {
@@ -4608,8 +4533,8 @@ function jsPDF(options) {
    * @memberof jsPDF#
    * @name getFont
    */
-  var getFontEntry = (API.__private__.getFont = API.getFont = function() {
-    return fonts[getFont.apply(API, arguments)];
+  var getFontEntry = (API.__private__.getFont = API.getFont = function(name?, style?, options?) {
+    return fonts[getFont(name, style, options)];
   });
 
   /**
@@ -4671,10 +4596,9 @@ function jsPDF(options) {
       "Identity-H",
       "WinAnsiEncoding"
     ];
-    if (arguments[3] && encodingOptions.indexOf(arguments[3]) !== -1) {
-      //IE 11 fix
-      encoding = arguments[3];
-    } else if (arguments[3] && encodingOptions.indexOf(arguments[3]) == -1) {
+    if (encodingOptions.includes(fontWeight)) {
+      encoding = fontWeight;
+    } else if (fontWeight) {
       fontStyle = combineFontStyleAndFontWeight(fontStyle, fontWeight);
     }
     encoding = encoding || "Identity-H";
@@ -5060,7 +4984,7 @@ function jsPDF(options) {
    * @name getCharSpace
    */
   var getCharSpace = (API.__private__.getCharSpace = API.getCharSpace = function() {
-    return parseFloat(activeCharSpace || 0);
+    return Number(activeCharSpace || 0);
   });
 
   /**
@@ -5193,7 +5117,7 @@ function jsPDF(options) {
    * Supported are: opacity, stroke-opacity
    * @constructor
    */
-  API.GState = GState;
+  API.GState = callable(GState);
 
   /**
    * Sets a either previously added {@link GState} (via {@link addGState}) or a new {@link GState}.
@@ -5339,115 +5263,122 @@ function jsPDF(options) {
   /**
    * Point
    */
-  var Point = function(x, y) {
-    var _x = x || 0;
-    Object.defineProperty(this, "x", {
-      enumerable: true,
-      get: function() {
-        return _x;
-      },
-      set: function(value) {
-        if (!isNaN(value)) {
-          _x = parseFloat(value);
-        }
-      }
-    });
+  class Point {
+    declare x: number;
+    declare y: number;
+    declare type: string;
+    constructor(x = 0, y = 0) {
+      var _x = x || 0;
+      Object.defineProperty(this, "x", {
+        enumerable: true,
+        get: function () {
+          return _x;
+        },
+        set: function (value) {
+          if (!isNaN(value)) {
+            _x = parseFloat(value);
+          }
+        },
+      });
 
-    var _y = y || 0;
-    Object.defineProperty(this, "y", {
-      enumerable: true,
-      get: function() {
-        return _y;
-      },
-      set: function(value) {
-        if (!isNaN(value)) {
-          _y = parseFloat(value);
-        }
-      }
-    });
+      var _y = y || 0;
+      Object.defineProperty(this, "y", {
+        enumerable: true,
+        get: function () {
+          return _y;
+        },
+        set: function (value) {
+          if (!isNaN(value)) {
+            _y = parseFloat(value);
+          }
+        },
+      });
 
-    var _type = "pt";
-    Object.defineProperty(this, "type", {
-      enumerable: true,
-      get: function() {
-        return _type;
-      },
-      set: function(value) {
-        _type = value.toString();
-      }
-    });
-  };
+      var _type = "pt";
+      Object.defineProperty(this, "type", {
+        enumerable: true,
+        get: function () {
+          return _type;
+        },
+        set: function (value) {
+          _type = value.toString();
+        },
+      });
+    }
+  }
 
   /**
    * Rectangle
    */
-  var Rectangle = function(x, y, w, h) {
-    Point.call(this, x, y);
-    this.type = "rect";
+  class Rectangle extends Point {
+    declare w: number;
+    declare h: number;
+    constructor(x = 0, y = 0, w = 0, h = 0) {
+      super(x, y);
+      this.type = "rect";
 
-    var _w = w || 0;
-    Object.defineProperty(this, "w", {
-      enumerable: true,
-      get: function() {
-        return _w;
-      },
-      set: function(value) {
-        if (!isNaN(value)) {
-          _w = parseFloat(value);
-        }
-      }
-    });
+      var _w = w || 0;
+      Object.defineProperty(this, "w", {
+        enumerable: true,
+        get: function () {
+          return _w;
+        },
+        set: function (value) {
+          if (!isNaN(value)) {
+            _w = parseFloat(value);
+          }
+        },
+      });
 
-    var _h = h || 0;
-    Object.defineProperty(this, "h", {
-      enumerable: true,
-      get: function() {
-        return _h;
-      },
-      set: function(value) {
-        if (!isNaN(value)) {
-          _h = parseFloat(value);
-        }
-      }
-    });
-
-  };
+      var _h = h || 0;
+      Object.defineProperty(this, "h", {
+        enumerable: true,
+        get: function () {
+          return _h;
+        },
+        set: function (value) {
+          if (!isNaN(value)) {
+            _h = parseFloat(value);
+          }
+        },
+      });
+    }
+  }
 
   /**
    * FormObject/RenderTarget
    */
 
-  var RenderTarget = function() {
-    this.page = page;
-    this.currentPage = currentPage;
-    this.pages = pages.slice(0);
-    this.pagesContext = pagesContext.slice(0);
-    this.x = pageX;
-    this.y = pageY;
-    this.matrix = pageMatrix;
-    this.width = getUnscaledPageWidth(currentPage);
-    this.height = getUnscaledPageHeight(currentPage);
-    this.outputDestination = outputDestination;
-    this.patternUses = patternUses;
+  class RenderTarget {
+    page = page;
+    currentPage = currentPage;
+    pages = pages.slice(0);
+    pagesContext = pagesContext.slice(0);
+    x = pageX;
+    y = pageY;
+    matrix = pageMatrix;
+    width = getUnscaledPageWidth(currentPage);
+    height = getUnscaledPageHeight(currentPage);
+    outputDestination = outputDestination;
+    patternUses = patternUses;
 
-    this.id = ""; // set by endFormObject()
-    this.objectNumber = -1; // will be set by putXObject()
-  };
+    id = ""; // set by endFormObject()
+    objectNumber = -1; // will be set by putXObject()
 
-  RenderTarget.prototype.restore = function() {
-    page = this.page;
-    currentPage = this.currentPage;
-    pagesContext = this.pagesContext;
-    pages = this.pages;
-    pageX = this.x;
-    pageY = this.y;
-    pageMatrix = this.matrix;
-    setPageWidthWithoutScaling(currentPage, this.width);
-    setPageHeightWithoutScaling(currentPage, this.height);
-    outputDestination = this.outputDestination;
-    patternUses = this.patternUses;
-  };
-
+    restore() {
+      page = this.page;
+      currentPage = this.currentPage;
+      pagesContext = this.pagesContext;
+      pages = this.pages;
+      pageX = this.x;
+      pageY = this.y;
+      pageMatrix = this.matrix;
+      setPageWidthWithoutScaling(currentPage, this.width);
+      setPageHeightWithoutScaling(currentPage, this.height);
+      outputDestination = this.outputDestination;
+      patternUses = this.patternUses;
+    }
+  }
   var beginNewRenderTarget = function(x, y, width, height, matrix) {
     // save current state
     renderTargetStack.push(new RenderTarget());
@@ -5686,7 +5617,7 @@ function jsPDF(options) {
     getPDFVersion: getPdfVersion,
     Point: Point,
     Rectangle: Rectangle,
-    Matrix: Matrix,
+    Matrix: API.Matrix,
     hasHotfix: hasHotfix //Expose the hasHotfix check so plugins can also check them.
   };
 
@@ -5720,26 +5651,12 @@ function jsPDF(options) {
   _addPage(format, orientation);
 
   events.publish("initialized");
-  return API;
 }
 
 function missingCompression(): never {
   throw new Error("Flate compression requires { compression: flate } from jspdf/compression.");
 }
 
-jsPDF.AcroForm = AcroForm;
-jsPDF.__bidiEngine__ = BidiEngine;
-/**
- * The version of jsPDF.
- * @name version
- * @type {string}
- * @memberof jsPDF#
- */
-jsPDF.version = import.meta.env.JSPDF_VERSION || "0.0.0";
-
-const Document = jsPDF as typeof jsPDF & typeof PDF.jsPDF & {
-  AcroForm: typeof import("./modules/acroform.js").AcroForm;
-  __bidiEngine__: Factory<any, [object]>;
-};
+const Document = Object.assign(callable(jsPDF), jsPDF) as typeof jsPDF & typeof PDF.jsPDF & ((options?: PDF.jsPDFOptions) => PDF.jsPDF);
 export { Document as jsPDF, ShadingPattern, TilingPattern, GState };
 export default Document;

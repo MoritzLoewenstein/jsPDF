@@ -16,9 +16,7 @@ export const jsPDF = Object.assign(function full(
   compress?: boolean,
 ) {
   const settings =
-    typeof options === "string"
-      ? { orientation: options, unit, format, compress }
-      : options;
+    typeof options === "string" ? { orientation: options } : options;
   return new Core({
     imageCodecs,
     compression: flate,
@@ -29,4 +27,5 @@ export const jsPDF = Object.assign(function full(
   });
 }, Core);
 
+jsPDF.prototype = Core.prototype;
 export default jsPDF;

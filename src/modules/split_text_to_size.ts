@@ -136,15 +136,15 @@ export default function install(API: ModuleMethods) {
         : options.charSpace;
     var result = 0;
 
-    if (API.processArabic) {
-      text = API.processArabic(text);
+    if (this.processArabic) {
+      text = this.processArabic(text);
     }
 
     if (typeof font.metadata.widthOfString === "function") {
       result = font.metadata.widthOfString(text, fontSize, 0) / fontSize;
     } else {
       result = getCharWidthsArray
-        .apply(this, arguments)
+        .call(this, text, options)
         .reduce(function(pv, cv) {
           return pv + cv;
         }, 0);

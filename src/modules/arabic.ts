@@ -320,9 +320,9 @@ export default function install(jsPDFAPI: ModuleMethods) {
     return resolveLigatures(result);
   };
 
-  var processArabic = (jsPDFAPI.__arabicParser__.processArabic = jsPDFAPI.processArabic = function() {
+  var processArabic = (jsPDFAPI.__arabicParser__.processArabic = jsPDFAPI.processArabic = function(input) {
     var text =
-      typeof arguments[0] === "string" ? arguments[0] : arguments[0].text;
+      typeof input === "string" ? input : input.text;
     var tmpText = [];
     var result;
 
@@ -340,11 +340,11 @@ export default function install(jsPDFAPI: ModuleMethods) {
     } else {
       result = parseArabic(text);
     }
-    if (typeof arguments[0] === "string") {
+    if (typeof input === "string") {
       return result;
     } else {
-      arguments[0].text = result;
-      return arguments[0];
+      input.text = result;
+      return input;
     }
   });
 
