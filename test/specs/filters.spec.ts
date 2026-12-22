@@ -8,6 +8,13 @@
 
 describe("Module: Filters", () => {
   beforeAll(loadGlobals);
+  it("handles large ASCII85 streams, repeated zeros and a partial final group", () => {
+    const binary = "\xff\xff\xff\xff".repeat(100000) + "\0".repeat(9);
+    const encoded = "s8W-!".repeat(100000) + "zz!!~>";
+    const filter = jsPDF.API.processDataByFilters;
+    expect(filter(binary, "ASCII85Encode").data).toBe(encoded);
+    expect(filter(encoded, "ASCII85Decode").data).toBe(binary);
+  });
   it("ASCIIHexDecode", () => {
     expect(
       jsPDF.API.processDataByFilters("61 62 2e6364 65", "ASCIIHexDecode").data

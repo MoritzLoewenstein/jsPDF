@@ -13,81 +13,43 @@ import { zlibSync } from "../libs/fflate.js";
 (function(jsPDFAPI) {
   "use strict";
 
-  var ASCII85Encode = function(a) {
-    var b, c, d, e, f, g, h, i, j, k;
-    for (
-      b = "\x00\x00\x00\x00".slice(a.length % 4 || 4),
-        a += b,
-        c = [],
-        d = 0,
-        e = a.length;
-      e > d;
-      d += 4
-    )
-      (f =
-        (a.charCodeAt(d) << 24) +
-        (a.charCodeAt(d + 1) << 16) +
-        (a.charCodeAt(d + 2) << 8) +
-        a.charCodeAt(d + 3)),
-        0 !== f
-          ? ((k = f % 85),
-            (f = (f - k) / 85),
-            (j = f % 85),
-            (f = (f - j) / 85),
-            (i = f % 85),
-            (f = (f - i) / 85),
-            (h = f % 85),
-            (f = (f - h) / 85),
-            (g = f % 85),
-            c.push(g + 33, h + 33, i + 33, j + 33, k + 33))
-          : c.push(122);
-    return (
-      (function(a, b) {
-        for (var c = b; c > 0; c--) a.pop();
-      })(c, b.length),
-      String.fromCharCode.apply(String, c) + "~>"
-    );
-  };
+  function ASCII85Encode(data: string) {
+    let result = "";
+    for (let i = 0; i < data.length; i += 4) {
+      const count = Math.min(4, data.length - i);
+      let value = 0;
+      for (let j = 0; j < 4; j++) {
+        value = value * 256 + (j < count ? data.charCodeAt(i + j) : 0);
+      }
+      if (value === 0 && count === 4) {
+        result += "z";
+        continue;
+      }
+      let group = "";
+      for (let j = 0; j < 5; j++) {
+        group = String.fromCharCode(33 + value % 85) + group;
+        value = Math.floor(value / 85);
+      }
+      result += group.slice(0, count + 1);
+    }
+    return result + "~>";
+  }
 
-  var ASCII85Decode = function(a) {
-    var c,
-      d,
-      e,
-      f,
-      g,
-      h = String,
-      l = "length",
-      w = 255,
-      x = "charCodeAt",
-      y = "slice",
-      z = "replace";
-    for (
-      "~>" === a[y](-2),
-        a = a[y](0, -2)
-          [z](/\s/g, "")
-          [z]("z", "!!!!!"),
-        c = "uuuuu"[y](a[l] % 5 || 5),
-        a += c,
-        e = [],
-        f = 0,
-        g = a[l];
-      g > f;
-      f += 5
-    )
-      (d =
-        52200625 * (a[x](f) - 33) +
-        614125 * (a[x](f + 1) - 33) +
-        7225 * (a[x](f + 2) - 33) +
-        85 * (a[x](f + 3) - 33) +
-        (a[x](f + 4) - 33)),
-        e.push(w & (d >> 24), w & (d >> 16), w & (d >> 8), w & d);
-    return (
-      (function(a, b) {
-        for (var c = b; c > 0; c--) a.pop();
-      })(e, c[l]),
-      h.fromCharCode.apply(h, e)
-    );
-  };
+  function ASCII85Decode(data: string) {
+    const digits = data.replace(/\s/g, "").replace(/~>$/, "").replaceAll("z", "!!!!!");
+    let result = "";
+    for (let i = 0; i < digits.length; i += 5) {
+      const count = Math.min(5, digits.length - i);
+      let value = 0;
+      for (let j = 0; j < 5; j++) {
+        value = value * 85 + (j < count ? digits.charCodeAt(i + j) - 33 : 84);
+      }
+      for (let j = 0; j < count - 1; j++) {
+        result += String.fromCharCode((value >>> (24 - 8 * j)) & 255);
+      }
+    }
+    return result;
+  }
 
   var ASCIIHexEncode = function(value) {
     return (
