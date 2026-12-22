@@ -43,7 +43,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
   var px2pt = (0.264583 * 72) / 25.4;
   var printingHeaderRow = false;
 
-  var _initialize = function() {
+  var _initialize = function () {
     if (typeof this.internal.__cell__ === "undefined") {
       this.internal.__cell__ = {};
       this.internal.__cell__.padding = 3;
@@ -54,115 +54,63 @@ export default function install(jsPDFAPI: ModuleMethods) {
     }
   };
 
-  var _reset = function() {
+  var _reset = function () {
     this.internal.__cell__.lastCell = new Cell();
     this.internal.__cell__.pages = 1;
   };
 
-  var Cell = function(...args: unknown[]) {
-    var _x = args[0];
-    Object.defineProperty(this, "x", {
-      enumerable: true,
-      get: function() {
-        return _x;
-      },
-      set: function(value) {
-        _x = value;
-      }
-    });
-    var _y = args[1];
-    Object.defineProperty(this, "y", {
-      enumerable: true,
-      get: function() {
-        return _y;
-      },
-      set: function(value) {
-        _y = value;
-      }
-    });
-    var _width = args[2];
-    Object.defineProperty(this, "width", {
-      enumerable: true,
-      get: function() {
-        return _width;
-      },
-      set: function(value) {
-        _width = value;
-      }
-    });
-    var _height = args[3];
-    Object.defineProperty(this, "height", {
-      enumerable: true,
-      get: function() {
-        return _height;
-      },
-      set: function(value) {
-        _height = value;
-      }
-    });
-    var _text = args[4];
-    Object.defineProperty(this, "text", {
-      enumerable: true,
-      get: function() {
-        return _text;
-      },
-      set: function(value) {
-        _text = value;
-      }
-    });
-    var _lineNumber = args[5];
-    Object.defineProperty(this, "lineNumber", {
-      enumerable: true,
-      get: function() {
-        return _lineNumber;
-      },
-      set: function(value) {
-        _lineNumber = value;
-      }
-    });
-    var _align = args[6];
-    Object.defineProperty(this, "align", {
-      enumerable: true,
-      get: function() {
-        return _align;
-      },
-      set: function(value) {
-        _align = value;
-      }
-    });
+  class Cell {
+    x?: number;
+    y?: number;
+    width?: number;
+    height?: number;
+    text?: string | string[];
+    lineNumber?: number;
+    align?: string;
 
-  };
+    constructor(
+      x?: number,
+      y?: number,
+      width?: number,
+      height?: number,
+      text?: string | string[],
+      lineNumber?: number,
+      align?: string,
+    ) {
+      Object.assign(this, { x, y, width, height, text, lineNumber, align });
+    }
 
-  Cell.prototype.clone = function() {
-    return new Cell(
-      this.x,
-      this.y,
-      this.width,
-      this.height,
-      this.text,
-      this.lineNumber,
-      this.align
-    );
-  };
+    clone() {
+      return new Cell(
+        this.x,
+        this.y,
+        this.width,
+        this.height,
+        this.text,
+        this.lineNumber,
+        this.align,
+      );
+    }
 
-  Cell.prototype.toArray = function() {
-    return [
-      this.x,
-      this.y,
-      this.width,
-      this.height,
-      this.text,
-      this.lineNumber,
-      this.align
-    ];
-  };
+    toArray() {
+      return [
+        this.x,
+        this.y,
+        this.width,
+        this.height,
+        this.text,
+        this.lineNumber,
+        this.align,
+      ];
+    }
+  }
 
   /**
    * @name setHeaderFunction
    * @function
    * @param {function} func
    */
-  jsPDFAPI.setHeaderFunction = function(func) {
+  jsPDFAPI.setHeaderFunction = function (func) {
     _initialize.call(this);
     this.internal.__cell__.headerFunction =
       typeof func === "function" ? func : undefined;
@@ -175,7 +123,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
    * @param {string} txt
    * @returns {Object} dimensions
    */
-  jsPDFAPI.getTextDimensions = function(text, options) {
+  jsPDFAPI.getTextDimensions = function (text, options) {
     _initialize.call(this);
     options = options || {};
     var fontSize = options.fontSize || this.getFontSize();
@@ -192,7 +140,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
         text = String(text);
       } else {
         throw new Error(
-          "getTextDimensions expects text-parameter to be of type String or type Number or an Array of Strings."
+          "getTextDimensions expects text-parameter to be of type String or type Number or an Array of Strings.",
         );
       }
     }
@@ -202,9 +150,9 @@ export default function install(jsPDFAPI: ModuleMethods) {
       if (typeof text === "string") {
         text = this.splitTextToSize(text, maxWidth, { fontSize });
       } else if (Object.prototype.toString.call(text) === "[object Array]") {
-        text = text.reduce(function(acc, textLine) {
+        text = text.reduce(function (acc, textLine) {
           return acc.concat(
-            scope.splitTextToSize(textLine, maxWidth, { fontSize })
+            scope.splitTextToSize(textLine, maxWidth, { fontSize }),
           );
         }, []);
       }
@@ -229,7 +177,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
       (amountOfLines * fontSize * this.getLineHeightFactor() -
         fontSize * (this.getLineHeightFactor() - 1)) /
         scaleFactor,
-      0
+      0,
     );
     return { w: width, h: height };
   };
@@ -238,7 +186,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
    * @name cellAddPage
    * @function
    */
-  jsPDFAPI.cellAddPage = function() {
+  jsPDFAPI.cellAddPage = function () {
     _initialize.call(this);
 
     this.addPage();
@@ -248,7 +196,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
       margins.left,
       margins.top,
       undefined,
-      undefined
+      undefined,
     );
     this.internal.__cell__.pages += 1;
 
@@ -267,22 +215,13 @@ export default function install(jsPDFAPI: ModuleMethods) {
    * @param {string} align
    * @return {jsPDF} jsPDF-instance
    */
-  var cell = (jsPDFAPI.cell = function() {
-    var currentCell;
-
-    if (arguments[0] instanceof Cell) {
-      currentCell = arguments[0];
-    } else {
-      currentCell = new Cell(
-        arguments[0],
-        arguments[1],
-        arguments[2],
-        arguments[3],
-        arguments[4],
-        arguments[5],
-        arguments[6]
-      );
-    }
+  var cell = (jsPDFAPI.cell = function (
+    ...args: [Cell] | ConstructorParameters<typeof Cell>
+  ) {
+    const currentCell =
+      args[0] instanceof Cell
+        ? args[0]
+        : new Cell(...(args as ConstructorParameters<typeof Cell>));
     _initialize.call(this);
     var lastCell = this.internal.__cell__.lastCell;
     var padding = this.internal.__cell__.padding;
@@ -319,14 +258,14 @@ export default function install(jsPDFAPI: ModuleMethods) {
         currentCell.y,
         currentCell.width,
         currentCell.height,
-        printingHeaderRow === true ? "FD" : undefined
+        printingHeaderRow === true ? "FD" : undefined,
       );
       if (currentCell.align === "right") {
         this.text(
           currentCell.text,
           currentCell.x + currentCell.width - padding,
           currentCell.y + padding,
-          { align: "right", baseline: "top" }
+          { align: "right", baseline: "top" },
         );
       } else if (currentCell.align === "center") {
         this.text(
@@ -336,8 +275,8 @@ export default function install(jsPDFAPI: ModuleMethods) {
           {
             align: "center",
             baseline: "top",
-            maxWidth: currentCell.width - padding - padding
-          }
+            maxWidth: currentCell.width - padding - padding,
+          },
         );
       } else {
         this.text(
@@ -347,8 +286,8 @@ export default function install(jsPDFAPI: ModuleMethods) {
           {
             align: "left",
             baseline: "top",
-            maxWidth: currentCell.width - padding - padding
-          }
+            maxWidth: currentCell.width - padding - padding,
+          },
         );
       }
     }
@@ -377,7 +316,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
      * @returns {jsPDF} jsPDF-instance
      */
 
-  jsPDFAPI.table = function(x, y, data, headers, config) {
+  jsPDFAPI.table = function (x, y, data, headers, config) {
     _initialize.call(this);
     if (!data) {
       throw new Error("No data for PDF table.");
@@ -424,17 +363,17 @@ export default function install(jsPDFAPI: ModuleMethods) {
       // No headers defined so we derive from data
       headerNames = Object.keys(data[0]);
       headerLabels = headerNames;
-      headerAligns = headerNames.map(function() {
+      headerAligns = headerNames.map(function () {
         return "left";
       });
     } else if (Array.isArray(headers) && typeof headers[0] === "object") {
-      headerNames = headers.map(function(header) {
+      headerNames = headers.map(function (header) {
         return header.name;
       });
-      headerLabels = headers.map(function(header) {
+      headerLabels = headers.map(function (header) {
         return header.prompt || header.name || "";
       });
-      headerAligns = headers.map(function(header) {
+      headerAligns = headers.map(function (header) {
         return header.align || "left";
       });
       // Split header configs into names and prompts
@@ -444,7 +383,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
     } else if (Array.isArray(headers) && typeof headers[0] === "string") {
       headerNames = headers;
       headerLabels = headerNames;
-      headerAligns = headerNames.map(function() {
+      headerAligns = headerNames.map(function () {
         return "left";
       });
     }
@@ -459,7 +398,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
 
         // Create a matrix of columns e.g., {column_title: [row1_Record, row2_Record]}
 
-        columnMatrix[headerName] = data.map(function(rec) {
+        columnMatrix[headerName] = data.map(function (rec) {
           return rec[headerName];
         });
 
@@ -468,8 +407,8 @@ export default function install(jsPDFAPI: ModuleMethods) {
         columnMinWidths.push(
           this.getTextDimensions(headerLabels[i], {
             fontSize: this.internal.__cell__.table_font_size,
-            scaleFactor: this.internal.scaleFactor
-          }).w
+            scaleFactor: this.internal.scaleFactor,
+          }).w,
         );
         column = columnMatrix[headerName];
 
@@ -479,8 +418,8 @@ export default function install(jsPDFAPI: ModuleMethods) {
           columnMinWidths.push(
             this.getTextDimensions(column[j], {
               fontSize: this.internal.__cell__.table_font_size,
-              scaleFactor: this.internal.scaleFactor
-            }).w
+              scaleFactor: this.internal.scaleFactor,
+            }).w,
           );
         }
 
@@ -506,7 +445,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
       var rowHeight = calculateLineHeight.call(this, row, columnWidths);
 
       // Construct the header row
-      tableHeaderConfigs = headerNames.map(function(value) {
+      tableHeaderConfigs = headerNames.map(function (value) {
         return new Cell(
           x,
           y,
@@ -514,7 +453,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
           rowHeight,
           row[value].text,
           undefined,
-          row[value].align
+          row[value].align,
         );
       });
 
@@ -527,7 +466,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
 
     // Construct the data rows
 
-    var align = headers.reduce(function(pv, cv) {
+    var align = headers.reduce(function (pv, cv) {
       pv[cv.name] = cv.align;
       return pv;
     }, {});
@@ -536,9 +475,9 @@ export default function install(jsPDFAPI: ModuleMethods) {
         config.rowStart(
           {
             row: i,
-            data: data[i]
+            data: data[i],
           },
-          this
+          this,
         );
       }
       var lineHeight = calculateLineHeight.call(this, data[i], columnWidths);
@@ -550,9 +489,9 @@ export default function install(jsPDFAPI: ModuleMethods) {
             {
               row: i,
               col: j,
-              data: cellData
+              data: cellData,
             },
-            this
+            this,
           );
         }
         cell.call(
@@ -564,8 +503,8 @@ export default function install(jsPDFAPI: ModuleMethods) {
             lineHeight,
             cellData,
             i + 2,
-            align[headerNames[j]]
-          )
+            align[headerNames[j]],
+          ),
         );
       }
     }
@@ -590,21 +529,21 @@ export default function install(jsPDFAPI: ModuleMethods) {
     var scaleFactor = this.internal.scaleFactor;
 
     return Object.keys(model)
-      .map(function(key) {
+      .map(function (key) {
         var value = model[key];
         return this.splitTextToSize(
           value.hasOwnProperty("text") ? value.text : value,
-          columnWidths[key] - padding - padding
+          columnWidths[key] - padding - padding,
         );
       }, this)
-      .map(function(value) {
+      .map(function (value) {
         return (
           (this.getLineHeightFactor() * value.length * fontSize) / scaleFactor +
           padding +
           padding
         );
       }, this)
-      .reduce(function(pv, cv) {
+      .reduce(function (pv, cv) {
         return Math.max(pv, cv);
       }, 0);
   };
@@ -618,7 +557,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
    * An array of cell configs that would define a header row: Each config matches the config used by jsPDFAPI.cell
    * except the lineNumber parameter is excluded
    */
-  jsPDFAPI.setTableHeaderRow = function(config) {
+  jsPDFAPI.setTableHeaderRow = function (config) {
     _initialize.call(this);
     this.internal.__cell__.tableHeaderRow = config;
   };
@@ -631,7 +570,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
    * @param {number} lineNumber The line number to output the header at
    * @param {boolean} new_page
    */
-  jsPDFAPI.printHeaderRow = function(lineNumber, new_page) {
+  jsPDFAPI.printHeaderRow = function (lineNumber, new_page) {
     _initialize.call(this);
     if (!this.internal.__cell__.tableHeaderRow) {
       throw new Error("Property tableHeaderRow does not exist.");
@@ -643,7 +582,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
     if (typeof this.internal.__cell__.headerFunction === "function") {
       var position = this.internal.__cell__.headerFunction(
         this,
-        this.internal.__cell__.pages
+        this.internal.__cell__.pages,
       );
       this.internal.__cell__.lastCell = new Cell(
         position[0],
@@ -651,7 +590,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
         position[2],
         position[3],
         undefined,
-        -1
+        -1,
       );
     }
     this.setFont(undefined, "bold");
