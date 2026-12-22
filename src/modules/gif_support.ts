@@ -20,6 +20,10 @@ import { zlibSync } from "../libs/fflate.js";
   "use strict";
 
   jsPDFAPI.processGIF89A = function(imageData, index, alias, compression) {
+    // modern-gif reads the entire backing buffer, including pooled Node buffers.
+    if (imageData.byteLength !== imageData.buffer.byteLength) {
+      imageData = new Uint8Array(imageData);
+    }
     const gif = decode(imageData);
     const frame = gif.frames[0];
     const { width, height, data: pixels } = decodeFrame(imageData, 0, gif);

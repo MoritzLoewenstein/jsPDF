@@ -29,6 +29,9 @@ describe("Module: GIFSupport", () => {
     const image = doc.getImageProperties(gif);
     expect(image.data[0]).not.toBe(0);
     expect(image.data[1]).toBe(0);
+    const bytes = Uint8Array.fromBase64(gif.split(",")[1]);
+    const view = Uint8Array.of(42, ...bytes, 43).subarray(1, -1);
+    expect(doc.getImageProperties(view).data).toEqual(image.data);
     expect(pdfString(doc.toUint8Array())).toContain("/Mask [0 0 ]");
   });
 });
