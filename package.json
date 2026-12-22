@@ -12,10 +12,6 @@
       "require": null,
       "default": "./dist/jspdf.es.min.js"
     },
-    "./browser": {
-      "types": "./types/browser.d.ts",
-      "import": "./dist/jspdf.browser.js"
-    },
     "./svg": {
       "types": "./types/svg.d.ts",
       "import": "./dist/jspdf.svg.js"

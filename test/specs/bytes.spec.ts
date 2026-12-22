@@ -1,5 +1,3 @@
-import { imageFromElement } from "jspdf/browser";
-
 describe("In-memory I/O", () => {
   beforeAll(loadGlobals);
 
@@ -41,18 +39,4 @@ describe("In-memory I/O", () => {
     expect(() => doc.addFont(new Uint8Array(), "Empty", "normal")).toThrow();
     expect(doc.getFontList()).not.toHaveProperty("Empty");
   });
-
-  if (typeof Image !== "undefined") {
-    it("takes pixels from a decoded image without reopening the URL", async () => {
-      const image = new Image();
-      const blob = await fetch("/base/test/reference/images/4channels-8bit.png").then(r => r.blob());
-      image.src = URL.createObjectURL(blob);
-      await image.decode();
-      URL.revokeObjectURL(image.src);
-      const doc = new jsPDF();
-      expect(doc.getImageProperties(imageFromElement(image)).width).toBe(image.naturalWidth);
-      doc.addImage(imageFromElement(image), 0, 0, 5, 5);
-      expect(pdfString(doc.toUint8Array())).toContain("/SMask");
-    });
-  }
 });

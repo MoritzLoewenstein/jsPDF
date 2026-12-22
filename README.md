@@ -124,8 +124,8 @@ Regenerate old font converter scripts or decode their base64 before calling `add
 
 ### Optional browser features
 
-For DOM images and 2D canvases, import `imageFromElement` from `jspdf/browser`. After `await image.decode()`,
-use `doc.addImage(imageFromElement(image), x, y, width, height)`. Core accepts pixels or encoded data only.
+For a 2D canvas, pass `context.getImageData(0, 0, canvas.width, canvas.height)` directly to `doc.addImage`.
+Decode DOM images in the application or supply the original encoded bytes.
 
 The `jspdf` entry point works in Node, browsers and workers. It includes PNG (`fast-png`), GIF (`modern-gif`),
 BMP (`@stacksjs/ts-bmp`), WebP (`@nktkas/webp` for VP8L, `@stacksjs/ts-webp` for VP8)

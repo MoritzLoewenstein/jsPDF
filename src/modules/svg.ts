@@ -23,7 +23,6 @@
  */
 
 import { Canvg } from "canvg";
-import { imageFromElement } from "../browser.js";
 import type { jsPDF } from "jspdf";
 import type { SVGOptions } from "jspdf/svg";
 
@@ -36,7 +35,9 @@ export async function addSvgAsImage(doc: jsPDF, svg: string, options: SVGOptions
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(width);
   canvas.height = Math.ceil(height);
-  const renderer = Canvg.fromString(canvas.getContext("2d"), svg, {
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("SVG rendering requires a 2D canvas context.");
+  const renderer = Canvg.fromString(context, svg, {
     ignoreMouse: true,
     ignoreAnimation: true,
     ignoreDimensions: true,
@@ -44,5 +45,5 @@ export async function addSvgAsImage(doc: jsPDF, svg: string, options: SVGOptions
     scaleHeight: canvas.height
   });
   await renderer.render();
-  doc.addImage(imageFromElement(canvas), "RGBA", x, y, width, height, alias, compression, rotation);
+  doc.addImage(context.getImageData(0, 0, canvas.width, canvas.height), "RGBA", x, y, width, height, alias, compression, rotation);
 }
