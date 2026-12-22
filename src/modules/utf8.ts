@@ -122,12 +122,12 @@ import { toPDFName } from "../libs/pdfname.js";
       var widths = font.metadata.Unicode.widths;
       var data = font.metadata.subset.encode(font.metadata.glyIdsUsed, 1);
       var fontTable = newObject();
-      putStream({ data: new Uint8Array(data), addLength1: true, objectId: fontTable });
+      putStream({ data: new Uint8Array(data), addLength1: true });
       out("endobj");
 
       var cmap = newObject();
       var cmapData = toUnicodeCmap(font.metadata.toUnicode);
-      putStream({ data: cmapData, addLength1: true, objectId: cmap });
+      putStream({ data: cmapData, addLength1: true });
       out("endobj");
 
       var baseFont = toPDFName(
@@ -204,12 +204,12 @@ import { toPDFName } from "../libs/pdfname.js";
       //Tag with WinAnsi encoding
       var data = font.metadata.rawData;
       var fontTable = newObject();
-      putStream({ data, addLength1: true, objectId: fontTable });
+      putStream({ data, addLength1: true });
       out("endobj");
 
       var cmap = newObject();
       var cmapData = toUnicodeCmap(font.metadata.toUnicode);
-      putStream({ data: cmapData, addLength1: true, objectId: cmap });
+      putStream({ data: cmapData, addLength1: true });
       out("endobj");
 
       var fontDescriptor = newObject();

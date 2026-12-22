@@ -276,8 +276,7 @@ import { jsPDF } from "../jspdf.js";
       data: image.data,
       filters,
       additionalKeyValues: additionalKeyValues,
-      alreadyAppliedFilters: alreadyAppliedFilters,
-      objectId: image.objectId
+      alreadyAppliedFilters
     });
 
     out("endobj");
@@ -306,13 +305,10 @@ import { jsPDF } from "../jspdf.js";
 
     //Palette
     if (image.colorSpace === color_spaces.INDEXED) {
-      var objId = this.internal.newObject();
-      //out('<< /Filter / ' + img['f'] +' /Length ' + img['pal'].length + '>>');
-      //putStream(zlib.compress(img['pal']));
+      this.internal.newObject();
       putStream({
         data: new Uint8Array(image.palette),
-        filters,
-        objectId: objId
+        filters
       });
       out("endobj");
     }

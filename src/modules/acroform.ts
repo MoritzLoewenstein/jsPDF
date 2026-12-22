@@ -660,8 +660,7 @@ var createFieldCallback = function(fieldArray, scope) {
       }
 
       scope.internal.putStream({
-        additionalKeyValues: keyValueList,
-        objectId: fieldObject.objId
+        additionalKeyValues: keyValueList
       });
 
       scope.internal.out("endobj");
@@ -841,8 +840,7 @@ AcroFormPDFObject.prototype.putStream = function() {
   var keyValueList = this.getKeyValueListForStream();
   this.scope.internal.putStream({
     data: this.stream,
-    additionalKeyValues: keyValueList,
-    objectId: this.objId
+    additionalKeyValues: keyValueList
   });
   this.scope.internal.out("endobj");
 };

@@ -11,7 +11,7 @@ type Factory<T, Args extends unknown[]> = {
   new (...args: Args): T;
 };
 type Resource = { id: string; objectNumber: number };
-type Tile = PDF.TilingPattern & Resource & { stream: string; uses: Set<string>; cloneIndex: number };
+type Tile = PDF.TilingPattern & Resource & { stream: Uint8Array; uses: Set<string>; cloneIndex: number };
 /**
  * jsPDF's Internal PubSub Implementation.
  * Backward compatible rewritten on 2014 by
@@ -166,7 +166,7 @@ const TilingPattern = function(boundingBox, xStep, yStep, gState, matrix) {
   this.xStep = xStep;
   this.yStep = yStep;
 
-  this.stream = ""; // set by endTilingPattern();
+  this.stream = new Uint8Array(); // set by endTilingPattern();
 
   this.cloneIndex = 0;
 
@@ -1914,8 +1914,7 @@ function jsPDF(options) {
     newObjectDeferredBegin(pageContentsObjId, true);
     putStream({
       data: pageContent,
-      filters: getFilters(),
-      objectId: pageContentsObjId
+      filters: getFilters()
     });
     out("endobj");
     return pageObjectNumber;
@@ -2026,8 +2025,7 @@ function jsPDF(options) {
     var stream = streamBytes(xObject.pages[1]);
     putStream({
       data: stream,
-      additionalKeyValues: options,
-      objectId: xObject.objectNumber
+      additionalKeyValues: options
     });
     out("endobj");
   };
@@ -2108,8 +2106,7 @@ function jsPDF(options) {
     putStream({
       data: stream,
       additionalKeyValues: options,
-      alreadyAppliedFilters: ["/ASCIIHexDecode"],
-      objectId: funcObjectNumber
+      alreadyAppliedFilters: ["/ASCIIHexDecode"]
     });
     out("endobj");
 
@@ -2183,8 +2180,7 @@ function jsPDF(options) {
 
     putStream({
       data: pattern.stream,
-      additionalKeyValues: options,
-      objectId: pattern.objectNumber
+      additionalKeyValues: options
     });
     out("endobj");
   };
