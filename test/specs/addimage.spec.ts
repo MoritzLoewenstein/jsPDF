@@ -5,6 +5,24 @@
 
 describe("Module: addimage", () => {
   beforeAll(loadGlobals);
+  it("checks dimensions and bytes even for equal image hashes", () => {
+    const doc = new jsPDF();
+    const data = Uint8ClampedArray.of(255,0,0,255,0,0,255,255);
+    doc.addImage({data, width:2, height:1}, 0,0,10,10);
+    doc.addImage({data, width:1, height:2}, 0,0,10,10);
+    for (const color of [[0,31], [1,0], [0,31]]) {
+      doc.addImage({data:Uint8ClampedArray.of(...color,0,255), width:1, height:1}, 0,0,10,10);
+    }
+    expect(pdfString(doc.toUint8Array()).match(/I\d+ Do/g)).toEqual([
+      "I0 Do", "I1 Do", "I2 Do", "I3 Do", "I2 Do"
+    ]);
+  });
+  it("resolves a registered alias before decoding strings", () => {
+    const doc = new jsPDF();
+    doc.addImage(jpg, "JPEG", 0, 0, 10, 10, "monkey");
+    doc.addImage("monkey", 20, 0, 10, 10);
+    expect(pdfString(doc.toUint8Array()).match(/I0 Do/g)).toHaveLength(2);
+  });
   it("keeps page compression across image exports", () => {
     const filters = ["FlateEncode"];
     const doc = new jsPDF({ filters });

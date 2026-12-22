@@ -360,7 +360,9 @@ export default function install(jsPDFAPI: ModuleMethods) {
 
   var initialize = function() {
     if (!this.internal.collections[namespace + "images"]) {
-      this.internal.collections[namespace + "images"] = {};
+      this.internal.collections[namespace + "images"] = [];
+      this.internal.imageAliases = new Map();
+      this.internal.imageBuckets = new Map();
       this.internal.events.subscribe("putResources", putResourcesCallback);
       this.internal.events.subscribe("putXobjectDict", putXObjectsDictCallback);
     }
@@ -371,36 +373,11 @@ export default function install(jsPDFAPI: ModuleMethods) {
     initialize.call(this);
     return images;
   };
-  var getImageIndex = function() {
-    return Object.keys(this.internal.collections[namespace + "images"]).length;
-  };
-  var notDefined = function(value) {
-    return typeof value === "undefined" || value === null || value.length === 0;
-  };
-  var generateAliasFromImageData = function(imageData) {
-    if (typeof imageData === "string" || isArrayBufferView(imageData)) {
-      return sHashCode(imageData);
-    } else if (isArrayBufferView(imageData.data)) {
-      return sHashCode(imageData.data);
-    }
-
-    return null;
-  };
 
   var isImageTypeSupported = function(doc, type) {
     return typeof doc["process" + type.toUpperCase()] === "function";
   };
 
-  var checkImagesForAlias = function(alias) {
-    var images = this.internal.collections[namespace + "images"];
-    if (images) {
-      for (var e in images) {
-        if (alias === images[e].alias) {
-          return images[e];
-        }
-      }
-    }
-  };
 
   // Orientations 5-8 store the samples with width and height swapped.
   var orientedPixelSize = function(image) {
@@ -858,7 +835,9 @@ export default function install(jsPDFAPI: ModuleMethods) {
   }
 
   var processImageData = function(imageData, format, alias, compression) {
-    var result;
+    const { imageAliases, imageBuckets } = this.internal;
+    const named = imageAliases.get(alias) ?? imageAliases.get(imageData);
+    if (named) return named;
     imageData = normalizeImageData(imageData);
     format = getImageFileTypeByImageData(imageData, format);
     if (!isImageTypeSupported(this, format)) {
@@ -871,29 +850,26 @@ export default function install(jsPDFAPI: ModuleMethods) {
       );
     }
 
-    // now do the heavy lifting
-
-    if (notDefined(alias)) {
-      alias = generateAliasFromImageData(imageData);
+    if (typeof imageData === "string") imageData = binaryStringToUint8Array(imageData);
+    const bytes = format === "RGBA" ? imageData.data : imageData;
+    const key = alias ? undefined : `${format}:${imageData.width}:${imageData.height}:${sHashCode(bytes)}`;
+    const bucket = imageBuckets.get(key) ?? [];
+    for (const item of bucket) {
+      if (item.bytes.length !== bytes.length) continue;
+      let i = 0;
+      while (i < bytes.length && bytes[i] === item.bytes[i]) i++;
+      if (i === bytes.length) return item.image;
     }
-    result = checkImagesForAlias.call(this, alias);
-
-    if (!result) {
-      // no need to convert if imageData is already uint8array
-      if (!(imageData instanceof Uint8Array) && format !== "RGBA") {
-        imageData = binaryStringToUint8Array(imageData);
-      }
-
-      result = this["process" + format.toUpperCase()](
-        imageData,
-        getImageIndex.call(this),
-        alias,
-        checkCompressValue(compression)
-      );
-    }
-
+    const result = this["process" + format.toUpperCase()](
+      imageData, getImages.call(this).length, alias, checkCompressValue(compression)
+    );
     if (!result) {
       throw new Error("An unknown error occurred whilst processing the image.");
+    }
+    if (alias) imageAliases.set(alias, result);
+    else {
+      bucket.push({ bytes: new Uint8Array(bytes), image: result });
+      imageBuckets.set(key, bucket);
     }
     return result;
   };
