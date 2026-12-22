@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
+import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig(({ mode }) => {
   const browser = mode !== "test";
@@ -12,6 +13,10 @@ export default defineConfig(({ mode }) => {
     include.push(`test/deployment/${mode}/*.spec.ts`);
   return {
     appType: "mpa",
+    // Discovering the SVG peer mid-suite reloads active test frames on a cold cache.
+    optimizeDeps: {
+      include: smoke ? ["pdfjs-dist"] : Object.keys(pkg.peerDependencies),
+    },
     plugins: [
       {
         name: "fixtures",
