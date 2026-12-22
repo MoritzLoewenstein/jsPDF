@@ -1,3 +1,5 @@
+import { imageFromElement } from "jspdf/browser";
+
 describe("In-memory I/O", () => {
   beforeAll(loadGlobals);
 
@@ -48,8 +50,8 @@ describe("In-memory I/O", () => {
       await image.decode();
       URL.revokeObjectURL(image.src);
       const doc = new jsPDF();
-      expect(doc.getImageProperties(image).width).toBe(image.naturalWidth);
-      doc.addImage(image, 0, 0, 5, 5);
+      expect(doc.getImageProperties(imageFromElement(image)).width).toBe(image.naturalWidth);
+      doc.addImage(imageFromElement(image), 0, 0, 5, 5);
       expect(pdfString(doc.toUint8Array())).toContain("/SMask");
     });
   }

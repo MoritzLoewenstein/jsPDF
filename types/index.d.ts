@@ -50,11 +50,6 @@
  */
 
 declare module "jspdf" {
-  // Resolve browser instances only when the consumer includes DOM declarations.
-  type DOMInstance<Name extends string> = typeof globalThis extends Record<
-    Name, { prototype: infer Instance }
-  > ? Instance : never;
-
   export interface Annotation {
     type: "text" | "freetext" | "link";
     title?: string;
@@ -375,8 +370,6 @@ declare module "jspdf" {
   export interface ImageOptions {
     imageData:
       | string
-      | DOMInstance<"HTMLImageElement">
-      | DOMInstance<"HTMLCanvasElement">
       | Uint8Array
       | RGBAData;
     x: number;
@@ -789,8 +782,6 @@ declare module "jspdf" {
     addImage(
       imageData:
         | string
-        | DOMInstance<"HTMLImageElement">
-        | DOMInstance<"HTMLCanvasElement">
         | Uint8Array
         | RGBAData,
       format: string,
@@ -805,8 +796,6 @@ declare module "jspdf" {
     addImage(
       imageData:
         | string
-        | DOMInstance<"HTMLImageElement">
-        | DOMInstance<"HTMLCanvasElement">
         | Uint8Array
         | RGBAData,
       x: number,
@@ -819,7 +808,7 @@ declare module "jspdf" {
     ): jsPDF;
     addImage(options: ImageOptions): jsPDF;
     getImageProperties(
-      imageData: string | DOMInstance<"HTMLImageElement"> | DOMInstance<"HTMLCanvasElement"> | Uint8Array
+      imageData: string | Uint8Array | RGBAData
     ): ImageProperties;
     processPNG(
       imageData: Uint8Array | ArrayBuffer,

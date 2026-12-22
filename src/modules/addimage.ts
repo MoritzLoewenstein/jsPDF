@@ -371,58 +371,6 @@ import { jsPDF } from "../jspdf.js";
     return typeof jsPDFAPI["process" + type.toUpperCase()] === "function";
   };
 
-  var isDOMElement = function(object) {
-    return typeof object === "object" && object.nodeType === 1;
-  };
-
-  var getImageDataFromElement = function(element, format?: string) {
-    //if element is an image which uses data url definition, just return the dataurl
-    if (element.nodeName === "IMG" && element.hasAttribute("src")) {
-      var src = "" + element.getAttribute("src");
-
-      //is base64 encoded dataUrl, directly process it
-      if (src.indexOf("data:image/") === 0) {
-        return decodeImageString(src);
-      }
-
-      if (!element.naturalWidth) {
-        throw new Error("Decode the image first or pass its bytes as a Uint8Array.");
-      }
-      const canvas = element.ownerDocument.createElement("canvas");
-      canvas.width = element.naturalWidth;
-      canvas.height = element.naturalHeight;
-      canvas.getContext("2d").drawImage(element, 0, 0);
-      element = canvas;
-      if (!format || format === UNKNOWN) format = "PNG";
-    }
-
-    if (element.nodeName === "CANVAS") {
-      if (element.width === 0 || element.height === 0) {
-        throw new Error(
-          "Given canvas must have data. Canvas width: " +
-            element.width +
-            ", height: " +
-            element.height
-        );
-      }
-      var mimeType;
-      switch (format) {
-        case "PNG":
-          mimeType = "image/png";
-          break;
-        case "WEBP":
-          mimeType = "image/webp";
-          break;
-        case "JPEG":
-        case "JPG":
-        default:
-          mimeType = "image/jpeg";
-          break;
-      }
-      return decodeImageString(element.toDataURL(mimeType, 1.0));
-    }
-  };
-
   var checkImagesForAlias = function(alias) {
     var images = this.internal.collections[namespace + "images"];
     if (images) {
@@ -842,7 +790,7 @@ import { jsPDF } from "../jspdf.js";
    * @name addImage
    * @public
    * @function
-   * @param {string|HTMLImageElement|HTMLCanvasElement|Uint8Array|RGBAData} imageData imageData as base64 encoded DataUrl or Image-HTMLElement or Canvas-HTMLElement or object containing RGBA array (like output from canvas.getImageData).
+   * @param {string|Uint8Array|RGBAData} imageData Encoded bytes, Base64 or RGBA pixels.
    * @param {string} format format of file if filetype-recognition fails or in case of a Canvas-Element needs to be specified (default for Canvas is JPEG), e.g. 'JPEG', 'PNG', 'WEBP'
    * @param {number} x x Coordinate (in units declared at inception of PDF document) against left edge of the page
    * @param {number} y y Coordinate (in units declared at inception of PDF document) against upper edge of the page
@@ -882,7 +830,6 @@ import { jsPDF } from "../jspdf.js";
 
     if (
       typeof imageData === "object" &&
-      !isDOMElement(imageData) &&
       "imageData" in imageData
     ) {
       var options = imageData;
@@ -934,7 +881,7 @@ import { jsPDF } from "../jspdf.js";
     throw new Error("Pass image bytes as a Uint8Array, not a path or URL.");
   }
 
-  function normalizeImageData(imageData, format?: string) {
+  function normalizeImageData(imageData) {
     // Decoders may rely on a local Uint8Array even for iframe or VM inputs.
     if (isArrayBufferView(imageData)) return byteView(imageData);
     if (
@@ -943,12 +890,12 @@ import { jsPDF } from "../jspdf.js";
     ) {
       return decodeImageString(imageData);
     }
-    return isDOMElement(imageData) ? getImageDataFromElement(imageData, format) : imageData;
+    return imageData;
   }
 
   var processImageData = function(imageData, format, alias, compression) {
     var result, dataAsBinaryString;
-    imageData = normalizeImageData(imageData, format);
+    imageData = normalizeImageData(imageData);
     format = getImageFileTypeByImageData(imageData, format);
     if (!isImageTypeSupported(format)) {
       throw new Error(
@@ -1021,7 +968,7 @@ import { jsPDF } from "../jspdf.js";
       );
     }
 
-    if (!(imageData instanceof Uint8Array)) {
+    if (format !== "RGBA" && !(imageData instanceof Uint8Array)) {
       imageData = binaryStringToUint8Array(imageData);
     }
 

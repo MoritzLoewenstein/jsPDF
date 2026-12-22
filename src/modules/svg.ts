@@ -23,6 +23,7 @@
  */
 
 import { Canvg } from "canvg";
+import { imageFromElement } from "../browser.js";
 import type { jsPDF } from "jspdf";
 import type { SVGOptions } from "jspdf/svg";
 
@@ -43,5 +44,5 @@ export async function addSvgAsImage(doc: jsPDF, svg: string, options: SVGOptions
     scaleHeight: canvas.height
   });
   await renderer.render();
-  doc.addImage(canvas, "PNG", x, y, width, height, alias, compression, rotation);
+  doc.addImage(imageFromElement(canvas), "RGBA", x, y, width, height, alias, compression, rotation);
 }

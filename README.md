@@ -120,6 +120,9 @@ Regenerate old font converter scripts or decode their base64 before calling `add
 
 ### Optional browser features
 
+For DOM images and 2D canvases, import `imageFromElement` from `jspdf/browser`. After `await image.decode()`,
+use `doc.addImage(imageFromElement(image), x, y, width, height)`. Core accepts pixels or encoded data only.
+
 The `jspdf` entry point works in Node, browsers and workers. It includes PNG support (`fast-png`)
 and synchronous compression (`fflate`). HTML layout belongs in the calling application.
 SVG rendering is a separate module with an optional peer.
@@ -139,7 +142,7 @@ await addSvgAsImage(doc, '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"
 const bytes = doc.toUint8Array();
 ```
 
-SVG is rasterized as PNG with transparency. Load it on demand with `await import("jspdf/svg")`.
+SVG is rasterized as RGBA with transparency. Load it on demand with `await import("jspdf/svg")`.
 
 ### Runtime requirements
 
