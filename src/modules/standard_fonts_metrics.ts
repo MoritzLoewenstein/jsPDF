@@ -273,6 +273,16 @@ export default function install(API: ModuleMethods) {
     }
   };
 
+  function freezeTables(table: object) {
+    if (Object.isFrozen(table)) return;
+    Object.freeze(table);
+    for (const value of Object.values(table)) {
+      if (value && typeof value === "object") freezeTables(value);
+    }
+  }
+  freezeTables(fontMetrics);
+  freezeTables(encodings);
+
   /*
 	This event handler is fired when a new jsPDF object is initialized
 	This event handler appends metrics data to standard fonts within

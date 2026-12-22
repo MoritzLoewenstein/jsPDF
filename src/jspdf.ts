@@ -381,10 +381,10 @@ function initializeDocument(API: Record<string, any>, options: DocumentOptions) 
       return this;
     }
 
-    body(this);
-
-    if (doSwitch) {
-      compatAPI.call(this);
+    try {
+      body(this);
+    } finally {
+      if (doSwitch) compatAPI.call(this);
     }
 
     return this;
@@ -410,10 +410,10 @@ function initializeDocument(API: Record<string, any>, options: DocumentOptions) 
       return this;
     }
 
-    body(this);
-
-    if (doSwitch) {
-      advancedAPI.call(this);
+    try {
+      body(this);
+    } finally {
+      if (doSwitch) advancedAPI.call(this);
     }
 
     return this;

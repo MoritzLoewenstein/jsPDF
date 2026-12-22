@@ -440,12 +440,6 @@ const createFormState = () => ({
    * 1: The Object ID of the Root
    */
   acroFormDictionaryRoot: null,
-  /**
-   * After the PDF gets evaluated, the reference to the root has to be
-   * reset, this indicates, whether the root has already been printed
-   * out
-   */
-  printedOut: false,
   internal: null,
   isInitialized: false,
 });
@@ -470,10 +464,6 @@ var annotReferenceCallback = function (scope) {
 };
 
 var putForm = function (formObject) {
-  if (formObject.scope.internal.acroformPlugin.printedOut) {
-    formObject.scope.internal.acroformPlugin.printedOut = false;
-    formObject.scope.internal.acroformPlugin.acroFormDictionaryRoot = null;
-  }
   formObject.scope.internal.acroformPlugin.acroFormDictionaryRoot.Fields.push(
     formObject,
   );
@@ -531,7 +521,6 @@ var AcroFormDictionaryCallback = function (scope) {
     scope.internal.acroformPlugin.acroFormDictionaryRoot._eventID,
   );
   delete scope.internal.acroformPlugin.acroFormDictionaryRoot._eventID;
-  scope.internal.acroformPlugin.printedOut = true;
 };
 
 /**

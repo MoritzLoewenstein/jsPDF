@@ -2648,9 +2648,10 @@ export const bidiEngineFunction = function (args) {
   var options = args.options || {};
   var tmpText = [];
 
-  options.isInputVisual =
-    typeof options.isInputVisual === "boolean" ? options.isInputVisual : true;
-  bidiEngine.setOptions(options);
+  bidiEngine.setOptions({
+    ...options,
+    isInputVisual: typeof options.isInputVisual === "boolean" ? options.isInputVisual : true,
+  });
 
   if (Object.prototype.toString.call(text) === "[object Array]") {
     var i = 0;
