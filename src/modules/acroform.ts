@@ -15,7 +15,6 @@
 import { streamBytes } from "../libs/pdfWriter.js";
 
 const jsPDFAPI: Record<string, any> = {};
-var scaleFactor = 1;
 
 var pdfEscape = function (value) {
   return value
@@ -54,9 +53,9 @@ var f5 = function (number) {
 
 jsPDFAPI.__acroform__ = {};
 
-var scale = function (x) {
-  return x * scaleFactor;
-};
+function fieldScale(field: AcroFormField) {
+  return field.scope?.internal.scaleFactor ?? 1;
+}
 
 var createFormXObject = function (formObject) {
   var xobj = new AcroFormXObject();
@@ -431,7 +430,8 @@ var calculateFontSpace = function (text, formObject, fontSize) {
   return { height: height, width: width };
 };
 
-var acroformPluginTemplate = {
+const createFormState = () => ({
+  nextField: 0,
   fields: [],
   xForms: [],
   /**
@@ -448,7 +448,7 @@ var acroformPluginTemplate = {
   printedOut: false,
   internal: null,
   isInitialized: false,
-};
+});
 
 var annotReferenceCallback = function (scope) {
   //set objId to undefined and force it to get a new objId on buildDocument
@@ -681,14 +681,7 @@ var initializeAcroForm = function (scope, formObject) {
     (scope.internal.acroformPlugin === undefined ||
       scope.internal.acroformPlugin.isInitialized === false)
   ) {
-    AcroFormField.FieldNum = 0;
-    scope.internal.acroformPlugin = JSON.parse(
-      JSON.stringify(acroformPluginTemplate),
-    );
-    if (scope.internal.acroformPlugin.acroFormDictionaryRoot) {
-      throw new Error("Exception while creating AcroformDictionary");
-    }
-    scaleFactor = scope.internal.scaleFactor;
+    scope.internal.acroformPlugin = createFormState();
     // The Object Number of the AcroForm Dictionary
     scope.internal.acroformPlugin.acroFormDictionaryRoot =
       new AcroFormDictionary();
@@ -983,7 +976,6 @@ class AcroFormDictionary extends AcroFormPDFObject {
  * @classdesc An AcroForm FieldObject
  */
 class AcroFormField extends AcroFormPDFObject {
-  static FieldNum: number;
   constructor() {
     super();
 
@@ -1184,7 +1176,8 @@ class AcroFormField extends AcroFormPDFObject {
           if (this instanceof AcroFormChildClass) {
             return undefined;
           }
-          _T = "FieldObject" + AcroFormField.FieldNum++;
+          if (!this.scope) return "(FieldObject0)";
+          _T = "FieldObject" + this.scope.internal.acroformPlugin.nextField++;
         }
         return "(" + pdfEscape(_T) + ")";
       },
@@ -1280,13 +1273,7 @@ class AcroFormField extends AcroFormPDFObject {
       enumerable: true,
       configurable: true,
       get: function () {
-        if (_maxFontSize === undefined) {
-          // use the old default value here - the value is some kind of random as it depends on the scaleFactor (user unit)
-          // ("50" is transformed to the "user space" but then used in "pdf space")
-          return 50 / scaleFactor;
-        } else {
-          return _maxFontSize;
-        }
+        return _maxFontSize ?? 50 / fieldScale(this);
       },
       set: function (value) {
         _maxFontSize = value;
@@ -2574,9 +2561,9 @@ var AcroFormAppearance = {
     Bezier_C: 0.551915024494,
     calculateCross,
     getWidth: (formObject) =>
-      typeof formObject === "object" ? scale(formObject.Rect[2]) : 0,
+      typeof formObject === "object" ? formObject.Rect[2] * fieldScale(formObject) : 0,
     getHeight: (formObject) =>
-      typeof formObject === "object" ? scale(formObject.Rect[3]) : 0,
+      typeof formObject === "object" ? formObject.Rect[3] * fieldScale(formObject) : 0,
   },
   CheckBox: {
     createAppearanceStream: function () {

@@ -13,6 +13,25 @@ describe("Document isolation", () => {
     expect(Object.isFrozen(second.__addimage__)).toBe(true);
   });
 
+  it("keeps automatic field names and appearance units local to each form", () => {
+    const points = new jsPDF({ unit: "pt" });
+    const inches = new jsPDF({ unit: "in" });
+    const first = new TextField();
+    const other = new TextField();
+    const second = new TextField();
+    first.Rect = [0, 0, 30, 10];
+    points.addField(first);
+    expect(first.T).toBe("(FieldObject0)");
+    inches.addField(other);
+    points.addField(second);
+    expect(second.T).toBe("(FieldObject1)");
+    expect(other.T).toBe("(FieldObject0)");
+    expect(first.maxFontSize).toBe(50);
+    expect(other.maxFontSize).toBeCloseTo(50 / 72);
+    expect(Appearance.internal.getWidth(first)).toBe(30);
+    expect(Appearance.internal.getHeight(first)).toBe(10);
+  });
+
   it("keeps canvas state and saved state in their own document", () => {
     const first = new jsPDF().context2d;
     first.margin = [1, 2, 3, 4];
