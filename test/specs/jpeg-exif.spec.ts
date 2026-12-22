@@ -126,6 +126,14 @@ describe("Module: JPEG EXIF orientation", function() {
   }
 
   beforeAll(loadGlobals);
+  it("snapshots a JPEG view before the caller reuses its buffer", () => {
+    const binary = jpegWithOrientation(6, 20, 10);
+    const view = Uint8Array.from("x" + binary + "y", c => c.charCodeAt(0)).subarray(1, -1);
+    const doc = new jsPDF();
+    doc.addImage(view, 10, 10, 20, 10);
+    view.fill(0);
+    expect(pdfString(doc.toUint8Array())).toContain(`stream\n${binary}\nendstream`);
+  });
 
   it("leaves a JPEG without an orientation tag unrotated", function() {
     var plain = newDoc();

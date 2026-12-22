@@ -1,3 +1,5 @@
+import { unzlibSync } from "fflate";
+
 /* global jsPDF */
 /**
  * Standard spec tests
@@ -5,6 +7,20 @@
 
 describe("Module: RGBASupport", () => {
   beforeAll(loadGlobals);
+  it("compresses the RGB stream and alpha mask independently", () => {
+    const data = Uint8ClampedArray.of(1, 2, 255, 32, 128, 0, 4, 255);
+    const doc = new jsPDF({ compress: true });
+    doc.addImage({ data, width: 2, height: 1 }, 0, 0, 2, 1);
+    const pdf = pdfString(doc.toUint8Array());
+    const images = pdf.split("/Subtype /Image").slice(1);
+    expect(images).toHaveLength(2);
+    const streams = images.map(image => {
+      expect(image).toContain("/FlateDecode");
+      const raw = image.split("stream\n")[1].split("\nendstream")[0];
+      return [...unzlibSync(Uint8Array.from(raw, c => c.charCodeAt(0)))];
+    });
+    expect(streams).toEqual([[1, 2, 255, 128, 0, 4], [32, 255]]);
+  });
   it("writes transparent and partial alpha as a grayscale soft mask", () => {
     const data = new Uint8ClampedArray([255, 0, 0, 0, 0, 0, 255, 128]);
     const doc = new jsPDF();

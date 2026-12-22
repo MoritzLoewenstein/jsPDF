@@ -114,6 +114,8 @@ before reading them. Use `readFile` in Node or `new Uint8Array(await response.ar
 `fetch`. Pass image bytes directly to `addImage` or `getImageProperties`. These methods no longer fetch URLs.
 BMP, WebP and GIF inputs are embedded without JPEG re-encoding. GIF uses the first frame.
 JPEG streams are preserved; WebP and BMP use RGB pixels and a separate mask when needed.
+`getImageProperties()` and `processPNG()` return `Uint8Array` values for `data` and any `sMask`.
+Use these bytes directly, without a binary-string conversion.
 For original image fidelity, prefer the encoded bytes over a decoded DOM image, which is redrawn on a canvas
 and requires same-origin or CORS permission. SVG rendering can still load external resources.
 
@@ -125,7 +127,8 @@ Regenerate old font converter scripts or decode their base64 before calling `add
 For DOM images and 2D canvases, import `imageFromElement` from `jspdf/browser`. After `await image.decode()`,
 use `doc.addImage(imageFromElement(image), x, y, width, height)`. Core accepts pixels or encoded data only.
 
-The `jspdf` entry point works in Node, browsers and workers. It includes PNG support (`fast-png`)
+The `jspdf` entry point works in Node, browsers and workers. It includes PNG (`fast-png`), GIF (`modern-gif`),
+BMP (`@stacksjs/ts-bmp`), WebP (`@nktkas/webp` for VP8L, `@stacksjs/ts-webp` for VP8)
 and synchronous compression (`fflate`). HTML layout belongs in the calling application.
 SVG rendering is a separate module with an optional peer.
 

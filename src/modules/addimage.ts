@@ -288,7 +288,7 @@ import { jsPDF } from "../jspdf.js";
         image.sMaskBitsPerComponent ?? image.bitsPerComponent;
       const sMask: {
         width: number; height: number; colorSpace: string;
-        bitsPerComponent: number; data: string;
+        bitsPerComponent: number; data: Uint8Array;
         decodeParameters?: string; filter?: string;
       } = {
         width: image.width,
@@ -298,7 +298,7 @@ import { jsPDF } from "../jspdf.js";
         data: image.sMask
       };
       if (image.filter) {
-        sMask.decodeParameters = `/Predictor ${image.predictor} /Colors 1 /BitsPerComponent ${sMaskBitsPerComponent} /Columns ${image.width}`;
+        if (image.predictor) sMask.decodeParameters = `/Predictor ${image.predictor} /Colors 1 /BitsPerComponent ${sMaskBitsPerComponent} /Columns ${image.width}`;
         sMask.filter = image.filter;
       }
       putImage.call(this, sMask);
@@ -310,7 +310,7 @@ import { jsPDF } from "../jspdf.js";
       //out('<< /Filter / ' + img['f'] +' /Length ' + img['pal'].length + '>>');
       //putStream(zlib.compress(img['pal']));
       putStream({
-        data: arrayBufferToBinaryString(new Uint8Array(image.palette)),
+        data: new Uint8Array(image.palette),
         filters,
         objectId: objId
       });
@@ -894,7 +894,7 @@ import { jsPDF } from "../jspdf.js";
   }
 
   var processImageData = function(imageData, format, alias, compression) {
-    var result, dataAsBinaryString;
+    var result;
     imageData = normalizeImageData(imageData);
     format = getImageFileTypeByImageData(imageData, format);
     if (!isImageTypeSupported(format)) {
@@ -917,7 +917,6 @@ import { jsPDF } from "../jspdf.js";
     if (!result) {
       // no need to convert if imageData is already uint8array
       if (!(imageData instanceof Uint8Array) && format !== "RGBA") {
-        dataAsBinaryString = imageData;
         imageData = binaryStringToUint8Array(imageData);
       }
 
@@ -925,8 +924,7 @@ import { jsPDF } from "../jspdf.js";
         imageData,
         getImageIndex.call(this),
         alias,
-        checkCompressValue(compression),
-        dataAsBinaryString
+        checkCompressValue(compression)
       );
     }
 

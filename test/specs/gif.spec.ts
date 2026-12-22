@@ -27,8 +27,8 @@ describe("Module: GIFSupport", () => {
     const doc = new jsPDF();
     doc.addImage(gif, "GIF", 0, 0, 2, 1, undefined, "NONE");
     const image = doc.getImageProperties(gif);
-    expect(image.data.charCodeAt(0)).not.toBe(0);
-    expect(image.data.charCodeAt(1)).toBe(0);
+    expect(image.data[0]).not.toBe(0);
+    expect(image.data[1]).toBe(0);
     expect(pdfString(doc.toUint8Array())).toContain("/Mask [0 0 ]");
   });
 });

@@ -391,10 +391,10 @@ declare module "jspdf" {
     decodeParameters?: string;
     transparency?: any;
     palette?: any;
-    sMask?: any;
+    sMask?: Uint8Array;
     predictor?: number;
     index: number;
-    data: string;
+    data: Uint8Array;
     fileType: ImageFormat;
   }
 

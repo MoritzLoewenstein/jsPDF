@@ -25,6 +25,7 @@
  */
 
 import { jsPDF } from "../jspdf.js";
+import { zlibSync } from "../libs/fflate.js";
 
 /**
  * jsPDF RGBA array PlugIn
@@ -42,7 +43,7 @@ import { jsPDF } from "../jspdf.js";
    * RGBA array data can be obtained from DOM canvas getImageData.
    * @ignore
    */
-  jsPDFAPI.processRGBA = function(imageData, index, alias) {
+  jsPDFAPI.processRGBA = function(imageData, index, alias, compression) {
     "use strict";
 
     var imagePixels = imageData.data;
@@ -66,11 +67,13 @@ import { jsPDF } from "../jspdf.js";
       if (alpha !== 255) needsMask = true;
     }
 
-    var rgbData = this.__addimage__.arrayBufferToBinaryString(rgbOut);
+    const compress = compression && compression !== this.image_compression.NONE;
+    const encode = (bytes: Uint8Array) => compress ? zlibSync(bytes) : bytes;
 
     return {
-      sMask: needsMask ? this.__addimage__.arrayBufferToBinaryString(alphaOut) : undefined,
-      data: rgbData,
+      sMask: needsMask ? encode(alphaOut) : undefined,
+      data: encode(rgbOut),
+      filter: compress ? this.decode.FLATE_DECODE : undefined,
       index: index,
       alias: alias,
       colorSpace: "DeviceRGB",

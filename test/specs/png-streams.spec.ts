@@ -2,7 +2,7 @@ import { encode } from "fast-png";
 import { unzlibSync } from "fflate";
 
 const bytes = (value: string) => Uint8Array.from(value, (c) => c.charCodeAt(0));
-const inflate = (value) => [...unzlibSync(bytes(value))];
+const inflate = (value) => [...unzlibSync(value)];
 
 describe("PNG image streams", () => {
   beforeAll(loadGlobals);
@@ -29,7 +29,7 @@ describe("PNG image streams", () => {
     const input = new Uint8Array([9, ...png, ...png.slice(33)]).subarray(1);
     const doc = new jsPDF();
     const image = doc.processPNG(input, 0, "rgb", "FAST");
-    expect(image.data).toBe(atob("eJxjYGVhZmRiZhTl5mBlZgAAAcUARA=="));
+    expect(image.data).toEqual(Uint8Array.fromBase64("eJxjYGVhZmRiZhTl5mBlZgAAAcUARA=="));
     expect(image.predictor).toBe(15);
     input[46] ^= 1;
     expect(() => doc.processPNG(input, 0, "rgb", "FAST")).toThrow(/CRC/);
@@ -67,8 +67,8 @@ describe("PNG image streams", () => {
       ),
     );
     const image = new jsPDF().processPNG(png, 0, "gray", "NONE");
-    expect([...bytes(image.data)]).toEqual([0x12, 0x34, 0xde, 0xad]);
-    expect([...bytes(image.sMask)]).toEqual([0x56, 0x78, 0xbe, 0xef]);
+    expect([...image.data]).toEqual([0x12, 0x34, 0xde, 0xad]);
+    expect([...image.sMask]).toEqual([0x56, 0x78, 0xbe, 0xef]);
   });
 
   it("skips padding bits between short indexed rows", () => {
@@ -78,6 +78,6 @@ describe("PNG image streams", () => {
       ),
     );
     const image = new jsPDF().processPNG(png, 0, "indexed", "NONE");
-    expect([...bytes(image.sMask)]).toEqual([0, 123, 255, 255, 123, 0]);
+    expect([...image.sMask]).toEqual([0, 123, 255, 255, 123, 0]);
   });
 });

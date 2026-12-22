@@ -49,9 +49,7 @@ import { zlibSync } from "../libs/fflate.js";
     const compress =
       compression && compression !== this.image_compression.NONE;
     return {
-      data: this.__addimage__.arrayBufferToBinaryString(
-        compress ? zlibSync(indices) : indices
-      ),
+      data: compress ? zlibSync(indices) : indices,
       filter: compress ? this.decode.FLATE_DECODE : undefined,
       colorSpace: this.color_spaces.INDEXED,
       bitsPerComponent: 8,

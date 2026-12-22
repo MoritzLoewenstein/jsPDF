@@ -132,20 +132,6 @@ jsPDF.API.processPNG = function(imageData, index, alias, compression) {
     if (needSMask) sMask = alphaBytes;
   }
 
-  if (
-    this.__addimage__.isArrayBuffer(imageData) ||
-    this.__addimage__.isArrayBufferView(imageData)
-  ) {
-    imageData = this.__addimage__.arrayBufferToBinaryString(imageData);
-  }
-
-  if (
-    (sMask && this.__addimage__.isArrayBuffer(sMask)) ||
-    this.__addimage__.isArrayBufferView(sMask)
-  ) {
-    sMask = this.__addimage__.arrayBufferToBinaryString(sMask);
-  }
-
   return {
     alias,
     data: imageData,
@@ -184,17 +170,23 @@ jsPDF.API.processPNG = function(imageData, index, alias, compression) {
 
 function idatStream(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let stream = "";
+  const chunks: Uint8Array[] = [];
+  let size = 0;
   for (let offset = 8; offset + 12 <= bytes.length;) {
     const length = view.getUint32(offset);
     const type = view.getUint32(offset + 4);
     if (type === 0x49454e44) break; // IEND
     if (type === 0x49444154) { // IDAT
-      stream += jsPDF.API.__addimage__.arrayBufferToBinaryString(
-        bytes.subarray(offset + 8, offset + 8 + length)
-      );
+      chunks.push(bytes.subarray(offset + 8, offset + 8 + length));
+      size += length;
     }
     offset += length + 12;
+  }
+  const stream = new Uint8Array(size);
+  let position = 0;
+  for (const chunk of chunks) {
+    stream.set(chunk, position);
+    position += chunk.length;
   }
   return stream;
 }
@@ -238,8 +230,7 @@ function compressBytes(
   if (!filtered) {
     bytes = applyPngFilterMethod(bytes, lineByteLength, bytesPerPixel, filter_method);
   }
-  const dat = zlibSync(bytes, { level: level });
-  return jsPDF.API.__addimage__.arrayBufferToBinaryString(dat);
+  return zlibSync(bytes, { level });
 }
 
 function applyPngFilterMethod(

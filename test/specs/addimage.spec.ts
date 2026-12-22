@@ -122,12 +122,12 @@ describe("Module: addimage", () => {
         20,
         explicit ? "second" : undefined
       );
-      const images = Object.values<{ data: string }>(doc.internal.collections.addImage_images);
+      const images = Object.values<{ data: Uint8Array }>(doc.internal.collections.addImage_images);
       expect(images.length).toEqual(expectedCount);
       expect((pdfString(doc.toUint8Array()).match(/\/Subtype \/Image\b/g) || []).length).toEqual(
         expectedCount
       );
-      expect(images.map(image => image.data)).toEqual(
+      expect(images.map(image => pdfString(image.data))).toEqual(
         identical
           ? ["\xff\x00\x00\x00\x00\xff"]
           : ["\xff\x00\x00\x00\x00\xff", "\xff\x00\x00\x00\xff\x00"]
