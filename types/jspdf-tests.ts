@@ -243,7 +243,7 @@ function test_images() {
 
   const createPDF = function(imgData: string) {
     const doc = new jsPDF();
-    doc.addImage(imgData, "JPEG", 10, 10, 50, 50, "monkey"); // Cache the image using the alias 'monkey'
+    doc.addImage(imgData, { format: "JPEG", x: 10, y: 10, width: 50, height: 50, alias: "monkey" }); // Cache the image using the alias 'monkey'
     doc.addImage("monkey", 70, 10, 100, 120); // use the cached 'monkey' image, JPEG is optional regardless
     doc.addImage({
       imageData: imgData,

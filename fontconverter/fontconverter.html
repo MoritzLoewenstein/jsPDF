@@ -67,7 +67,7 @@
       jsFile += moduleFormat === "es" ? "export default " : `globalThis[${JSON.stringify(fontName + '-' + fontStyle)}] = `;
       jsFile += `function registerFont(doc) {\n`;
       jsFile += `  const font = Uint8Array.fromBase64("${window.loadedFileContents}");\n`;
-      jsFile += `  doc.addFont(font, ${JSON.stringify(fontName)}, ${JSON.stringify(fontStyle)});\n}\n`;
+      jsFile += `  doc.addFont(font, { family: ${JSON.stringify(fontName)}, style: ${JSON.stringify(fontStyle)} });\n}\n`;
 
       var newJsfile = new File([jsFile], fontName + '-' + fontStyle + '.js', { type: 'text/plain;charset=utf-8' });
       saveAs(newJsfile);

@@ -75,7 +75,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const doc = new jsPDF({ imageCodecs: [png] }); // npm install fast-png fflate
 doc.text("Hello world!", 10, 10);
-doc.addImage(await readFile("logo.png"), "PNG", 10, 20, 30, 30);
+doc.addImage(await readFile("logo.png"), { x: 10, y: 20, width: 30, height: 30 });
 await writeFile("a4.pdf", doc.toUint8Array());
 ```
 
@@ -120,7 +120,7 @@ Use these bytes directly, without a binary-string conversion.
 For original image fidelity, prefer the encoded bytes over a decoded DOM image, which is redrawn on a canvas
 and requires same-origin or CORS permission. SVG rendering can still load external resources.
 
-Pass TrueType bytes directly to `doc.addFont(bytes, family, style)`. The virtual file system has been removed.
+Pass TrueType bytes directly to `doc.addFont(bytes, { family, style })`. The virtual file system has been removed.
 Regenerate old font converter scripts or decode their base64 before calling `addFont`.
 
 ### Optional codecs and compression
@@ -201,7 +201,7 @@ const response = await fetch("MyFont.ttf");
 if (!response.ok) throw new Error(`Font request failed: ${response.status}`);
 const myFont = new Uint8Array(await response.arrayBuffer());
 
-doc.addFont(myFont, "MyFont", "normal");
+doc.addFont(myFont, { family: "MyFont" });
 doc.setFont("MyFont");
 ```
 
@@ -210,7 +210,7 @@ doc.setFont("MyFont");
 Since the merge with the [yWorks fork](https://github.com/yWorks/jsPDF) there are a lot of new features. However, some
 of them are API breaking, which is why there is an API-switch between two API modes:
 
-- In "compat" API mode, jsPDF has the same API as MrRio's original version, which means full compatibility with plugins.
+- In "compat" API mode, jsPDF uses the original top-left coordinate system.
   However, some advanced features like transformation matrices and patterns won't work. This is the default mode.
 - In "advanced" API mode, jsPDF has the API you're used from the yWorks-fork version. This means the availability of
   all advanced features like patterns, FormObjects, and transformation matrices.

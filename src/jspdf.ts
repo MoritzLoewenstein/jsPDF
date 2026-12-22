@@ -4582,11 +4582,14 @@ function initializeDocument(API: Record<string, any>, options: DocumentOptions) 
    */
   API.addFont = function(
     fontData: Uint8Array,
-    fontName,
-    fontStyle,
-    fontWeight,
-    encoding
+    family: string | PDF.FontOptions,
+    style = "normal",
+    weight?: string | number,
+    charset?: PDF.FontOptions["encoding"]
   ) {
+    const settings = typeof family === "string" ? { family, style, weight, encoding: charset } : family;
+    const { family: fontName, weight: fontWeight } = settings;
+    let { style: fontStyle = "normal", encoding } = settings;
     if (!ArrayBuffer.isView(fontData) || Object.prototype.toString.call(fontData) !== "[object Uint8Array]") {
       throw new TypeError("addFont expects TrueType font bytes as a Uint8Array.");
     }
@@ -4596,8 +4599,8 @@ function initializeDocument(API: Record<string, any>, options: DocumentOptions) 
       "Identity-H",
       "WinAnsiEncoding"
     ];
-    if (encodingOptions.includes(fontWeight)) {
-      encoding = fontWeight;
+    if (typeof fontWeight === "string" && encodingOptions.includes(fontWeight)) {
+      encoding = fontWeight as PDF.FontOptions["encoding"];
     } else if (fontWeight) {
       fontStyle = combineFontStyleAndFontWeight(fontStyle, fontWeight);
     }

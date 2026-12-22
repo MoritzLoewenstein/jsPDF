@@ -367,11 +367,21 @@ declare module "jspdf" {
     | "WEBP"
     | "BMP";
 
-  export interface ImageOptions {
+  export interface ImageOptions extends ImagePlacement {
     imageData:
       | string
       | Uint8Array
       | RGBAData;
+  }
+
+  export interface FontOptions {
+    family: string;
+    style?: string;
+    weight?: string | number;
+    encoding?: "StandardEncoding" | "MacRomanEncoding" | "Identity-H" | "WinAnsiEncoding";
+  }
+
+  export interface ImagePlacement {
     x: number;
     y: number;
     width: number;
@@ -577,16 +587,13 @@ declare module "jspdf" {
     advancedAPI(body?: (pdf: jsPDF) => void): void;
     isAdvancedAPI(): boolean;
 
+    addFont(fontData: Uint8Array, options: FontOptions): string;
     addFont(
       fontData: Uint8Array,
       fontName: string,
       fontStyle: string,
       fontWeight?: string | number,
-      encoding?:
-        | "StandardEncoding"
-        | "MacRomanEncoding"
-        | "Identity-H"
-        | "WinAnsiEncoding"
+      encoding?: FontOptions["encoding"]
     ): string;
     addGState(key: string, gState: GState): jsPDF;
     addPage(
@@ -786,6 +793,7 @@ declare module "jspdf" {
      */
 
     // jsPDF plugin: addImage
+    addImage(imageData: ImageOptions["imageData"], options: ImagePlacement): jsPDF;
     addImage(
       imageData:
         | string

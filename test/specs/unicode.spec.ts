@@ -16,7 +16,7 @@ describe("Module: Unicode: Russian", function() {
       floatPrecision: 2
     });
 
-    doc.addFont(PTSans, "PTSans", "normal");
+    doc.addFont(PTSans, { family: "PTSans" });
 
     doc.setFont("PTSans"); // set font
     doc.setFontSize(10);

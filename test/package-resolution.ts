@@ -43,17 +43,18 @@ assert.equal(new PDF().processPNG, undefined);
 assert.equal(doc.getImageProperties(foreign).fileType, "PNG");
 assert.match(
   Buffer.from(
-    new PDF(options).addImage(foreign, 0, 0, 1, 1).toUint8Array(),
+    new PDF(options)
+      .addImage(foreign, { x: 0, y: 0, width: 1, height: 1 })
+      .toUint8Array(),
   ).toString("latin1"),
   /\/Subtype \/Image/,
 );
 const font = readFileSync(new URL("reference/PTSans.ttf", import.meta.url));
 const fontDoc = new PDF();
-fontDoc.addFont(
-  runInNewContext("new Uint8Array(font)", { font }),
-  "PTSans",
-  "normal",
-);
+fontDoc.addFont(runInNewContext("new Uint8Array(font)", { font }), {
+  family: "PTSans",
+  style: "normal",
+});
 assert.deepEqual(fontDoc.getFontList().PTSans, ["normal"]);
 const base64 = png.toString("base64");
 doc.addImage(base64, "PNG", 0, 0, 20, 20);

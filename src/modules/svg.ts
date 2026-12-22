@@ -27,10 +27,20 @@ import type { jsPDF } from "jspdf";
 import type { SVGOptions } from "jspdf/svg";
 
 /** Rasterize an SVG into a PDF image, retaining its transparent background. */
-export async function addSvgAsImage(doc: jsPDF, svg: string, options: SVGOptions) {
-  const { x, y, width, height, alias, compression, rotation } = options;
-  if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
-    throw new RangeError("Expected finite SVG coordinates and positive dimensions.");
+export async function addSvgAsImage(
+  doc: jsPDF,
+  svg: string,
+  options: SVGOptions,
+) {
+  const { x, y, width, height } = options;
+  if (
+    ![x, y, width, height].every(Number.isFinite) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    throw new RangeError(
+      "Expected finite SVG coordinates and positive dimensions.",
+    );
   }
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(width);
@@ -42,8 +52,11 @@ export async function addSvgAsImage(doc: jsPDF, svg: string, options: SVGOptions
     ignoreAnimation: true,
     ignoreDimensions: true,
     scaleWidth: canvas.width,
-    scaleHeight: canvas.height
+    scaleHeight: canvas.height,
   });
   await renderer.render();
-  doc.addImage(context.getImageData(0, 0, canvas.width, canvas.height), "RGBA", x, y, width, height, alias, compression, rotation);
+  doc.addImage(context.getImageData(0, 0, canvas.width, canvas.height), {
+    ...options,
+    format: "RGBA",
+  });
 }

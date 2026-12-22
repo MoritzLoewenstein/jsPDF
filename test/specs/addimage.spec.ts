@@ -24,7 +24,7 @@ describe("Module: addimage", () => {
       format: "a4",
       floatPrecision: 2
     });
-    doc.addImage(jpg, "JPEG", 300, 200, 280, 210, undefined, undefined, 45);
+    doc.addImage(jpg, { format: "JPEG", x: 300, y: 200, width: 280, height: 210, rotation: 45 });
 
     comparePdf(doc.toUint8Array(), "rotation-45.pdf", "addimage");
   });

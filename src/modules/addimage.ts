@@ -33,6 +33,30 @@
  */
 
 import type { ModuleMethods } from "../modules.js";
+import type { ImageOptions, ImagePlacement, ImageCompression } from "jspdf";
+
+type ImagePosition = [x: number, y: number, width: number, height: number, alias?: string, compression?: ImageCompression, rotation?: number];
+
+function imageOptions(
+  input: ImageOptions["imageData"] | (ImageOptions & { w?: number; h?: number; angle?: number }),
+  args: [] | [ImagePlacement] | ImagePosition | [string, ...ImagePosition]
+) {
+  if (typeof input === "object" && "imageData" in input) {
+    return {
+      ...input, x: input.x ?? 0, y: input.y ?? 0,
+      width: input.w ?? input.width, height: input.h ?? input.height,
+      rotation: input.rotation ?? input.angle
+    };
+  }
+  if (typeof args[0] === "object" && args[0] !== null) {
+    return { imageData: input, ...args[0] };
+  }
+  const explicitFormat = typeof args[0] !== "number";
+  const format = explicitFormat ? args[0] : undefined;
+  const [x, y, width, height, alias, compression, rotation] =
+    (explicitFormat ? args.slice(1) : args) as ImagePosition;
+  return { imageData: input, format, x, y, width, height, alias, compression, rotation };
+}
 
 export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
@@ -787,82 +811,26 @@ export default function install(jsPDFAPI: ModuleMethods) {
    * @public
    * @function
    * @param {string|Uint8Array|RGBAData} imageData Encoded bytes, Base64 or RGBA pixels.
-   * @param {string} format format of file if filetype-recognition fails or in case of a Canvas-Element needs to be specified (default for Canvas is JPEG), e.g. 'JPEG', 'PNG', 'WEBP'
-   * @param {number} x x Coordinate (in units declared at inception of PDF document) against left edge of the page
-   * @param {number} y y Coordinate (in units declared at inception of PDF document) against upper edge of the page
-   * @param {number} width width of the image (in units declared at inception of PDF document)
-   * @param {number} height height of the Image (in units declared at inception of PDF document)
-   * @param {string} alias alias of the image (if used multiple times)
-   * @param {string} compression compression of the generated JPEG, can have the values 'NONE', 'FAST', 'MEDIUM' and 'SLOW'
-   * @param {number} rotation rotation of the image in degrees (0-359)
+   * @param {ImagePlacement} options Position, dimensions and optional format, alias, compression and rotation.
    *
    * @throws {Error} if the input is invalid, such as invalid image data.
    *
    * @returns jsPDF
    */
-  jsPDFAPI.addImage = function() {
-    var imageData, format, x, y, w, h, alias, compression, rotation;
-
-    imageData = arguments[0];
-    if (typeof arguments[1] === "number") {
-      format = UNKNOWN;
-      x = arguments[1];
-      y = arguments[2];
-      w = arguments[3];
-      h = arguments[4];
-      alias = arguments[5];
-      compression = arguments[6];
-      rotation = arguments[7];
-    } else {
-      format = arguments[1];
-      x = arguments[2];
-      y = arguments[3];
-      w = arguments[4];
-      h = arguments[5];
-      alias = arguments[6];
-      compression = arguments[7];
-      rotation = arguments[8];
-    }
-
-    if (
-      typeof imageData === "object" &&
-      "imageData" in imageData
-    ) {
-      var options = imageData;
-
-      imageData = options.imageData;
-      format = options.format || format || UNKNOWN;
-      x = options.x || x || 0;
-      y = options.y || y || 0;
-      w = options.w || options.width || w;
-      h = options.h || options.height || h;
-      alias = options.alias || alias;
-      compression = options.compression || compression;
-      rotation = options.rotation || options.angle || rotation;
-    }
-
-    //If compression is not explicitly set, determine if we should use compression
-    var filter = this.internal.getFilters();
-    if (compression === undefined && filter.indexOf("FlateEncode") !== -1) {
-      compression = "SLOW";
-    }
-
-    if (isNaN(x) || isNaN(y)) {
+  jsPDFAPI.addImage = function(
+    input: ImageOptions["imageData"] | ImageOptions,
+    ...args: [] | [ImagePlacement] | ImagePosition | [string, ...ImagePosition]
+  ) {
+    const { imageData, format, x, y, width, height, alias, rotation, compression } =
+      imageOptions(input, args);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
       throw new Error("Invalid coordinates passed to jsPDF.addImage");
     }
-
     initialize.call(this);
-
-    var image = processImageData.call(
-      this,
-      imageData,
-      format,
-      alias,
-      compression
-    );
-
-    writeImageToPDF.call(this, x, y, w, h, image, rotation);
-
+    const mode = compression === undefined && this.internal.getFilters().includes("FlateEncode")
+      ? "SLOW" : compression;
+    const image = processImageData.call(this, imageData, format, alias, mode);
+    writeImageToPDF.call(this, x, y, width, height, image, rotation);
     return this;
   };
 
