@@ -2,7 +2,6 @@
 /**
  * Standard spec tests
  *
- * These tests return the datauristring so that reference files can be generated.
  * We compare the exact output.
  */
 
@@ -13,7 +12,7 @@ describe("Module: Annotations", () => {
     doc.link(5, 5, 20, 10, { pageNumber: 2, top: 17 });
     doc.addPage([100, 350]);
     doc.setPage(1);
-    expect(doc.output()).toContain("/XYZ 0 333. 0]");
+    expect(pdfString(doc.toUint8Array())).toContain("/XYZ 0 333. 0]");
   });
 
   it("should draw a closed annotation", () => {
@@ -30,7 +29,7 @@ describe("Module: Annotations", () => {
       contents: "This is text annotation (closed by default)",
       open: false
     });
-    comparePdf(doc.output(), "closed.pdf", "annotations");
+    comparePdf(doc.toUint8Array(), "closed.pdf", "annotations");
   });
   it("should draw an open annotation", () => {
     const doc = jsPDF({ floatPrecision: 2 });
@@ -46,7 +45,7 @@ describe("Module: Annotations", () => {
       contents: "This is text annotation (open by default)",
       open: true
     });
-    comparePdf(doc.output(), "open.pdf", "annotations");
+    comparePdf(doc.toUint8Array(), "open.pdf", "annotations");
   });
   it("should draw a free text annotation", () => {
     const doc = jsPDF({ floatPrecision: 2 });
@@ -61,7 +60,7 @@ describe("Module: Annotations", () => {
       contents: "This is a freetext annotation",
       color: "#ff0000"
     });
-    comparePdf(doc.output(), "freetext.pdf", "annotations");
+    comparePdf(doc.toUint8Array(), "freetext.pdf", "annotations");
   });
   it("should escape free text annotation style strings", () => {
     const doc = jsPDF({ floatPrecision: 2 });
@@ -77,7 +76,7 @@ describe("Module: Annotations", () => {
       color: '000000) /AA <</E <</S /JavaScript /JS (alert("x"))>>>> ('
     });
 
-    const output = doc.output();
+    const output = pdfString(doc.toUint8Array());
     const dsMatch = output.match(/\/DS\((.*)\) \/Border \[0 0 0\]/);
 
     expect(dsMatch).not.toBeNull();
@@ -100,7 +99,7 @@ describe("Module: Annotations", () => {
 
     doc.text("New page with difference size", 10, 10);
 
-    comparePdf(doc.output(), "insertLinkAddPage.pdf", "annotations");
+    comparePdf(doc.toUint8Array(), "insertLinkAddPage.pdf", "annotations");
   });
   it("should add a multline link to the page", () => {
     var doc = new jsPDF({
@@ -112,7 +111,7 @@ describe("Module: Annotations", () => {
       maxWidth: 20
     });
 
-    comparePdf(doc.output(), "multiLineLinkWithText.pdf", "annotations");
+    comparePdf(doc.toUint8Array(), "multiLineLinkWithText.pdf", "annotations");
   });
   it("should align text link based on the align option", () => {
     var doc = new jsPDF({
@@ -146,6 +145,6 @@ describe("Module: Annotations", () => {
       { align: "right", url: "https://www.google.com" }
     );
 
-    comparePdf(doc.output(), "textLinkWithAlignOptions.pdf", "annotations");
+    comparePdf(doc.toUint8Array(), "textLinkWithAlignOptions.pdf", "annotations");
   });
 });

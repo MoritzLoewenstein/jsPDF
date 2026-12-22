@@ -2,7 +2,7 @@ import { jsPDF } from "jspdf";
 
 declare global {
   function comparePdf(
-    actual: string,
+    actual: Uint8Array,
     referencePath: string,
     module?: string
   ): void;
@@ -15,6 +15,6 @@ describe("Typescript", () => {
   it("basic test", () => {
     const doc = new jsPDF();
     doc.text("TypeScript test", 30, 30);
-    comparePdf(doc.output(), "typescript-basic.pdf", "typescript");
+    comparePdf(doc.toUint8Array(), "typescript-basic.pdf", "typescript");
   });
 });

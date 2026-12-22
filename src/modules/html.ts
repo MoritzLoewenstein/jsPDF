@@ -450,63 +450,6 @@ Worker.prototype.toPdf = function toPdf() {
   });
 };
 
-/* ----- OUTPUT / SAVE ----- */
-
-Worker.prototype.output = function output(type, options, src) {
-  // Redirect requests to the correct function (outputPdf / outputImg).
-  src = src || "pdf";
-  if (src.toLowerCase() === "img" || src.toLowerCase() === "image") {
-    return this.outputImg(type, options);
-  } else {
-    return this.outputPdf(type, options);
-  }
-};
-
-Worker.prototype.outputPdf = function outputPdf(type, options) {
-  // Set up function prerequisites.
-  var prereqs = [
-    function checkPdf() {
-      return this.prop.pdf || this.toPdf();
-    }
-  ];
-
-  // Fulfill prereqs then perform the appropriate output.
-  return this.thenList(prereqs).then(function outputPdf_main() {
-    /* Currently implemented output types:
-     *    https://rawgit.com/MrRio/jsPDF/master/docs/jspdf.js.html#line992
-     *  arraybuffer, blob, bloburi/bloburl,
-     *  datauristring/dataurlstring, dataurlnewwindow, datauri/dataurl
-     */
-    return this.prop.pdf.output(type, options);
-  });
-};
-
-Worker.prototype.outputImg = function outputImg(type) {
-  // Set up function prerequisites.
-  var prereqs = [
-    function checkImg() {
-      return this.prop.img || this.toImg();
-    }
-  ];
-
-  // Fulfill prereqs then perform the appropriate output.
-  return this.thenList(prereqs).then(function outputImg_main() {
-    switch (type) {
-      case undefined:
-      case "img":
-        return this.prop.img;
-      case "datauristring":
-      case "dataurlstring":
-        return this.prop.img.src;
-      case "datauri":
-      case "dataurl":
-        return (document.location.href = this.prop.img.src);
-      default:
-        throw 'Image output type "' + type + '" is not supported.';
-    }
-  });
-};
-
 Worker.prototype.doCallback = function doCallback() {
   // Set up function prerequisites.
   var prereqs = [
@@ -738,7 +681,6 @@ Worker.prototype.error = function error(msg) {
 /* ----- ALIASES ----- */
 
 Worker.prototype.using = Worker.prototype.set;
-Worker.prototype.export = Worker.prototype.output;
 Worker.prototype.run = Worker.prototype.then;
 
 /**

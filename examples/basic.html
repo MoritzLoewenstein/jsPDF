@@ -404,7 +404,7 @@ var createPDF = function(imgData) {
     });
 
     // Output as Data URI
-    doc.output('datauri');
+    window.location.assign(URL.createObjectURL(new Blob([doc.toUint8Array()], { type: "application/pdf" })));
 }
 
 getImageFromUrl('thinking-monkey.jpg', createPDF);

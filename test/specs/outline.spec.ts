@@ -2,7 +2,6 @@
 /**
  * Standard spec tests
  *
- * These tests return the datauristring so that reference files can be generated.
  * We compare the exact output.
  */
 
@@ -13,7 +12,7 @@ describe("Module: Outline", () => {
     doc.outline.add(null, "Page 1", { pageNumber: 1 });
     doc.addPage();
 
-    comparePdf(doc.output(), "bookmark-pt.pdf", "outline");
+    comparePdf(doc.toUint8Array(), "bookmark-pt.pdf", "outline");
   });
 
   // @TODO: Document
@@ -22,7 +21,7 @@ describe("Module: Outline", () => {
     doc.outline.add(null, "Page 1", { pageNumber: 1 });
     doc.addPage();
 
-    comparePdf(doc.output(), "bookmark-in.pdf", "outline");
+    comparePdf(doc.toUint8Array(), "bookmark-in.pdf", "outline");
   });
 
   // @TODO: Document
@@ -31,7 +30,7 @@ describe("Module: Outline", () => {
     doc.outline.add(null, "Page 1", { pageNumber: 1 });
     doc.addPage();
 
-    comparePdf(doc.output(), "bookmark-mm.pdf", "outline");
+    comparePdf(doc.toUint8Array(), "bookmark-mm.pdf", "outline");
   });
 
   // @TODO: Document

@@ -2,7 +2,6 @@
 /**
  * Standard spec tests
  *
- * These tests return the datauristring so that reference files can be generated.
  * We compare the exact output.
  */
 
@@ -12,49 +11,49 @@ describe("Core: Display modes", () => {
     const doc = new jsPDF({ floatPrecision: 2 });
     doc.setDisplayMode("fullheight");
     doc.text(10, 10, "This is a test");
-    comparePdf(doc.output(), "zoom-full-height.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "zoom-full-height.pdf", "pages");
   });
 
   it("should set zoom mode to full width", () => {
     const doc = new jsPDF({ floatPrecision: 2 });
     doc.setDisplayMode("fullwidth");
     doc.text(10, 10, "This is a test");
-    comparePdf(doc.output(), "zoom-full-width.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "zoom-full-width.pdf", "pages");
   });
 
   it("should set zoom mode to full page", () => {
     const doc = new jsPDF({ orientation: "landscape", floatPrecision: 2 });
     doc.setDisplayMode("fullpage");
     doc.text(10, 10, "This is a test");
-    comparePdf(doc.output(), "zoom-full-page.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "zoom-full-page.pdf", "pages");
   });
 
   it("should set zoom mode to original", () => {
     const doc = new jsPDF({ orientation: "landscape", floatPrecision: 2 });
     doc.setDisplayMode("original");
     doc.text(10, 10, "This is a test");
-    comparePdf(doc.output(), "zoom-original.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "zoom-original.pdf", "pages");
   });
 
   it("should set zoom mode to 2x", () => {
     const doc = new jsPDF({ orientation: "landscape", floatPrecision: 2 });
     doc.setDisplayMode(2);
     doc.text(20, 20, "This is a test");
-    comparePdf(doc.output(), "zoom-2x.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "zoom-2x.pdf", "pages");
   });
 
   it("should set zoom mode to 3x", () => {
     const doc = new jsPDF({ orientation: "landscape", floatPrecision: 2 });
     doc.setDisplayMode(3);
     doc.text(20, 20, "This is a test");
-    comparePdf(doc.output(), "zoom-3x.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "zoom-3x.pdf", "pages");
   });
 
   it("should set zoom mode to 3x", () => {
     const doc = new jsPDF({ orientation: "landscape", floatPrecision: 2 });
     doc.setDisplayMode("300%");
     doc.text(20, 20, "This is a test");
-    comparePdf(doc.output(), "zoom-3x.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "zoom-3x.pdf", "pages");
   });
 
   it("should display in continuous mode", () => {
@@ -67,7 +66,7 @@ describe("Core: Display modes", () => {
     doc.addPage();
     doc.text(10, 10, "Page 4");
     doc.setDisplayMode(null, "continuous");
-    comparePdf(doc.output(), "continuous.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "continuous.pdf", "pages");
   });
 
   it("should display in single page mode", () => {
@@ -80,7 +79,7 @@ describe("Core: Display modes", () => {
     doc.addPage();
     doc.text(10, 10, "Page 4");
     doc.setDisplayMode(null, "single");
-    comparePdf(doc.output(), "single.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "single.pdf", "pages");
   });
 
   it("should display in two column left mode", () => {
@@ -93,7 +92,7 @@ describe("Core: Display modes", () => {
     doc.addPage();
     doc.text(10, 10, "Page 4");
     doc.setDisplayMode(null, "twoleft");
-    comparePdf(doc.output(), "twoleft.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "twoleft.pdf", "pages");
   });
 
   it("should display in two column left mode with shorter syntax", () => {
@@ -106,7 +105,7 @@ describe("Core: Display modes", () => {
     doc.addPage();
     doc.text(10, 10, "Page 4");
     doc.setDisplayMode(null, "two");
-    comparePdf(doc.output(), "twoleft.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "twoleft.pdf", "pages");
   });
 
   it("should display in two column right mode", () => {
@@ -119,7 +118,7 @@ describe("Core: Display modes", () => {
     doc.addPage();
     doc.text(10, 10, "Page 4");
     doc.setDisplayMode(null, "tworight");
-    comparePdf(doc.output(), "tworight.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "tworight.pdf", "pages");
   });
 
   it("should use outline display mode", () => {
@@ -132,7 +131,7 @@ describe("Core: Display modes", () => {
     doc.addPage();
     doc.text(10, 10, "Page 4");
     doc.setDisplayMode(null, null, "UseOutlines");
-    comparePdf(doc.output(), "outlines.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "outlines.pdf", "pages");
   });
 
   it("should use thumbnail display mode", () => {
@@ -145,7 +144,7 @@ describe("Core: Display modes", () => {
     doc.addPage();
     doc.text(10, 10, "Page 4");
     doc.setDisplayMode(null, null, "UseThumbs");
-    comparePdf(doc.output(), "thumbs.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "thumbs.pdf", "pages");
   });
 
   it("should use fullscreen display mode", () => {
@@ -158,7 +157,7 @@ describe("Core: Display modes", () => {
     doc.addPage();
     doc.text(10, 10, "Page 4");
     doc.setDisplayMode(null, null, "FullScreen");
-    comparePdf(doc.output(), "fullscreen.pdf", "pages");
+    comparePdf(doc.toUint8Array(), "fullscreen.pdf", "pages");
   });
 
   it("should throw an error for invalid page modes", () => {

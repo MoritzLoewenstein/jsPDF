@@ -2,7 +2,6 @@
 /**
  * Standard spec tests
  *
- * These tests return the datauristring so that reference files can be generated.
  * We compare the exact output.
  */
 
@@ -20,7 +19,7 @@ describe("Core: Shapes", () => {
     doc.setDrawColor(0);
     doc.setFillColor(255, 0, 0);
     doc.circle(120, 20, 5, "FD");
-    comparePdf(doc.output(), "circles.pdf", "shapes");
+    comparePdf(doc.toUint8Array(), "circles.pdf", "shapes");
   });
 
   it("should draw rectangles (colors directly passed by channels)", () => {
@@ -54,7 +53,7 @@ describe("Core: Shapes", () => {
     doc.setFillColor(255, 255, 255);
     doc.roundedRect(140, 20, 10, 10, 3, 3, "FD");
 
-    comparePdf(doc.output(), "rectangles.pdf", "shapes");
+    comparePdf(doc.toUint8Array(), "rectangles.pdf", "shapes");
   });
 
   it("should draw rectangles (colors directly passed by short rgb)", () => {
@@ -89,7 +88,7 @@ describe("Core: Shapes", () => {
     doc.setFillColor("#fff");
     doc.roundedRect(140, 20, 10, 10, 3, 3, "FD");
 
-    comparePdf(doc.output(), "rectangles.pdf", "shapes");
+    comparePdf(doc.toUint8Array(), "rectangles.pdf", "shapes");
   });
 
   it("should draw rectangles (colors directly passed by rgb)", () => {
@@ -124,7 +123,7 @@ describe("Core: Shapes", () => {
     doc.setFillColor("#ffffff");
     doc.roundedRect(140, 20, 10, 10, 3, 3, "FD");
 
-    comparePdf(doc.output(), "rectangles.pdf", "shapes");
+    comparePdf(doc.toUint8Array(), "rectangles.pdf", "shapes");
   });
 
   it("should draw rectangles (colors directly passed by colorNames)", () => {
@@ -159,7 +158,7 @@ describe("Core: Shapes", () => {
     doc.setFillColor("white");
     doc.roundedRect(140, 20, 10, 10, 3, 3, "FD");
 
-    comparePdf(doc.output(), "rectangles.pdf", "shapes");
+    comparePdf(doc.toUint8Array(), "rectangles.pdf", "shapes");
   });
 
   it("should draw a line", () => {
@@ -167,7 +166,7 @@ describe("Core: Shapes", () => {
 
     // horizontal line
     doc.line(20, 20, 60, 20);
-    comparePdf(doc.output(), "line.pdf", "shapes");
+    comparePdf(doc.toUint8Array(), "line.pdf", "shapes");
   });
 
   it("should draw lines", () => {
@@ -202,7 +201,7 @@ describe("Core: Shapes", () => {
     doc.setLineWidth(1.5);
     doc.line(115, 20, 115, 60);
 
-    comparePdf(doc.output(), "lines.pdf", "shapes");
+    comparePdf(doc.toUint8Array(), "lines.pdf", "shapes");
   });
 
   it("should use grey color mode", () => {
@@ -210,6 +209,6 @@ describe("Core: Shapes", () => {
     doc.setFillColor(22);
     doc.rect(20, 20, 10, 10, "F");
 
-    comparePdf(doc.output(), "fill-color.pdf", "shapes");
+    comparePdf(doc.toUint8Array(), "fill-color.pdf", "shapes");
   });
 });

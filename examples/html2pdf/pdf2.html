@@ -75,7 +75,7 @@
 				var iframe = document.createElement('iframe');
 				iframe.setAttribute('style', 'position:absolute;top:0;right:0;height:100%; width:600px');
 				document.body.appendChild(iframe);
-				iframe.src = pdf.output('datauristring');
+				iframe.src = 'data:application/pdf;base64,' + pdf.toUint8Array().toBase64();
 			}
 		});
 	</script>

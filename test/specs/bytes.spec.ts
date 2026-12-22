@@ -8,7 +8,7 @@ describe("In-memory I/O", () => {
     expect(() => doc.toUint8Array()).toThrow(failure);
     doc.internal.events.unsubscribe(token);
     doc.text("after failure", 10, 10);
-    expect(doc.output()).toContain("(after failure) Tj");
+    expect(pdfString(doc.toUint8Array())).toContain("(after failure) Tj");
   });
 
   it("returns independent PDF bytes, including high bytes in compressed streams", () => {
@@ -16,9 +16,10 @@ describe("In-memory I/O", () => {
     doc.text("Résumé", 10, 10);
     const bytes = doc.toUint8Array();
     expect(bytes).toBeInstanceOf(Uint8Array);
-    expect(String.fromCharCode(...bytes)).toBe(doc.output());
+    const original = bytes.slice();
+    expect(original.slice(9, 14)).toEqual(Uint8Array.of(37, 186, 223, 172, 224));
     bytes.fill(0);
-    expect(String.fromCharCode(...doc.toUint8Array())).toBe(doc.output());
+    expect(doc.toUint8Array()).toEqual(original);
   });
 
   it("does not treat paths or URLs as image data", () => {
@@ -49,7 +50,7 @@ describe("In-memory I/O", () => {
       const doc = new jsPDF();
       expect(doc.getImageProperties(image).width).toBe(image.naturalWidth);
       doc.addImage(image, 0, 0, 5, 5);
-      expect(doc.output()).toContain("/SMask");
+      expect(pdfString(doc.toUint8Array())).toContain("/SMask");
     });
   }
 });

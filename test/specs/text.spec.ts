@@ -2,7 +2,6 @@
 /**
  * Standard spec tests
  *
- * These tests return the datauristring so that reference files can be generated.
  * We compare the exact output.
  */
 
@@ -11,7 +10,7 @@ describe("Core: Standard Text", () => {
   it("encodes a long Unicode run without truncation or extra byte order marks", () => {
     const doc = new jsPDF();
     doc.text("あい".repeat(50000), 10, 10);
-    expect(doc.output().includes("(" + "\x30\x42\x30\x44".repeat(50000) + ") Tj")).toBe(true);
+    expect(pdfString(doc.toUint8Array()).includes("(" + "\x30\x42\x30\x44".repeat(50000) + ") Tj")).toBe(true);
   });
 
   it("should load", () => {
@@ -20,17 +19,17 @@ describe("Core: Standard Text", () => {
   });
   it("should generate blank page", () => {
     const doc = jsPDF({ floatPrecision: 2 });
-    comparePdf(doc.output(), "blank.pdf", "text");
+    comparePdf(doc.toUint8Array(), "blank.pdf", "text");
   });
   it("should allow text insertion", () => {
     const doc = jsPDF({ floatPrecision: 2 });
     doc.text(10, 10, "This is a test!");
-    comparePdf(doc.output(), "standard.pdf", "text");
+    comparePdf(doc.toUint8Array(), "standard.pdf", "text");
   });
   it("should allow text insertion at an angle", () => {
     const doc = jsPDF({ floatPrecision: 2 });
     doc.text(20, 20, "This is a test!", null, 20);
-    comparePdf(doc.output(), "angle.pdf", "text");
+    comparePdf(doc.toUint8Array(), "angle.pdf", "text");
   });
 
   // Returns the absolute start position and the direction of each line of text
@@ -45,7 +44,7 @@ describe("Core: Standard Text", () => {
     const lines = [];
     let matrix = [1, 0, 0, 1, 0, 0];
     let match;
-    while ((match = operators.exec(doc.output())) !== null) {
+    while ((match = operators.exec(pdfString(doc.toUint8Array()))) !== null) {
       if (match[1] !== undefined) {
         matrix = match.slice(1, 7).map(Number);
       } else {
@@ -133,7 +132,7 @@ describe("Core: Standard Text", () => {
     doc.setFont(undefined, "bolditalic");
     doc.text(20, 60, "This is courier bolditalic.");
 
-    comparePdf(doc.output(), "font-faces.pdf", "text");
+    comparePdf(doc.toUint8Array(), "font-faces.pdf", "text");
   });
   it("should support multiple pages", () => {
     const doc = jsPDF({ floatPrecision: 2 });
@@ -141,7 +140,7 @@ describe("Core: Standard Text", () => {
     doc.text(20, 30, "This is client-side JavaScript, pumping out a PDF.");
     doc.addPage();
     doc.text(20, 20, "Do you like that?");
-    comparePdf(doc.output(), "two-page.pdf", "text");
+    comparePdf(doc.toUint8Array(), "two-page.pdf", "text");
   });
   it("should support different size fonts", () => {
     const doc = jsPDF({ floatPrecision: 2 });
@@ -150,7 +149,7 @@ describe("Core: Standard Text", () => {
 
     doc.setFontSize(16);
     doc.text(20, 30, "This is some normal sized text underneath.");
-    comparePdf(doc.output(), "different-sizes.pdf", "text");
+    comparePdf(doc.toUint8Array(), "different-sizes.pdf", "text");
   });
   it("should support multiline text", () => {
     const doc = jsPDF({ floatPrecision: 2 });
@@ -160,7 +159,7 @@ describe("Core: Standard Text", () => {
       `This is a line
 break`
     );
-    comparePdf(doc.output(), "line-break.pdf", "text");
+    comparePdf(doc.toUint8Array(), "line-break.pdf", "text");
   });
 
   it("should support strokes", () => {
@@ -170,7 +169,7 @@ break`
     doc.text("Stroke off", 20, 60, { stroke: false });
     doc.text("Stroke on", 20, 80, { stroke: true });
 
-    comparePdf(doc.output(), "stroke.pdf", "text");
+    comparePdf(doc.toUint8Array(), "stroke.pdf", "text");
   });
 
   it("should display two red lines of text by rgb", () => {
@@ -180,7 +179,7 @@ break`
     doc.setTextColor(255, 0, 0);
     doc.text("Red on", 20, 40);
 
-    comparePdf(doc.output(), "color.pdf", "text");
+    comparePdf(doc.toUint8Array(), "color.pdf", "text");
   });
 
   it("should display two red lines of text by colorname", () => {
@@ -190,7 +189,7 @@ break`
     doc.setTextColor(255, 0, 0);
     doc.text("Red on", 20, 40);
 
-    comparePdf(doc.output(), "color.pdf", "text");
+    comparePdf(doc.toUint8Array(), "color.pdf", "text");
   });
 
   it("should display one line of red, one black by rgb", () => {
@@ -200,7 +199,7 @@ break`
     doc.setTextColor("#000000");
     doc.text("Black", 20, 40);
 
-    comparePdf(doc.output(), "red-black.pdf", "text");
+    comparePdf(doc.toUint8Array(), "red-black.pdf", "text");
   });
 
   it("should display one line of red, one black by colorname", () => {
@@ -210,7 +209,7 @@ break`
     doc.setTextColor("black");
     doc.text("Black", 20, 40);
 
-    comparePdf(doc.output(), "red-black.pdf", "text");
+    comparePdf(doc.toUint8Array(), "red-black.pdf", "text");
   });
 
   it("should display alternating styles when using getter functions", () => {
@@ -238,7 +237,7 @@ break`
     doc.setTextColor(previousColor);
     doc.setFont(undefined, previousStyle);
     doc.text("Bold Gray", 20, 120);
-    comparePdf(doc.output(), "alternating-text-styling.pdf", "text");
+    comparePdf(doc.toUint8Array(), "alternating-text-styling.pdf", "text");
   });
 
   // @TODO: Document alignment
@@ -258,7 +257,7 @@ break`
     doc.text(200, 110, "And some more", null, null, "right");
     doc.text(20, 120, "Back to left");
 
-    comparePdf(doc.output(), "alignment.pdf", "text");
+    comparePdf(doc.toUint8Array(), "alignment.pdf", "text");
   });
 
   it("should justify custom font", () => {
@@ -276,7 +275,7 @@ break`
         maxWidth: 100
       }
     );
-    comparePdf(doc.output(), "justify-custom-font.pdf", "text");
+    comparePdf(doc.toUint8Array(), "justify-custom-font.pdf", "text");
   });
 
   it("should throw an error if not a string", () => {
@@ -312,7 +311,7 @@ break`
     doc.text("hello", 10, 20, { charSpace: 2 });
     doc.text("hello", 10, 30, { charSpace: 5 });
     doc.text("hello", 10, 40, { charSpace: 10 });
-    comparePdf(doc.output(), "letter-spacing.pdf", "text");
+    comparePdf(doc.toUint8Array(), "letter-spacing.pdf", "text");
   });
 
   it("aligns letter-spaced text using only the gaps between glyphs", () => {
@@ -323,7 +322,7 @@ break`
     doc.text("AAAA", 100, 40, { align: "center" });
     doc.text("AAAA", 100, 60, { align: "right", charSpace: 0 });
     doc.text("A", 100, 80, { align: "right", charSpace: -2 });
-    const output = doc.output();
+    const output = pdfString(doc.toUint8Array());
     expect(output).toMatch(/85\. [\d.]+ Td\n\(AAAA\) Tj/);
     expect(output).toMatch(/0\. Tc\n76\. [\d.]+ Td\n\(AAAA\) Tj/);
     expect(output).toMatch(/94\. [\d.]+ Td\n\(A\) Tj/);
@@ -335,7 +334,7 @@ break`
     doc.text("hello", 10, 20, { horizontalScale: 0.75 });
     doc.text("hello", 10, 30, { horizontalScale: 1 });
     doc.text("hello", 10, 40, { horizontalScale: 1.5 });
-    comparePdf(doc.output(), "text-horizontal-scaling.pdf", "text");
+    comparePdf(doc.toUint8Array(), "text-horizontal-scaling.pdf", "text");
   });
 
   it("should respect autoencode and noBOM flags", () => {
@@ -355,6 +354,6 @@ break`
       flags: { autoencode: false, noBOM: false }
     });
 
-    comparePdf(doc.output(), "text-encoding-flags.pdf", "text");
+    comparePdf(doc.toUint8Array(), "text-encoding-flags.pdf", "text");
   });
 });

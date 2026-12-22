@@ -17,7 +17,7 @@ describe("Module: JPEGSupport", () => {
     });
     doc.addImage(blackpixel, "JPEG", 15, 40, 1, 1);
 
-    comparePdf(doc.output(), "blackpixel.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "blackpixel.pdf", "addimage");
   });
 
   it("jpg", () => {
@@ -32,7 +32,7 @@ describe("Module: JPEGSupport", () => {
     });
     doc.addImage(jpg, "JPEG", 100, 200, 280, 210, undefined, undefined);
 
-    comparePdf(doc.output(), "jpg.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "jpg.pdf", "addimage");
   });
 
   it("reads the size of a JPEG that has the DHT segment before the SOF segment", () => {

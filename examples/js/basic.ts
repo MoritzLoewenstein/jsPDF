@@ -73,7 +73,7 @@ function demoTextColors() {
   doc.text(20, 60, "This is blue.");
 
   // Output as Data URI
-  doc.output("datauri");
+  window.location.assign(URL.createObjectURL(new Blob([doc.toUint8Array()], { type: "application/pdf" })));
 }
 
 function demoMetadata() {
@@ -178,7 +178,7 @@ function demoLines() {
   doc.line(115, 20, 115, 60);
 
   // Output as Data URI
-  doc.output("datauri");
+  window.location.assign(URL.createObjectURL(new Blob([doc.toUint8Array()], { type: "application/pdf" })));
 }
 
 function demoCircles() {

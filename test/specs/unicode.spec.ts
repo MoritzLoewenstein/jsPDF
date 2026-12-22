@@ -2,7 +2,6 @@
 /**
  * Standard spec tests
  *
- * These tests return the datauristring so that reference files can be generated.
  * We compare the exact output.
  */
 
@@ -23,7 +22,7 @@ describe("Module: Unicode: Russian", function() {
     doc.setFontSize(10);
     doc.text("А ну чики брики и в дамки!", 10, 10);
 
-    comparePdf(doc.output(), "russian-1line.pdf", "unicode");
+    comparePdf(doc.toUint8Array(), "russian-1line.pdf", "unicode");
   });
 
   it("simple pdf with russian text (2 line)", function() {
@@ -39,6 +38,6 @@ describe("Module: Unicode: Russian", function() {
     doc.setFontSize(10);
     doc.text(["А ну чики брики", "и в дамки!"], 10, 10);
 
-    comparePdf(doc.output(), "russian-2line.pdf", "unicode");
+    comparePdf(doc.toUint8Array(), "russian-2line.pdf", "unicode");
   });
 });

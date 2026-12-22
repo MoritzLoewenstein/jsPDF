@@ -1,20 +1,5 @@
-/* global describe, it, jsPDF, comparePdf, vi, expect */
-/**
- * Standard spec tests
- *
- * These tests return the datauristring so that reference files can be generated.
- * We compare the exact output.
- */
-
 describe("Core: Initialization Options", () => {
   beforeAll(loadGlobals);
-  var global =
-    (typeof self !== "undefined" && self) ||
-    (typeof window !== "undefined" && window) ||
-    (typeof global !== "undefined" && global) ||
-    Function('return typeof this === "object" && this.content')() ||
-    Function("return this")();
-
   it("should make a compressed document", () => {
     const doc = jsPDF({
       compress: true,
@@ -22,7 +7,7 @@ describe("Core: Initialization Options", () => {
     });
     doc.text(10, 10, "This is a test");
 
-    comparePdf(doc.output(), "compress.pdf", "init");
+    comparePdf(doc.toUint8Array(), "compress.pdf", "init");
   });
 
   it("should make a landscape document", () => {
@@ -31,7 +16,7 @@ describe("Core: Initialization Options", () => {
       floatPrecision: 2
     });
     doc.text(10, 10, "This is a test!");
-    comparePdf(doc.output(), "landscape.pdf", "init");
+    comparePdf(doc.toUint8Array(), "landscape.pdf", "init");
   });
 
   it("should set document properties", () => {
@@ -43,7 +28,7 @@ describe("Core: Initialization Options", () => {
       keywords: "generated, javascript, parallax",
       creator: "jsPDF"
     });
-    comparePdf(doc.output(), "properties.pdf", "init");
+    comparePdf(doc.toUint8Array(), "properties.pdf", "init");
   });
 
   it("should return font list", () => {
@@ -63,183 +48,6 @@ describe("Core: Initialization Options", () => {
     });
   });
 
-  it("should return an ArrayBuffer", () => {
-    const doc = jsPDF();
-    expect(doc.output("arraybuffer")).toEqual(expect.any(ArrayBuffer));
-  });
-
-  if (global.isNode !== true) {
-    it("should return a Blob", () => {
-      const doc = jsPDF();
-      expect(doc.output("blob")).toEqual(expect.any(window.Blob));
-    });
-
-    it("should return a bloburl", () => {
-      const doc = jsPDF();
-      expect(doc.output("bloburl")).toContain("blob:");
-      expect(doc.output("bloburi")).toContain("blob:");
-    });
-  }
-
-  it("should return a datauri", () => {
-    const doc = jsPDF();
-    expect(doc.output("datauristring")).toContain("data:");
-    expect(doc.output("dataurlstring")).toContain("data:");
-  });
-
-  if (global.isNode !== true) {
-    const createPopupWindow = (): { document: Document; PDFObject?: { embed: ReturnType<typeof vi.fn> } } => {
-      const popupDocument = document.implementation.createHTMLDocument("");
-
-      return {
-        document: popupDocument
-      };
-    };
-
-    it("propagates popup errors without showing an alert", () => {
-      const error = new Error("Popup unavailable");
-      vi.spyOn(window, "open").mockImplementation(() => { throw error; });
-      const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
-      expect(() => jsPDF().output("dataurlnewwindow")).toThrow(error);
-      expect(alert).not.toHaveBeenCalled();
-    });
-
-    it("should safely render dataurlnewwindow content with attacker controlled filenames", () => {
-      const doc = jsPDF();
-      const popupWindow = createPopupWindow();
-      const payload = '"></iframe><script>window.__xss = true</script>';
-
-      vi.spyOn(global, "open").mockReturnValue(popupWindow);
-
-      doc.output("dataurlnewwindow", { filename: payload });
-
-      expect(popupWindow.document.title).toEqual(payload);
-      expect(popupWindow.document.querySelectorAll("script").length).toEqual(0);
-      expect(popupWindow.document.querySelectorAll("iframe").length).toEqual(1);
-    });
-
-    it("should safely render pdfjsnewwindow content with attacker controlled filenames", () => {
-      const doc = jsPDF();
-      const popupWindow = createPopupWindow();
-      const payload = '"></iframe><script>window.__xss = true</script>';
-      let viewerFrame;
-
-      vi.spyOn(global, "open").mockReturnValue(popupWindow);
-
-      doc.output("pdfjsnewwindow", {
-        filename: payload,
-        pdfJsUrl: "viewer.html"
-      });
-
-      viewerFrame = popupWindow.document.querySelector("#pdfViewer");
-      Object.defineProperty(viewerFrame, "contentWindow", {
-        value: {
-          PDFViewerApplication: {
-            open: vi.fn()
-          }
-        }
-      });
-
-      viewerFrame.onload();
-
-      expect(popupWindow.document.title).toEqual(payload);
-      expect(popupWindow.document.querySelectorAll("script").length).toEqual(0);
-      expect(viewerFrame.src).toContain(encodeURIComponent(payload));
-      expect(
-        viewerFrame.contentWindow.PDFViewerApplication.open
-      ).toHaveBeenCalled();
-    });
-
-    it("should safely render pdfobjectnewwindow content with attacker controlled options", () => {
-      const doc = jsPDF();
-      const popupWindow = createPopupWindow();
-      const payload = "</script><script>window.__xss = true</script>";
-      let loaderScript;
-
-      popupWindow.PDFObject = {
-        embed: vi.fn()
-      };
-
-      vi.spyOn(global, "open").mockReturnValue(popupWindow);
-
-      doc.output("pdfobjectnewwindow", {
-        filename: payload,
-        pdfObjectUrl: "https://example.com/pdfobject.js",
-        customOption: payload
-      });
-
-      loaderScript = popupWindow.document.querySelector("script");
-      loaderScript.onload();
-
-      expect(popupWindow.document.querySelectorAll("script").length).toEqual(1);
-      expect(popupWindow.PDFObject.embed).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.objectContaining({
-          filename: payload,
-          customOption: payload
-        })
-      );
-    });
-
-    it("should set SRI attributes when using default pdfobject URL", () => {
-      const doc = jsPDF();
-      const popupWindow = createPopupWindow();
-
-      popupWindow.PDFObject = { embed: vi.fn() };
-      vi.spyOn(global, "open").mockReturnValue(popupWindow);
-
-      doc.output("pdfobjectnewwindow", { filename: "test.pdf" });
-      var loaderScript = popupWindow.document.querySelector("script");
-      expect(loaderScript.integrity).toBeTruthy();
-      expect(loaderScript.crossOrigin).toEqual("anonymous");
-    });
-
-    it("should omit SRI attributes when using custom pdfobject URL", () => {
-      const doc = jsPDF();
-      const popupWindow = createPopupWindow();
-
-      popupWindow.PDFObject = { embed: vi.fn() };
-      vi.spyOn(global, "open").mockReturnValue(popupWindow);
-
-      doc.output("pdfobjectnewwindow", {
-        filename: "test.pdf",
-        pdfObjectUrl: "https://example.com/pdfobject.js"
-      });
-      var loaderScript = popupWindow.document.querySelector("script");
-      expect(loaderScript.integrity).toBeFalsy();
-      expect(loaderScript.src).toContain("example.com");
-    });
-
-    it("should encode filename in datauristring to prevent data URI corruption", () => {
-      const doc = jsPDF();
-      const payload = "evil;base64,PHNjcmlwdD4=;fakeparam";
-
-      const result = doc.output("datauristring", { filename: payload });
-      expect(result).toContain("filename=" + encodeURIComponent(payload));
-      expect(result).not.toContain("filename=" + payload);
-    });
-
-    it("should safely handle pdfjsnewwindow with malicious pdfJsUrl", () => {
-      const doc = jsPDF();
-      const popupWindow = createPopupWindow();
-      const maliciousUrl = '" onload="alert(1)" data-x="';
-
-      vi.spyOn(global, "open").mockReturnValue(popupWindow);
-
-      doc.output("pdfjsnewwindow", {
-        filename: "test.pdf",
-        pdfJsUrl: maliciousUrl
-      });
-
-      const iframe = popupWindow.document.querySelector("#pdfViewer");
-      // DOM API sets src safely - no attribute injection possible
-      expect(iframe).not.toBeNull();
-      expect(popupWindow.document.querySelectorAll("script").length).toEqual(0);
-      // The iframe count should be exactly 1 (no injected elements)
-      expect(popupWindow.document.querySelectorAll("iframe").length).toEqual(1);
-    });
-  }
-
   const renderBoxes = doc => {
     for (let i = 0; i < 100; i++) {
       doc.rect(0, 0, i, i);
@@ -253,7 +61,7 @@ describe("Core: Initialization Options", () => {
       floatPrecision: 2
     });
     renderBoxes(doc);
-    comparePdf(doc.output(), "pt.pdf", "init");
+    comparePdf(doc.toUint8Array(), "pt.pdf", "init");
   });
 
   it("should render text 100mm away from the top left", () => {
@@ -263,7 +71,7 @@ describe("Core: Initialization Options", () => {
       floatPrecision: 2
     });
     renderBoxes(doc);
-    comparePdf(doc.output(), "mm.pdf", "init");
+    comparePdf(doc.toUint8Array(), "mm.pdf", "init");
   });
 
   it("should render text 100cm away from the top left", () => {
@@ -273,7 +81,7 @@ describe("Core: Initialization Options", () => {
       floatPrecision: 2
     });
     renderBoxes(doc);
-    comparePdf(doc.output(), "cm.pdf", "init");
+    comparePdf(doc.toUint8Array(), "cm.pdf", "init");
   });
 
   it("should render text 2in away from the top left", () => {
@@ -283,7 +91,7 @@ describe("Core: Initialization Options", () => {
       floatPrecision: 2
     });
     renderBoxes(doc);
-    comparePdf(doc.output(), "in.pdf", "init");
+    comparePdf(doc.toUint8Array(), "in.pdf", "init");
   });
 
   it("should render text 2px away from the top left", () => {
@@ -293,7 +101,7 @@ describe("Core: Initialization Options", () => {
       floatPrecision: 2
     });
     renderBoxes(doc);
-    comparePdf(doc.output(), "px.pdf", "init");
+    comparePdf(doc.toUint8Array(), "px.pdf", "init");
   });
 
   it("should render text 2px away from the top left", () => {
@@ -303,25 +111,25 @@ describe("Core: Initialization Options", () => {
       floatPrecision: 2
     });
     renderBoxes(doc);
-    comparePdf(doc.output(), "pc.pdf", "init");
+    comparePdf(doc.toUint8Array(), "pc.pdf", "init");
   });
 
   it("should render text 2px away from the top left with alternative syntax", () => {
     const doc = jsPDF({ unit: "pc", floatPrecision: 2 });
     renderBoxes(doc);
-    comparePdf(doc.output(), "pc.pdf", "init");
+    comparePdf(doc.toUint8Array(), "pc.pdf", "init");
   });
 
   it("should render text 2em away from the top left with alternative syntax", () => {
     const doc = jsPDF({ unit: "em", floatPrecision: 2 });
     renderBoxes(doc);
-    comparePdf(doc.output(), "em.pdf", "init");
+    comparePdf(doc.toUint8Array(), "em.pdf", "init");
   });
 
   it("should render text 2ex away from the top left with alternative syntax", () => {
     const doc = jsPDF({ unit: "ex", floatPrecision: 2 });
     renderBoxes(doc);
-    comparePdf(doc.output(), "ex.pdf", "init");
+    comparePdf(doc.toUint8Array(), "ex.pdf", "init");
   });
 
   it("should warn me about an invalid unit", () => {

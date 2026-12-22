@@ -16,7 +16,7 @@ describe("Module: BMPSupport", () => {
     });
     doc.addImage(bmp1p, "BMP", 100, 200, 100, 30, undefined, undefined);
 
-    comparePdf(doc.output(), "bmp1p.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "bmp1p.pdf", "addimage");
   });
 
   it("bmp4p", () => {
@@ -30,7 +30,7 @@ describe("Module: BMPSupport", () => {
     });
     doc.addImage(bmp4p, "BMP", 100, 200, 120, 30, undefined, undefined);
 
-    comparePdf(doc.output(), "bmp4p.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "bmp4p.pdf", "addimage");
   });
 
   it("bmp8p", () => {
@@ -44,7 +44,7 @@ describe("Module: BMPSupport", () => {
     });
     doc.addImage(bmp8p, "BMP", 100, 200, 100, 30, undefined, undefined);
 
-    comparePdf(doc.output(), "bmp8p.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "bmp8p.pdf", "addimage");
   });
 
   it("bmp24p", () => {
@@ -58,7 +58,7 @@ describe("Module: BMPSupport", () => {
     });
     doc.addImage(bmp24p, "BMP", 100, 200, 100, 30, undefined, undefined);
 
-    comparePdf(doc.output(), "bmp24p.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "bmp24p.pdf", "addimage");
   });
 
   it("bmp32p", () => {
@@ -72,6 +72,6 @@ describe("Module: BMPSupport", () => {
     });
     doc.addImage(bmp32p, "BMP", 100, 200, 152, 35, undefined, undefined);
 
-    comparePdf(doc.output(), "bmp32p.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "bmp32p.pdf", "addimage");
   });
 });

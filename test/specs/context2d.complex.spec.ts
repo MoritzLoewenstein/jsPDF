@@ -22,7 +22,7 @@ describe("Module: Context2D Complex Examples", () => {
     ctx.moveTo(95, 65);
     ctx.arc(90, 65, 5, 0, Math.PI * 2, true); // Rechtes Auge
     ctx.stroke();
-    comparePdf(doc.output(), "smiley.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "smiley.pdf", "context2d");
   });
 
   //http://www.williammalone.com/articles/html5-canvas-example/
@@ -94,7 +94,7 @@ describe("Module: Context2D Complex Examples", () => {
     context.font = "bold 60px 'Times New Roman', Times, serif";
     context.fillStyle = "#333";
     context.fillText("!", padding + width / 2, padding + height / 1.5);
-    comparePdf(doc.output(), "warnsign.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "warnsign.pdf", "context2d");
   });
 
   if (typeof navigator === "undefined") {
@@ -151,7 +151,7 @@ describe("Module: Context2D Complex Examples", () => {
     }
 
     sierpinski(x1, y1, x2, y2, x3, y3, depth);
-    comparePdf(doc.output(), "sierpinski.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "sierpinski.pdf", "context2d");
   });
 
   //https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Compositing#A_clip_example

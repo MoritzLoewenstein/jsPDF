@@ -26,5 +26,6 @@ declare global {
   function loadGlobals(): void | Promise<void>;
   function loadBinaryResource(path: string, unicodeCleanUp?: boolean): string;
   function loadBytes(path: string): Uint8Array;
+  function pdfString(bytes: Uint8Array): string;
 }
 export {};

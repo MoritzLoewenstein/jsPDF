@@ -786,14 +786,6 @@ function jsPDF(options) {
     );
   });
 
-  var getArrayBuffer = (API.__private__.getArrayBuffer = function(data) {
-    var len = data.length,
-      ab = new ArrayBuffer(len),
-      u8 = new Uint8Array(ab);
-
-    while (len--) u8[len] = data.charCodeAt(len);
-    return ab;
-  });
 
   var standardFonts = [
     ["Helvetica", "helvetica", "normal", "WinAnsiEncoding"],
@@ -2966,222 +2958,18 @@ function jsPDF(options) {
       out("startxref");
       out("" + offsetOfXRef);
       out("%%EOF");
-      return content.join("\n");
+      // out() counts a newline after every chunk, including the final EOF.
+      const bytes = new Uint8Array(contentLength - 1);
+      let offset = 0;
+      for (const chunk of content) {
+        if (offset) bytes[offset++] = 10;
+        // Streams already contain binary data. UTF-8 would change xref offsets.
+        for (let i = 0; i < chunk.length; i++) bytes[offset++] = chunk.charCodeAt(i);
+      }
+      return bytes;
     } finally {
       serializing = false;
       setOutputDestination(pages[currentPage]);
-    }
-  });
-
-  var getBlob = (API.__private__.getBlob = function(data) {
-    return new Blob([getArrayBuffer(data)], {
-      type: "application/pdf"
-    });
-  });
-
-  var clearDomNode = function(node) {
-    while (node.firstChild) {
-      node.removeChild(node.firstChild);
-    }
-  };
-
-  var initializeNewWindow = function(window) {
-    var targetDocument = window.document;
-    var html = targetDocument.documentElement;
-    var head = targetDocument.head;
-    var body = targetDocument.body;
-    var style;
-
-    if (!head) {
-      head = targetDocument.createElement("head");
-      html.appendChild(head);
-    }
-
-    if (!body) {
-      body = targetDocument.createElement("body");
-      html.appendChild(body);
-    }
-
-    clearDomNode(head);
-    clearDomNode(body);
-
-    style = targetDocument.createElement("style");
-    style.appendChild(
-      targetDocument.createTextNode(
-        "html, body { padding: 0; margin: 0; } iframe { width: 100%; height: 100%; border: 0;}"
-      )
-    );
-
-    head.appendChild(style);
-
-    return {
-      document: targetDocument,
-      body: body
-    };
-  };
-
-  /**
-   * Generates the PDF document.
-   *
-   * If `type` argument is undefined, output is raw body of resulting PDF returned as a string.
-   *
-   * @param {string} type A string identifying one of the possible output types.<br/>
-   *                      Possible values are: <br/>
-   *                          'arraybuffer' -> (ArrayBuffer)<br/>
-   *                          'blob' -> (Blob)<br/>
-   *                          'bloburi'/'bloburl' -> (string)<br/>
-   *                          'datauristring'/'dataurlstring' -> (string)<br/>
-   *                          'datauri'/'dataurl' -> (undefined) -> change location to generated datauristring/dataurlstring<br/>
-   *                          'dataurlnewwindow' -> (window | null | undefined) throws error if global isn't a window object(node)<br/>
-   *                          'pdfobjectnewwindow' -> (window | null) throws error if global isn't a window object(node)<br/>
-   *                          'pdfjsnewwindow' -> (wind | null)
-   * @param {Object|string} options An object providing some additional signalling to PDF generator.<br/>
-   *                                Possible options are 'filename'.<br/>
-   *                                A string can be passed instead of {filename:string} and defaults to 'generated.pdf'
-   * @function
-   * @instance
-   * @returns {string|window|ArrayBuffer|Blob|jsPDF|null|undefined}
-   * @memberof jsPDF#
-   * @name output
-   */
-  var output = (API.output = API.__private__.output = function output(type, options) {
-    options = options || {};
-
-    if (typeof options === "string") {
-      options = {
-        filename: options
-      };
-    } else {
-      options.filename = options.filename || "generated.pdf";
-    }
-
-    switch (type) {
-      case undefined:
-        return buildDocument();
-      case "arraybuffer":
-        return getArrayBuffer(buildDocument());
-      case "blob":
-        return getBlob(buildDocument());
-      case "bloburi":
-      case "bloburl":
-        // The caller owns the URL and must revoke it when finished.
-        return URL.createObjectURL(getBlob(buildDocument()));
-      case "datauristring":
-      case "dataurlstring":
-        return (
-          "data:application/pdf;filename=" +
-          encodeURIComponent(options.filename) +
-          ";base64," +
-          API.toUint8Array().toBase64()
-        );
-      case "pdfobjectnewwindow":
-        if (typeof window !== "undefined") {
-          var pdfObjectUrl =
-            "https://cdnjs.cloudflare.com/ajax/libs/pdfobject/2.1.1/pdfobject.min.js";
-          var useDefaultPdfObjectUrl = !options.pdfObjectUrl;
-
-          if (!useDefaultPdfObjectUrl) {
-            pdfObjectUrl = options.pdfObjectUrl;
-          }
-
-          var nW = globalThis.open();
-
-          if (nW !== null) {
-            var initializedPdfObjectWindow = initializeNewWindow(nW);
-            var pdfObjectScript = initializedPdfObjectWindow.document.createElement(
-              "script"
-            );
-            var scope = this;
-
-            pdfObjectScript.src = pdfObjectUrl;
-
-            if (useDefaultPdfObjectUrl) {
-              pdfObjectScript.integrity =
-                "sha512-4ze/a9/4jqu+tX9dfOqJYSvyYd5M6qum/3HpCLr+/Jqf0whc37VUbkpNGHR7/8pSnCFw47T1fmIpwBV7UySh3g==";
-              pdfObjectScript.crossOrigin = "anonymous";
-            }
-
-            pdfObjectScript.onload = function() {
-              const { PDFObject } = nW as Window & {
-                PDFObject: { embed(url: string, options: object): void };
-              };
-              PDFObject.embed(scope.output("dataurlstring"), options);
-            };
-
-            initializedPdfObjectWindow.body.appendChild(pdfObjectScript);
-          }
-          return nW;
-        } else {
-          throw new Error(
-            "The option pdfobjectnewwindow just works in a browser-environment."
-          );
-        }
-      case "pdfjsnewwindow":
-        if (typeof window !== "undefined") {
-          var pdfJsUrl = options.pdfJsUrl || "examples/PDF.js/web/viewer.html";
-          var PDFjsNewWindow = globalThis.open();
-
-          if (PDFjsNewWindow !== null) {
-            var initializedPdfJsWindow = initializeNewWindow(PDFjsNewWindow);
-            var pdfViewer = initializedPdfJsWindow.document.createElement(
-              "iframe"
-            );
-            var pdfJsQueryChar = pdfJsUrl.indexOf("?") === -1 ? "?" : "&";
-            var scope = this;
-
-            pdfViewer.id = "pdfViewer";
-            pdfViewer.width = "500px";
-            pdfViewer.height = "400px";
-            pdfViewer.src =
-              pdfJsUrl +
-              pdfJsQueryChar +
-              "file=&downloadName=" +
-              encodeURIComponent(options.filename);
-
-            pdfViewer.onload = function() {
-              PDFjsNewWindow.document.title = options.filename;
-              pdfViewer.contentWindow.PDFViewerApplication.open(
-                scope.output("bloburl")
-              );
-            };
-
-            initializedPdfJsWindow.body.appendChild(pdfViewer);
-          }
-          return PDFjsNewWindow;
-        } else {
-          throw new Error(
-            "The option pdfjsnewwindow just works in a browser-environment."
-          );
-        }
-      case "dataurlnewwindow":
-        if (typeof window !== "undefined") {
-          var dataURLNewWindow = globalThis.open();
-          if (dataURLNewWindow !== null) {
-            var initializedDataUrlWindow = initializeNewWindow(
-              dataURLNewWindow
-            );
-            var dataUrlFrame = initializedDataUrlWindow.document.createElement(
-              "iframe"
-            );
-
-            dataUrlFrame.src = this.output("datauristring", options);
-            initializedDataUrlWindow.body.appendChild(dataUrlFrame);
-            dataURLNewWindow.document.title = options.filename;
-          }
-          return dataURLNewWindow;
-        } else {
-          throw new Error(
-            "The option dataurlnewwindow just works in a browser-environment."
-          );
-        }
-      case "datauri":
-      case "dataurl":
-        return (globalThis.document.location.href = this.output(
-          "datauristring",
-          options
-        ));
-      default:
-        return null;
     }
   });
 
@@ -5872,7 +5660,7 @@ function jsPDF(options) {
    * @returns {Uint8Array}
    */
   API.toUint8Array = function() {
-    return new Uint8Array(getArrayBuffer(buildDocument()));
+    return buildDocument();
   };
   // applying plugins (more methods) ON TOP of built-in API.
   // this is intentional as we allow plugins to override
@@ -6000,7 +5788,6 @@ function jsPDF(options) {
     encryptionOptions: encryptionOptions,
     encryption: encryption,
     getEncryptor: getEncryptor,
-    output: output,
     getNumberOfPages: getNumberOfPages,
     get pages() {
       return pages;

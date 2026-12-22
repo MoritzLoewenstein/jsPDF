@@ -9,7 +9,7 @@ describe("Module: RGBASupport", () => {
     const data = new Uint8ClampedArray([255, 0, 0, 0, 0, 0, 255, 128]);
     const doc = new jsPDF();
     doc.addImage({ data, width: 2, height: 1 }, 0, 0, 10, 5);
-    const pdf = doc.output();
+    const pdf = pdfString(doc.toUint8Array());
     const mask = pdf.match(/\/SMask (\d+) 0 R/);
     expect(mask).not.toBeNull();
     const object = pdf.split(`\n${mask[1]} 0 obj\n`)[1].split("endobj")[0];
@@ -33,7 +33,7 @@ describe("Module: RGBASupport", () => {
     });
     doc.addImage(blackpixelData, "RGBA", 15, 40, 1, 1);
 
-    comparePdf(doc.output(), "blackpixel_rgba.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "blackpixel_rgba.pdf", "addimage");
   });
 
   it("without format", () => {
@@ -52,7 +52,7 @@ describe("Module: RGBASupport", () => {
     });
     doc.addImage(blackpixelData, "RGBA", 15, 40, 1, 1);
 
-    comparePdf(doc.output(), "blackpixel_rgba.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "blackpixel_rgba.pdf", "addimage");
   });
 
   if (
@@ -82,7 +82,7 @@ describe("Module: RGBASupport", () => {
         undefined
       );
 
-      comparePdf(doc.output(), "rgba.pdf", "addimage");
+      comparePdf(doc.toUint8Array(), "rgba.pdf", "addimage");
     });
 
     it("with alpha", () => {
@@ -102,7 +102,7 @@ describe("Module: RGBASupport", () => {
       });
       doc.addImage(dataFromCanvas, 10, 10, 150, 60);
 
-      comparePdf(doc.output(), "rgba_alpha.pdf", "addimage");
+      comparePdf(doc.toUint8Array(), "rgba_alpha.pdf", "addimage");
     });
   }
 });

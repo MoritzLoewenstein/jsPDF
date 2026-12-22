@@ -17,7 +17,7 @@ describe("Module: WebPSupport", () => {
     });
     doc.addImage(webp, "WEBP", 100, 200, 386, 395);
 
-    comparePdf(doc.output(), "webp.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "webp.pdf", "addimage");
   });
 
   it("multiple webp", () => {
@@ -33,6 +33,6 @@ describe("Module: WebPSupport", () => {
     doc.addImage(webp, "WEBP", 100, 25, 386, 395);
     doc.addImage(webp, "WEBP", 100, 425, 386, 395);
 
-    comparePdf(doc.output(), "webp-multiple.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "webp-multiple.pdf", "addimage");
   });
 });

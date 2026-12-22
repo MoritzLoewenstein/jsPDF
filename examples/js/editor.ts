@@ -210,25 +210,7 @@ var jsPDFEditor = (function() {
         }
         if (typeof doc !== "undefined")
           try {
-            if (
-              navigator.appVersion.indexOf("MSIE") !== -1 ||
-              navigator.appVersion.indexOf("Edge") !== -1 ||
-              navigator.appVersion.indexOf("Trident") !== -1
-            ) {
-              var options = {
-                pdfOpenParams: {
-                  navpanes: 0,
-                  toolbar: 0,
-                  statusbar: 0,
-                  view: "FitV"
-                },
-                forcePDFJS: true,
-                PDFJS_URL: "examples/PDF.js/web/viewer.html"
-              };
-              PDFObject.embed(doc.output("bloburl"), "#preview-pane", options);
-            } else {
-              PDFObject.embed(doc.output("datauristring"), "#preview-pane");
-            }
+            PDFObject.embed("data:application/pdf;base64," + doc.toUint8Array().toBase64(), "#preview-pane");
           } catch (e) {
             alert("Error " + e);
           }

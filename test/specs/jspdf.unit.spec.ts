@@ -1,19 +1,5 @@
-/* global describe, xit, it, jsPDF, comparePdf, jasmine, expect */
-/**
- * Standard spec tests
- *
- * These tests return the datauristring so that reference files can be generated.
- * We compare the exact output.
- */
-
 describe("Core: Unit Tests", () => {
   beforeAll(loadGlobals);
-  var global =
-    (typeof self !== "undefined" && self) ||
-    (typeof window !== "undefined" && window) ||
-    (typeof global !== "undefined" && global) ||
-    Function('return typeof this === "object" && this.content')() ||
-    Function("return this")();
   //PubSub-Functionality
 
   it("jsPDF PubSub basic check", () => {
@@ -546,24 +532,7 @@ describe("Core: Unit Tests", () => {
     });
   });
 
-  it("jsPDF private function getArrayBuffer", () => {
-    const doc = jsPDF({ floatPrecision: 2 });
-    expect(doc.__private__.getArrayBuffer("A").byteLength).toEqual(1);
-    expect(doc.__private__.getArrayBuffer("A") instanceof ArrayBuffer).toEqual(
-      true
-    );
-  });
-
-  if (global.isNode !== true) {
-    it("jsPDF private function getBlob", () => {
-      const doc = new jsPDF({ floatPrecision: 2 });
-      expect(typeof doc.__private__.getBlob("A")).toEqual("object");
-      expect(doc.__private__.getBlob("A") instanceof Blob).toEqual(true);
-      expect(doc.__private__.getBlob("A").type).toEqual("application/pdf");
-    });
-  }
-
-  it("jsPDF private function output", () => {
+  it("serializes the exact PDF bytes", () => {
     var doc = new jsPDF({ floatPrecision: 2 });
 
     doc.__private__.setFileId("0000000000000000000000000BADFACE");
@@ -803,26 +772,7 @@ describe("Core: Unit Tests", () => {
       "2439",
       "%%EOF"
     ];
-    expect(doc.__private__.output()).toEqual(data.join("\n"));
-
-    expect(
-      doc.__private__.output("arraybuffer") instanceof ArrayBuffer
-    ).toEqual(true);
-
-    if (global.isNode !== true) {
-      expect(doc.__private__.output("blob") instanceof Blob).toEqual(true);
-    }
-
-    expect(doc.__private__.output("datauristring")).toEqual(
-      "data:application/pdf;filename=generated.pdf;base64," +
-        btoa(data.join("\n"))
-    );
-    expect(doc.__private__.output("dataurlstring")).toEqual(
-      "data:application/pdf;filename=generated.pdf;base64," +
-        btoa(data.join("\n"))
-    );
-
-    expect(doc.__private__.output("invalid")).toEqual(null);
+    expect(doc.toUint8Array()).toEqual(Uint8Array.from(data.join("\n"), c => c.charCodeAt(0)));
   });
 
   //Font-Functionality

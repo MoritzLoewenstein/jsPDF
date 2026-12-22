@@ -674,22 +674,6 @@ declare module "jspdf" {
       y3: number
     ): jsPDF;
     movePage(targetPage: number, beforePage: number): jsPDF;
-    output(): string;
-    output(type: "arraybuffer"): ArrayBuffer;
-    output(type: "blob"): Blob;
-    output(type: "bloburi" | "bloburl"): URL;
-    output(
-      type: "datauristring" | "dataurlstring",
-      options?: { filename?: string }
-    ): string;
-    output(
-      type: "pdfobjectnewwindow" | "pdfjsnewwindow" | "dataurlnewwindow",
-      options?: { filename?: string }
-    ): DOMInstance<"Window">;
-    output(
-      type: "dataurl" | "datauri",
-      options?: { filename?: string }
-    ): boolean;
     pdfEscape(text: string, flags: any): string;
     path(lines?: any[], style?: string): jsPDF;
     rect(

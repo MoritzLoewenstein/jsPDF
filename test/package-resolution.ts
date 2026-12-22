@@ -4,13 +4,13 @@ import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
 import pkg from "jspdf/package.json" with { type: "json" };
 
-// Even Base64 input and output must work without the legacy globals.
+// Even Base64 input must work without the legacy globals.
 Reflect.deleteProperty(globalThis, "atob");
 Reflect.deleteProperty(globalThis, "btoa");
 const { default: PDF, jsPDF } = await import("jspdf");
 const doc = new PDF().text("No Base64 needed", 10, 10);
 assert.match(Buffer.from(doc.toUint8Array()).toString("latin1"), /^%PDF-/);
-assert.throws(() => doc.output("dataurlnewwindow"), /browser-environment/);
+assert.equal("output" in doc, false);
 
 assert.equal(PDF, jsPDF);
 assert.throws(() => createRequire(import.meta.url)("jspdf"), {
@@ -26,7 +26,7 @@ const foreign = runInNewContext(
 );
 assert.equal(new PDF().getImageProperties(foreign).fileType, "PNG");
 assert.match(
-  new PDF().addImage(foreign, 0, 0, 1, 1).output(),
+  Buffer.from(new PDF().addImage(foreign, 0, 0, 1, 1).toUint8Array()).toString("latin1"),
   /\/Subtype \/Image/,
 );
 const font = readFileSync(new URL("reference/PTSans.ttf", import.meta.url));
@@ -47,13 +47,9 @@ doc.addImage(
   20,
   20,
 );
-assert.equal(doc.output().match(/\/Subtype \/Image/g)?.length, 1);
-assert.equal(
-  doc.output("dataurlstring").split(",")[1],
-  Buffer.from(doc.toUint8Array()).toString("base64"),
-);
+assert.equal(Buffer.from(doc.toUint8Array()).toString("latin1").match(/\/Subtype \/Image/g)?.length, 1);
 assert.match(
-  new PDF().addImage(png, "PNG", 0, 0, 20, 20).output(),
+  Buffer.from(new PDF().addImage(png, "PNG", 0, 0, 20, 20).toUint8Array()).toString("latin1"),
   /\/Subtype \/Image/,
 );
 for (const format of ["es", "iife"]) {

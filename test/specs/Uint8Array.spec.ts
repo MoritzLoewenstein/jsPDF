@@ -39,6 +39,6 @@ describe("Module: addimage Uint8Array", () => {
     });
     doc.addImage(jpgImageUint8Array, "JPEG", 15, 40, 1, 1);
 
-    comparePdf(doc.output(), "blackpixel.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "blackpixel.pdf", "addimage");
   });
 });

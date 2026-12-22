@@ -95,10 +95,6 @@ export interface HTMLWorker extends Promise<any> {
   get(key: "string"): HTMLWorker;
   get(key: "string", cbk: (value: string) => void): string;
   doCallback(): Promise<void>;
-  outputImg(
-    type: "img" | "datauristring" | "dataurlstring" | "datauri" | "dataurl"
-  ): Promise<string>;
-  outputPdf: jsPDF["output"];
 }
 
 export interface HTMLOptionImage {

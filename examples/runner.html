@@ -70,7 +70,7 @@
 				}
 			}
 
-			var string = pdf.output('datauristring');
+			var string = 'data:application/pdf;base64,' + pdf.toUint8Array().toBase64();
 
 			$('iframe').attr('src', string);
 

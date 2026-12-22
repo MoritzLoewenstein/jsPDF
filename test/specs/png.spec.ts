@@ -25,7 +25,7 @@ describe("Module: PNGSupport", () => {
       undefined
     );
 
-    comparePdf(doc.output(), "colortype_6_rgba_8_bit_png.pdf");
+    comparePdf(doc.toUint8Array(), "colortype_6_rgba_8_bit_png.pdf");
   });
 
   it("colortype_6_rgba_8_bit_png_NONE", () => {
@@ -48,7 +48,7 @@ describe("Module: PNGSupport", () => {
       "NONE"
     );
 
-    comparePdf(doc.output(), "colortype_6_rgba_8_bit_png_NONE.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "colortype_6_rgba_8_bit_png_NONE.pdf", "addimage");
   });
 
   if (typeof isNode === "undefined" || !isNode) {
@@ -73,7 +73,7 @@ describe("Module: PNGSupport", () => {
       );
 
       comparePdf(
-        doc.output(),
+        doc.toUint8Array(),
         "colortype_6_rgba_8_bit_png_SLOW.pdf",
         "addimage"
       );
@@ -102,7 +102,7 @@ describe("Module: PNGSupport", () => {
       );
 
       comparePdf(
-        doc.output(),
+        doc.toUint8Array(),
         "colortype_6_rgba_8_bit_png_MEDIUM.pdf",
         "addimage"
       );
@@ -130,7 +130,7 @@ describe("Module: PNGSupport", () => {
         "FAST"
       );
 
-      comparePdf(doc.output(), "colortype_6_rgba_8_bit_png_FAST.pdf");
+      comparePdf(doc.toUint8Array(), "colortype_6_rgba_8_bit_png_FAST.pdf");
     });
   }
 
@@ -154,7 +154,7 @@ describe("Module: PNGSupport", () => {
       undefined
     );
 
-    comparePdf(doc.output(), "colortype_6_rgba_16_bit_png.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "colortype_6_rgba_16_bit_png.pdf", "addimage");
   });
 
   it("colortype_4_grayscale_alpha_8_bit_png", () => {
@@ -178,7 +178,7 @@ describe("Module: PNGSupport", () => {
     );
 
     comparePdf(
-      doc.output(),
+      doc.toUint8Array(),
       "colortype_4_grayscale_alpha_8_bit_png.pdf",
       "addimage"
     );
@@ -205,7 +205,7 @@ describe("Module: PNGSupport", () => {
     );
 
     comparePdf(
-      doc.output(),
+      doc.toUint8Array(),
       "colortype_4_grayscale_alpha_16_bit_png.pdf",
       "addimage"
     );
@@ -233,7 +233,7 @@ describe("Module: PNGSupport", () => {
     );
 
     comparePdf(
-      doc.output(),
+      doc.toUint8Array(),
       "colortype_3_indexed_single_colour_alpha_8_bit_png.pdf",
       "addimage"
     );
@@ -261,7 +261,7 @@ describe("Module: PNGSupport", () => {
       );
 
       comparePdf(
-        doc.output(),
+        doc.toUint8Array(),
         "colortype_3_indexed_multi_colour_alpha_8_bit_png.pdf",
         "addimage"
       );
@@ -291,7 +291,7 @@ describe("Module: PNGSupport", () => {
     );
 
     comparePdf(
-      doc.output(),
+      doc.toUint8Array(),
       "colortype_3_indexed_single_colour_alpha_4_bit_png.pdf",
       "addimage"
     );
@@ -318,7 +318,7 @@ describe("Module: PNGSupport", () => {
     );
 
     comparePdf(
-      doc.output(),
+      doc.toUint8Array(),
       "colortype_3_indexed_multi_colour_alpha_4_bit_png.pdf",
       "addimage"
     );
@@ -345,7 +345,7 @@ describe("Module: PNGSupport", () => {
       undefined
     );
 
-    comparePdf(doc.output(), "colortype_2_rgb_8_bit_png.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "colortype_2_rgb_8_bit_png.pdf", "addimage");
   });
 
   it("colortype_2_rgb_16_bit_png", () => {
@@ -368,7 +368,7 @@ describe("Module: PNGSupport", () => {
       undefined
     );
 
-    comparePdf(doc.output(), "colortype_2_rgb_16_bit_png.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "colortype_2_rgb_16_bit_png.pdf", "addimage");
   });
 
   it("colortype_2_rgb_trns_8_bit_png", () => {
@@ -393,8 +393,8 @@ describe("Module: PNGSupport", () => {
       undefined
     );
 
-    expect(doc.output()).toContain("/Mask [255 255 255 255 255 255 ]");
-    comparePdf(doc.output(), "colortype_2_rgb_trns_8_bit_png.pdf", "addimage");
+    expect(pdfString(doc.toUint8Array())).toContain("/Mask [255 255 255 255 255 255 ]");
+    comparePdf(doc.toUint8Array(), "colortype_2_rgb_trns_8_bit_png.pdf", "addimage");
   });
 
   it("colortype_1_grayscale_16_bit_png", () => {
@@ -418,7 +418,7 @@ describe("Module: PNGSupport", () => {
     );
 
     comparePdf(
-      doc.output(),
+      doc.toUint8Array(),
       "colortype_1_grayscale_16_bit_png.pdf",
       "addimage"
     );
@@ -446,9 +446,9 @@ describe("Module: PNGSupport", () => {
       undefined
     );
 
-    expect(doc.output()).toContain("/Mask [255 255 ]");
+    expect(pdfString(doc.toUint8Array())).toContain("/Mask [255 255 ]");
     comparePdf(
-      doc.output(),
+      doc.toUint8Array(),
       "colortype_0_grayscale_trns_8_bit_png.pdf",
       "addimage"
     );
@@ -467,7 +467,7 @@ describe("Module: PNGSupport", () => {
         precision: 2
       });
       doc.addImage(pngData, "PNG", 0, 0, 100, 100, undefined, compression);
-      comparePdf(doc.output(), `png-${testName}-${compression}.pdf`);
+      comparePdf(doc.toUint8Array(), `png-${testName}-${compression}.pdf`);
     }
 
     // 1 channel

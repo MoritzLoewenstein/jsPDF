@@ -87,11 +87,17 @@ function resetFile(pdfFile) {
   pdfFile = pdfFile.replace(/\/Producer \([^)]+\)/, "/Producer (jsPDF 0.0.0)");
   return pdfFile;
 }
-/**
- * Find a better way to set this
- * @type {Boolean}
- */
-globalVar.comparePdf = function(actual, expectedFile, suite) {
+// Preserve every byte, including 0x80–0x9f which TextDecoder maps to Windows-1252.
+globalVar.pdfString = function(bytes: Uint8Array) {
+  let result = "";
+  for (let i = 0; i < bytes.length; i += 8192) {
+    result += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return result;
+};
+
+globalVar.comparePdf = function(bytes, expectedFile, suite) {
+  const actual = resetFile(globalVar.pdfString(bytes).trim());
   var pdf;
   try {
     pdf = globalVar.loadBinaryResource("reference/" + expectedFile, true);
@@ -101,12 +107,11 @@ globalVar.comparePdf = function(actual, expectedFile, suite) {
   } catch (error) {
     globalVar.sendReference(
       "/test/reference/" + expectedFile,
-      resetFile(actual.replace(/^\s+|\s+$/g, ""))
+      actual
     );
     throw error;
   }
   var expected = resetFile(pdf.replace(/^\s+|\s+$/g, ""));
-  actual = resetFile(actual.replace(/^\s+|\s+$/g, ""));
 
   expect(actual.replace(/[\r]/g, "").split("\n")).toEqual(
     expected.replace(/[\r]/g, "").split("\n")

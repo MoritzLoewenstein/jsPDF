@@ -115,24 +115,6 @@ var pdf_test_harness = function(pdf) {
   this.onload = undefined;
   this.iframe = undefined;
 
-  this.entityMap = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-    "/": "&#x2F;"
-  };
-
-  this.escapeHtml = function(string) {
-    return String(string).replace(
-      /[&<>"'\/]/g,
-      function(s) {
-        return this.entityMap[s];
-      }.bind(this)
-    );
-  };
-
   this.getParameterByName = function(name) {
     name = name.replace(/[\[]/, "\\[").replace(/[\]]/, "\\]");
     var regex = new RegExp("[\\?&]" + name + "=([^&#]*)"),
@@ -153,11 +135,10 @@ var pdf_test_harness = function(pdf) {
     this.view = view;
     //Current code only lets us render one time.
     if (!this.rendered) {
-      this.rendered = this.pdf.output("datauristring");
+      const bytes = this.pdf.toUint8Array();
+      this.rendered = "data:application/pdf;base64," + bytes.toBase64();
       this.iframe.src = this.rendered;
-      var raw = this.pdf.output();
-      raw = this.escapeHtml(raw);
-      this.source.innerHTML = raw;
+      this.source.textContent = new TextDecoder("latin1").decode(bytes);
     }
     if ("pdf" === view) {
       this.source.style.display = "none";
@@ -170,7 +151,6 @@ var pdf_test_harness = function(pdf) {
     }
 
     if ("both" === view) {
-      raw = this.escapeHtml(raw);
       this.iframe.style.width = "50%";
       this.iframe.style.position = "relative";
       this.iframe.style.display = "inline-block";

@@ -795,7 +795,7 @@ describe("Module: Acroform Integration Test", function() {
     d.DV = "(b)";
     doc.addField(d);
 
-    comparePdf(doc.output(), "combobox.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "combobox.pdf", "acroform");
   });
 
   it("ComboBox - new", function() {
@@ -821,7 +821,7 @@ describe("Module: Acroform Integration Test", function() {
     d.defaultValue = "b";
     doc.addField(d);
 
-    comparePdf(doc.output(), "combobox.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "combobox.pdf", "acroform");
   });
 
   it("CheckBox - old", function() {
@@ -837,7 +837,7 @@ describe("Module: Acroform Integration Test", function() {
     checkBox.Rect = [50, 120, 30, 10];
     doc.addField(checkBox);
 
-    comparePdf(doc.output(), "checkbox.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "checkbox.pdf", "acroform");
   });
 
   it("CheckBox - new", function() {
@@ -853,7 +853,7 @@ describe("Module: Acroform Integration Test", function() {
     checkBox.Rect = [50, 120, 30, 10];
     doc.addField(checkBox);
 
-    comparePdf(doc.output(), "checkbox.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "checkbox.pdf", "acroform");
   });
 
   it("ListBox - old", function() {
@@ -874,7 +874,7 @@ describe("Module: Acroform Integration Test", function() {
     d2.V = "(s)";
     doc.addField(d2);
 
-    comparePdf(doc.output(), "listbox.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "listbox.pdf", "acroform");
   });
 
   it("ListBox - new", function() {
@@ -895,7 +895,7 @@ describe("Module: Acroform Integration Test", function() {
     d2.value = "s";
     doc.addField(d2);
 
-    comparePdf(doc.output(), "listbox.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "listbox.pdf", "acroform");
   });
 
   it("should add a PushButton", function() {
@@ -911,7 +911,7 @@ describe("Module: Acroform Integration Test", function() {
     pushButton.Rect = [50, 130, 30, 10];
     doc.addField(pushButton);
 
-    comparePdf(doc.output(), "pushbutton.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "pushbutton.pdf", "acroform");
   });
 
   it("should add a TextField", function() {
@@ -931,7 +931,7 @@ describe("Module: Acroform Integration Test", function() {
     // textField.Q = 2; // Text-Alignment
     doc.addField(textField);
 
-    comparePdf(doc.output(), "textfield.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "textfield.pdf", "acroform");
   });
 
   it("should add a TextField: var. 2", function() {
@@ -951,7 +951,7 @@ describe("Module: Acroform Integration Test", function() {
     // textField.Q = 2; // Text-Alignment
     doc.addField(textField);
 
-    comparePdf(doc.output(), "textfield.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "textfield.pdf", "acroform");
   });
 
   it("should add a Password", function() {
@@ -966,7 +966,7 @@ describe("Module: Acroform Integration Test", function() {
     passwordField.Rect = [50, 150, 30, 10];
     doc.addField(passwordField);
 
-    comparePdf(doc.output(), "password.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "password.pdf", "acroform");
   });
 
   it("Check multiline text", function() {
@@ -984,7 +984,7 @@ describe("Module: Acroform Integration Test", function() {
 
     doc.addField(textField);
 
-    comparePdf(doc.output(), "textfieldMultiline.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "textfieldMultiline.pdf", "acroform");
   });
 
   it("Check multiline text in small form", function() {
@@ -1002,7 +1002,7 @@ describe("Module: Acroform Integration Test", function() {
 
     doc.addField(textField);
 
-    comparePdf(doc.output(), "textfieldMultilineSmallForm.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "textfieldMultilineSmallForm.pdf", "acroform");
   });
 
   it("should add a RadioGroup Cross", function() {
@@ -1030,7 +1030,7 @@ describe("Module: Acroform Integration Test", function() {
 
     radioGroup.setAppearance(AcroForm.Appearance.RadioButton.Cross);
 
-    comparePdf(doc.output(), "radiogroup.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "radiogroup.pdf", "acroform");
   });
 
   it("should add a RadioGroup Circle", function() {
@@ -1057,7 +1057,7 @@ describe("Module: Acroform Integration Test", function() {
     radioButton3.Rect = [50, 190, 20, 10];
 
     radioGroup.setAppearance(AcroForm.Appearance.RadioButton.Circle);
-    comparePdf(doc.output(), "radiogroup2.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "radiogroup2.pdf", "acroform");
   });
 
   //fix for issue #1783
@@ -1083,7 +1083,7 @@ describe("Module: Acroform Integration Test", function() {
         doc.addField(t);
       }
     }
-    comparePdf(doc.output(), "with_annotations.pdf", "acroform");
+    comparePdf(doc.toUint8Array(), "with_annotations.pdf", "acroform");
   });
 
   it("should export all needed Classes", function() {
@@ -1119,7 +1119,7 @@ describe("Module: Acroform Integration Test", function() {
       field.addOption(maliciousInput);
       doc.addField(field);
 
-      const output = doc.output();
+      const output = pdfString(doc.toUint8Array());
 
       expect(output).not.toContain("/dummy]");
       expect(output).toContain("/dummy#5D");
@@ -1137,7 +1137,7 @@ describe("Module: Acroform Integration Test", function() {
       field.appearanceState = maliciousInput;
       doc.addField(field);
 
-      const output = doc.output();
+      const output = pdfString(doc.toUint8Array());
 
       expect(output).not.toContain("/AA <<");
       expect(output).toContain("#2FAA");
@@ -1151,7 +1151,7 @@ describe("Module: Acroform Integration Test", function() {
       field.appearanceState = maliciousInput;
       doc.addField(field);
 
-      const output = doc.output();
+      const output = pdfString(doc.toUint8Array());
 
       expect(output).not.toContain("/AA <<");
       expect(output).toContain("#2FAA");
@@ -1164,7 +1164,7 @@ describe("Module: Acroform Integration Test", function() {
 
       field.AS = "/Off /AA << /E << /S /JavaScript /JS (app.alert(1)) >> >>";
 
-      var output = doc.output();
+      var output = pdfString(doc.toUint8Array());
       expect(output).not.toContain("/AA << /E << /S /JavaScript");
       expect(field.AS).toContain("#2FAA");
     });
@@ -1179,7 +1179,7 @@ describe("Module: Acroform Integration Test", function() {
       child.x = 10; child.y = 10; child.width = 20; child.height = 10;
       child.appearanceState = "Off /AA << /E << /S /JavaScript /JS (app.alert(1)) >> >>";
 
-      var output = doc.output();
+      var output = pdfString(doc.toUint8Array());
       expect(output).not.toContain("/AA << /E << /S /JavaScript");
       expect(child.AS).toContain("#2FAA");
     });

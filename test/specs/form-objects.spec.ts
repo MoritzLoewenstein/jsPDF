@@ -20,6 +20,6 @@ describe("Form objects", () => {
 
     doc.compatAPI();
 
-    comparePdf(doc.output(), "form-objects-scale-factor.pdf", "form-objects");
+    comparePdf(doc.toUint8Array(), "form-objects-scale-factor.pdf", "form-objects");
   });
 });

@@ -20,7 +20,7 @@ describe("Module: Context2D W3School", () => {
     ctx.fillStyle = "#FF0000";
     ctx.fillRect(20, 20, 150, 100);
 
-    comparePdf(doc.output(), "w3s_fillStyle.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_fillStyle.pdf", "context2d");
   });
 
   it("context2d: w3s strokeStyle", () => {
@@ -30,7 +30,7 @@ describe("Module: Context2D W3School", () => {
     ctx.strokeStyle = "#FF0000";
     ctx.strokeRect(20, 20, 150, 100);
 
-    comparePdf(doc.output(), "w3s_strokeStyle.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_strokeStyle.pdf", "context2d");
   });
 
   it("context2d: w3s closePath v1", () => {
@@ -43,7 +43,7 @@ describe("Module: Context2D W3School", () => {
     ctx.lineTo(70, 100);
     ctx.closePath();
     ctx.stroke();
-    comparePdf(doc.output(), "w3s_closePath_v1.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_closePath_v1.pdf", "context2d");
   });
 
   it("context2d: w3s closePath v2", () => {
@@ -58,7 +58,7 @@ describe("Module: Context2D W3School", () => {
     ctx.stroke();
     ctx.fillStyle = "red";
     ctx.fill();
-    comparePdf(doc.output(), "w3s_closePath_v2.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_closePath_v2.pdf", "context2d");
   });
 
   it("context2d: w3s lineCap round", () => {
@@ -72,7 +72,7 @@ describe("Module: Context2D W3School", () => {
     ctx.lineTo(200, 20);
     ctx.stroke();
 
-    comparePdf(doc.output(), "w3s_lineCap_round.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_lineCap_round.pdf", "context2d");
   });
 
   it("context2d: w3s lineCap butt", () => {
@@ -86,7 +86,7 @@ describe("Module: Context2D W3School", () => {
     ctx.lineTo(200, 20);
     ctx.stroke();
 
-    comparePdf(doc.output(), "w3s_lineCap_butt.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_lineCap_butt.pdf", "context2d");
   });
 
   it("context2d: w3s lineCap square", () => {
@@ -100,7 +100,7 @@ describe("Module: Context2D W3School", () => {
     ctx.lineTo(200, 20);
     ctx.stroke();
 
-    comparePdf(doc.output(), "w3s_lineCap_square.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_lineCap_square.pdf", "context2d");
   });
 
   it("context2d: w3s lineJoin round", () => {
@@ -115,7 +115,7 @@ describe("Module: Context2D W3School", () => {
     ctx.lineTo(20, 100);
     ctx.stroke();
 
-    comparePdf(doc.output(), "w3s_lineJoin_round.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_lineJoin_round.pdf", "context2d");
   });
 
   it("context2d: w3s lineJoin bevel", () => {
@@ -130,7 +130,7 @@ describe("Module: Context2D W3School", () => {
     ctx.lineTo(20, 100);
     ctx.stroke();
 
-    comparePdf(doc.output(), "w3s_lineJoin_bevel.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_lineJoin_bevel.pdf", "context2d");
   });
 
   it("context2d: w3s lineJoin miter", () => {
@@ -150,7 +150,7 @@ describe("Module: Context2D W3School", () => {
     ctx.lineTo(20, 100);
     ctx.stroke();
 
-    comparePdf(doc.output(), "w3s_lineJoin_miter.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_lineJoin_miter.pdf", "context2d");
   });
 
   it("context2d: w3s lineTo", () => {
@@ -165,7 +165,7 @@ describe("Module: Context2D W3School", () => {
     ctx.moveTo(0, 0);
     ctx.lineTo(300, 150);
     ctx.stroke();
-    comparePdf(doc.output(), "w3s_lineTo.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_lineTo.pdf", "context2d");
   });
 
   it("context2d: w3s arc", () => {
@@ -179,7 +179,7 @@ describe("Module: Context2D W3School", () => {
     ctx.beginPath();
     ctx.arc(100, 75, 50, 0, 2 * Math.PI);
     ctx.stroke();
-    comparePdf(doc.output(), "w3s_arc.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_arc.pdf", "context2d");
   });
 
   it("context2d: w3s bezierCurveTo", () => {
@@ -194,7 +194,7 @@ describe("Module: Context2D W3School", () => {
     ctx.moveTo(20, 20);
     ctx.bezierCurveTo(20, 100, 200, 100, 200, 20);
     ctx.stroke();
-    comparePdf(doc.output(), "w3s_bezierCurveTo.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_bezierCurveTo.pdf", "context2d");
   });
 
   it("context2d: w3s quadraticCurveTo", () => {
@@ -209,7 +209,7 @@ describe("Module: Context2D W3School", () => {
     ctx.moveTo(20, 20);
     ctx.quadraticCurveTo(20, 100, 200, 20);
     ctx.stroke();
-    comparePdf(doc.output(), "w3s_quadraticCurveTo.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_quadraticCurveTo.pdf", "context2d");
   });
 
   it("context2d: w3s clip", () => {
@@ -226,7 +226,7 @@ describe("Module: Context2D W3School", () => {
     // Draw red rectangle after clip()
     ctx.fillStyle = "red";
     ctx.fillRect(0, 0, 150, 100);
-    comparePdf(doc.output(), "w3s_clip.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_clip.pdf", "context2d");
   });
 
   it("context2d: w3s scale", () => {
@@ -247,7 +247,7 @@ describe("Module: Context2D W3School", () => {
     ctx.strokeRect(5, 5, 25, 15);
     ctx.scale(2, 2);
     ctx.strokeRect(5, 5, 25, 15);
-    comparePdf(doc.output(), "w3s_scale.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_scale.pdf", "context2d");
   });
 
   it("context2d: w3s rotate", () => {
@@ -261,7 +261,7 @@ describe("Module: Context2D W3School", () => {
 
     ctx.rotate((20 * Math.PI) / 180);
     ctx.fillRect(50, 20, 100, 50);
-    comparePdf(doc.output(), "w3s_rotate.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_rotate.pdf", "context2d");
   });
 
   it("context2d: w3s translate", () => {
@@ -276,7 +276,7 @@ describe("Module: Context2D W3School", () => {
     ctx.fillRect(10, 10, 100, 50);
     ctx.translate(70, 70);
     ctx.fillRect(10, 10, 100, 50);
-    comparePdf(doc.output(), "w3s_translate.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_translate.pdf", "context2d");
   });
 
   it("context2d: w3s transform", () => {
@@ -298,7 +298,7 @@ describe("Module: Context2D W3School", () => {
     ctx.transform(1, 0.5, -0.5, 1, 30, 10);
     ctx.fillStyle = "blue";
     ctx.fillRect(0, 0, 250, 100);
-    comparePdf(doc.output(), "w3s_transform.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_transform.pdf", "context2d");
   });
 
   it("context2d: w3s setTransform", () => {
@@ -320,7 +320,7 @@ describe("Module: Context2D W3School", () => {
     ctx.setTransform(1, 0.5, -0.5, 1, 30, 10);
     ctx.fillStyle = "blue";
     ctx.fillRect(0, 0, 250, 100);
-    comparePdf(doc.output(), "w3s_setTransform.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_setTransform.pdf", "context2d");
   });
 
   it("context2d: w3s font", () => {
@@ -334,7 +334,7 @@ describe("Module: Context2D W3School", () => {
 
     ctx.font = "30px Arial";
     ctx.fillText("Hello World", 10, 50);
-    comparePdf(doc.output(), "w3s_font.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_font.pdf", "context2d");
   });
 
   it("context2d: w3s textBaseline", () => {
@@ -365,7 +365,7 @@ describe("Module: Context2D W3School", () => {
     ctx.fillText("Alphabetic", 190, 100);
     ctx.textBaseline = "hanging";
     ctx.fillText("Hanging", 290, 100);
-    comparePdf(doc.output(), "w3s_textBaseline.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_textBaseline.pdf", "context2d");
   });
 
   it("context2d: w3s textAlign", () => {
@@ -396,7 +396,7 @@ describe("Module: Context2D W3School", () => {
     ctx.fillText("textAlign=center", 150, 120);
     ctx.textAlign = "right";
     ctx.fillText("textAlign=right", 150, 140);
-    comparePdf(doc.output(), "w3s_textAlign.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_textAlign.pdf", "context2d");
   });
 
   it("context2d: w3s fillText", () => {
@@ -409,7 +409,7 @@ describe("Module: Context2D W3School", () => {
     var ctx = doc.context2d;
     ctx.font = "20px Georgia";
     ctx.fillText("Hello World!", 10, 50);
-    comparePdf(doc.output(), "w3s_fillText.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_fillText.pdf", "context2d");
   });
 
   it("context2d: w3s strokeText", () => {
@@ -422,6 +422,6 @@ describe("Module: Context2D W3School", () => {
     var ctx = doc.context2d;
     ctx.font = "20px Georgia";
     ctx.strokeText("Hello World!", 10, 50);
-    comparePdf(doc.output(), "w3s_strokeText.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "w3s_strokeText.pdf", "context2d");
   });
 });

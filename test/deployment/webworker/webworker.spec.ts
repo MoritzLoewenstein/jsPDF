@@ -5,6 +5,6 @@ describe("Webworker", () => {
       worker.onmessage = ({ data }) => resolve(data);
     });
     expect(output).toBeInstanceOf(Uint8Array);
-    comparePdf(String.fromCharCode(...output), "webworker-basic.pdf", "webworker");
+    comparePdf(output, "webworker-basic.pdf", "webworker");
   });
 });

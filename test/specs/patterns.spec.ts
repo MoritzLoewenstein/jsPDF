@@ -11,7 +11,7 @@ describe("Tiling pattern resources", () => {
       doc.endTilingPattern("tile", tile);
       doc.addImage(png, "PNG", 2, 3, 11, 13);
     });
-    const pdf = doc.output();
+    const pdf = pdfString(doc.toUint8Array());
     expect(pdf).toContain("11. 0 0 13. 2. 3. cm\n/I0 Do");
     expect(pdf).toContain("11. 0 0 13. 2. 16. cm\n1 0 0 -1 0 0 cm\n/I0 Do");
   });
@@ -35,7 +35,7 @@ describe("Tiling pattern resources", () => {
       doc.endTilingPattern("outer", outer);
       doc.rect(0, 0, 50, 50).fill({ key: "outer", matrix: doc.unitMatrix });
     });
-    const pdf = doc.output();
+    const pdf = pdfString(doc.toUint8Array());
     // 102 public resources, plus two dependencies in both outer and its clone.
     expect(pdf.match(/\/P\d+ \d+ 0 R/g)).toHaveLength(106);
     expect(pdf.match(/\/P4 \d+ 0 R/g)).toHaveLength(3);

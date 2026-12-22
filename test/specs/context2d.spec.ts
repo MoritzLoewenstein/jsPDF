@@ -35,7 +35,7 @@ describe("Context2D: standard tests", () => {
       const canvg = await Canvg.fromString(ctx, svg, options);
       await canvg.render(options);
       comparePdf(
-        doc.output(),
+        doc.toUint8Array(),
         "bar_graph_with_text_and_lines.pdf",
         "context2d"
       );
@@ -68,7 +68,7 @@ describe("Context2D: standard tests", () => {
       const canvg = await Canvg.fromString(ctx, svg, options);
       await canvg.render(options);
 
-      comparePdf(doc.output(), "piechart.pdf", "context2d");
+      comparePdf(doc.toUint8Array(), "piechart.pdf", "context2d");
     });
   }
 
@@ -88,7 +88,7 @@ describe("Context2D: standard tests", () => {
     context.fillStyle = "red";
     context.fillRect(545, 205, 50, 40);
 
-    comparePdf(doc.output(), "paths.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "paths.pdf", "context2d");
   });
 
   it("context2d: fonts", () => {
@@ -144,7 +144,7 @@ describe("Context2D: standard tests", () => {
     ctx.fillText("bold 20pt arial", 20, y + 20);
     y += 20 + pad;
 
-    comparePdf(doc.output(), "fonts.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "fonts.pdf", "context2d");
   });
 
   it("context2d: custom fonts", () => {
@@ -162,7 +162,7 @@ describe("Context2D: standard tests", () => {
     ctx.font = "normal 16pt PTSans";
     ctx.fillText("А ну чики брики и в дамки!", 20, 20);
 
-    comparePdf(doc.output(), "context2d-custom-fonts.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "context2d-custom-fonts.pdf", "context2d");
   });
 
   it("context2d: custom fonts name regex", () => {
@@ -212,7 +212,7 @@ describe("Context2D: standard tests", () => {
     y += textHeight + pad;
     ctx.restore();
 
-    comparePdf(doc.output(), "csscolornames.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "csscolornames.pdf", "context2d");
   });
 
   it("context2d: drawImage", () => {
@@ -235,7 +235,7 @@ describe("Context2D: standard tests", () => {
     ctx.drawImage(imgData, 20, y, 200, 200);
     y += 200 + pad;
     ctx.drawImage(imgData, 20, y, 400, 400);
-    comparePdf(doc.output(), "drawImage.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "drawImage.pdf", "context2d");
   });
 
   it("context2d: curves", () => {
@@ -290,7 +290,7 @@ describe("Context2D: standard tests", () => {
     ctx.quadraticCurveTo(250, y + 100, 400, y);
     ctx.fill();
     ctx.restore();
-    comparePdf(doc.output(), "curves.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "curves.pdf", "context2d");
   });
 
   it("context2d: strokeStyle and fillstyle", () => {
@@ -334,7 +334,7 @@ describe("Context2D: standard tests", () => {
     ctx.strokeRect(20, y, 20, h);
     y += h + pad;
 
-    comparePdf(doc.output(), "fillStyle_strokeStyle.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "fillStyle_strokeStyle.pdf", "context2d");
   });
 
   it("context2d: arc", () => {
@@ -425,7 +425,7 @@ describe("Context2D: standard tests", () => {
     ctx.fill();
     ctx.stroke();
 
-    comparePdf(doc.output(), "arc.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "arc.pdf", "context2d");
   });
 
   it("context2d: fillRect and strokeRect", () => {
@@ -451,7 +451,7 @@ describe("Context2D: standard tests", () => {
     ctx.strokeRect(20, y, 20, h);
     y += h + pad;
 
-    comparePdf(doc.output(), "fillRect_strokeRect.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "fillRect_strokeRect.pdf", "context2d");
   });
 
   it.skip("context2d: setLineCap", () => {
@@ -478,7 +478,7 @@ describe("Context2D: standard tests", () => {
     ctx.stroke();
     y += pad;
 
-    comparePdf(doc.output(), "lineCap.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "lineCap.pdf", "context2d");
   });
 
   it.skip("context2d: lineJoin", () => {
@@ -515,7 +515,7 @@ describe("Context2D: standard tests", () => {
     y += pad + 10;
     y += 50;
 
-    comparePdf(doc.output(), "lineJoin.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "lineJoin.pdf", "context2d");
   });
 
   it("context2d: moveTo, lineTo, stroke, fill", () => {
@@ -550,7 +550,7 @@ describe("Context2D: standard tests", () => {
     ctx.fill();
     ctx.closePath();
     y += 50;
-    comparePdf(doc.output(), "moveTo_lineTo_stroke_fill.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "moveTo_lineTo_stroke_fill.pdf", "context2d");
   });
 
   it("context2d: setLineDash(), lineDashOffset", () => {
@@ -625,7 +625,7 @@ describe("Context2D: standard tests", () => {
     ctx.lineTo(200, y);
     ctx.stroke();
 
-    comparePdf(doc.output(), "lineDash.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "lineDash.pdf", "context2d");
   });
 
   it("context2d: getLineDash()", () => {
@@ -702,7 +702,7 @@ describe("Context2D: standard tests", () => {
     ctx.textBaseline = "hanging";
     ctx.fillText("Hanging Q", 20, y);
     y += 40 + pad;
-    comparePdf(doc.output(), "textBaseline.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "textBaseline.pdf", "context2d");
   });
 
   it("autoPaging with 10 or more pages", () => {
@@ -714,7 +714,7 @@ describe("Context2D: standard tests", () => {
     ctx.fillStyle = "blue";
     ctx.fillRect(0, 850, 20, 100); // rectangle starting from page 9 going to page 10
 
-    comparePdf(doc.output(), "autoPaging10Pages.pdf", "context2d");
+    comparePdf(doc.toUint8Array(), "autoPaging10Pages.pdf", "context2d");
   });
 
   it("lineWidth should be nonnegative", () => {

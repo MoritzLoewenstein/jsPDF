@@ -2,7 +2,6 @@
 /**
  * Standard spec tests
  *
- * These tests return the datauristring so that reference files can be generated.
  * We compare the exact output.
  */
 
@@ -18,7 +17,7 @@ describe("Core: Standard Encryption", () => {
     doc.__private__.setFileId("0000000000000000000000000BADFACE");
     doc.__private__.setCreationDate("D:19871210000000+00'00'");
     doc.text(10, 10, "This is a test!");
-    comparePdf(doc.output(), "encrypted_standard.pdf", "encryption");
+    comparePdf(doc.toUint8Array(), "encrypted_standard.pdf", "encryption");
   });
   it("should be printable", () => {
     const doc = jsPDF({
@@ -33,7 +32,7 @@ describe("Core: Standard Encryption", () => {
     doc.__private__.setFileId("0000000000000000000000000BADFACE");
     doc.__private__.setCreationDate("D:19871210000000+00'00'");
     doc.text(10, 10, "This is a test!");
-    comparePdf(doc.output(), "encrypted_printable.pdf", "encryption");
+    comparePdf(doc.toUint8Array(), "encrypted_printable.pdf", "encryption");
     jsPDF.version = oldVersion;
   });
   it("should display forms properly", () => {
@@ -115,7 +114,7 @@ describe("Core: Standard Encryption", () => {
     radioButton3.Rect = [50, 190, 20, 10];
     radioGroup.setAppearance(Appearance.RadioButton.Cross);
 
-    comparePdf(doc.output(), "encrypted_withAcroForm.pdf", "encryption");
+    comparePdf(doc.toUint8Array(), "encrypted_withAcroForm.pdf", "encryption");
   });
   it("colortype_3_indexed_single_colour_alpha_4_bit_png", () => {
     var colortype_3_indexed_single_colour_alpha_4_bit_png =
@@ -142,6 +141,6 @@ describe("Core: Standard Encryption", () => {
       undefined,
       undefined
     );
-    comparePdf(doc.output(), "encrypted_withImage.pdf", "encryption");
+    comparePdf(doc.toUint8Array(), "encrypted_withImage.pdf", "encryption");
   });
 });

@@ -103,9 +103,10 @@ For reporting security vulnerabilities, please see [SECURITY.md](https://github.
 
 ### Migrating file access
 
-`doc.toUint8Array()` synchronously returns a fresh copy of the PDF bytes. It replaces `save()` and
-`output("save")`. The application decides whether to write, download, upload or transfer the bytes.
-After `await renderHtml(doc, markup)`, use `doc.toUint8Array()` instead of `worker.save()`.
+`doc.toUint8Array()` is the only PDF serialization API. It returns fresh bytes synchronously and throws on failure.
+Replace `save()` and `output()` with application code. Use `bytes.buffer` for an ArrayBuffer,
+`new Blob([bytes], { type: "application/pdf" })` for a Blob, or `bytes.toBase64()` for Base64.
+After `await renderHtml(doc, markup)`, serialize the document directly. The HTML worker no longer provides output methods.
 
 Replace `loadFile()`, `loadImageFile()` and `allowFsRead` with application code that validates paths or URLs
 before reading them. Use `readFile` in Node or `new Uint8Array(await response.arrayBuffer())` after a successful
@@ -152,10 +153,7 @@ import the helpers separately using a bundler or import map. They do not look up
 Use Node.js 26+ or a browser with native `Uint8Array.fromBase64()` and `Uint8Array.prototype.toBase64()`
 (Chrome or Edge 140+, Firefox 133+, Safari or iOS 18.2+). jsPDF targets ES2022 and ships no polyfills.
 Pass image bytes directly and use `doc.toUint8Array()` to avoid Base64 conversion.
-Blob output requires `Blob`,
-and object URLs require `URL.createObjectURL`. In a worker, send `doc.toUint8Array()` to the main
-thread for download. HTML rendering, SVG rasterization and viewer windows require a browser DOM.
-`output()` propagates errors to the caller instead of displaying an alert.
+In a worker, send the bytes to the main thread for download. HTML rendering and SVG rasterization require a browser DOM.
 
 ### Measuring text
 

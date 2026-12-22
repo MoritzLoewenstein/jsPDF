@@ -16,6 +16,6 @@ describe("Module: Unicode: Japanese", function() {
 
     doc.text("なに", 20, 20);
 
-    comparePdf(doc.output(), "japanese-kana-nani.pdf", "unicode");
+    comparePdf(doc.toUint8Array(), "japanese-kana-nani.pdf", "unicode");
   });
 });

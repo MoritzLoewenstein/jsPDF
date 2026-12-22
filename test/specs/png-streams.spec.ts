@@ -11,13 +11,13 @@ describe("PNG image streams", () => {
     const png = loadBytes("reference/images/4channels-8bit.png");
     const doc = new jsPDF();
     doc.addImage(loadBytes("reference/images/3channels-8bit.png"), 0, 0, 1, 1);
-    expect(doc.output().slice(0, 8)).toBe("%PDF-1.3");
+    expect(pdfString(doc.toUint8Array()).slice(0, 8)).toBe("%PDF-1.3");
     doc.addImage(png, 1, 0, 1, 1);
-    expect(doc.output().slice(0, 8)).toBe("%PDF-1.4");
+    expect(pdfString(doc.toUint8Array()).slice(0, 8)).toBe("%PDF-1.4");
     const newer = new jsPDF();
     newer.__private__.setPdfVersion("1.7");
     newer.addImage(png, 0, 0, 1, 1);
-    expect(newer.output().slice(0, 8)).toBe("%PDF-1.7");
+    expect(pdfString(newer.toUint8Array()).slice(0, 8)).toBe("%PDF-1.7");
   });
 
   it("joins validated IDAT chunks from a view and stops at IEND", () => {

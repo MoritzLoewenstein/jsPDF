@@ -36,7 +36,7 @@ describe("Module: html", () => {
     const doc = await render("<h1>Basic HTML</h1>");
     expect(doc).not.toHaveProperty("html");
 
-    comparePdf(doc.output(), "html-basic.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-basic.pdf", "html");
   });
 
   it("respects width and windowWidth options", async () => {
@@ -47,35 +47,35 @@ describe("Module: html", () => {
 
     const doc210$250 = await render(markup, { width: 210, windowWidth: 250 });
     comparePdf(
-      doc210$250.output(),
+      doc210$250.toUint8Array(),
       "html-width-210-windowWidth-250.pdf",
       "html"
     );
 
     const doc210$500 = await render(markup, { width: 210, windowWidth: 500 });
     comparePdf(
-      doc210$500.output(),
+      doc210$500.toUint8Array(),
       "html-width-210-windowWidth-500.pdf",
       "html"
     );
 
     const doc210$1000 = await render(markup, { width: 210, windowWidth: 1000 });
     comparePdf(
-      doc210$1000.output(),
+      doc210$1000.toUint8Array(),
       "html-width-210-windowWidth-1000.pdf",
       "html"
     );
 
     const doc100$500 = await render(markup, { width: 100, windowWidth: 500 });
     comparePdf(
-      doc100$500.output(),
+      doc100$500.toUint8Array(),
       "html-width-100-windowWidth-500.pdf",
       "html"
     );
 
     const doc300$500 = await render(markup, { width: 300, windowWidth: 500 });
     comparePdf(
-      doc300$500.output(),
+      doc300$500.toUint8Array(),
       "html-width-300-windowWidth-500.pdf",
       "html"
     );
@@ -92,7 +92,7 @@ describe("Module: html", () => {
       html2canvas: { scale: 2 }
     });
     comparePdf(
-      doc.output(),
+      doc.toUint8Array(),
       "html-width-300-windowWidth-500-scale-2.pdf",
       "html"
     );
@@ -107,7 +107,7 @@ describe("Module: html", () => {
       width: 300
     });
     comparePdf(
-      docWidthOnly.output(),
+      docWidthOnly.toUint8Array(),
       "html-width-default-windowWidth-default.pdf",
       "html"
     );
@@ -116,7 +116,7 @@ describe("Module: html", () => {
       windowWidth: 500
     });
     comparePdf(
-      docWindowWidthOnly.output(),
+      docWindowWidthOnly.toUint8Array(),
       "html-width-default-windowWidth-default.pdf",
       "html"
     );
@@ -214,7 +214,7 @@ describe("Module: html", () => {
     );
 
     // Browser layout varies. Verify each embedded face is selected for drawing.
-    const pdf = doc.output();
+    const pdf = pdfString(doc.toUint8Array());
     expect(pdf.match(/\/FontFile2 /g)).toHaveLength(4);
     for (const face of ["Regular", "Bold", "BoldItalic", "Italic"]) {
       expect(pdf).toContain(`+Roboto-${face}\n`);
@@ -238,7 +238,7 @@ describe("Module: html", () => {
         }
       )
     );
-    comparePdf(doc.output(), "html-margin.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-margin.pdf", "html");
   });
 
   it("html margin on page break", async () => {
@@ -260,7 +260,7 @@ describe("Module: html", () => {
       doc.rect(30, 10, pageWidth - 60, pageHeight - 20);
     }
     doc.line(0, 50, 100, 50);
-    comparePdf(doc.output(), "html-margin-page-break.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-margin-page-break.pdf", "html");
   });
 
   it("page break with image", async () => {
@@ -283,7 +283,7 @@ describe("Module: html", () => {
       doc.rect(30, 10, pageWidth - 60, pageHeight - 20);
     }
     doc.line(0, 50, 100, 50);
-    comparePdf(doc.output(), "html-margin-page-break-image.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-margin-page-break-image.pdf", "html");
   });
 
   it("html x, y offsets properly", async () => {
@@ -300,7 +300,7 @@ describe("Module: html", () => {
         }
       )
     );
-    comparePdf(doc.output(), "html-x-y.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-x-y.pdf", "html");
   });
 
   it("is able to render html multiple times", async () => {
@@ -308,7 +308,7 @@ describe("Module: html", () => {
     await renderHtml(doc, "<div style='background: red; width: 10px; height: 10px;'></div>", { x: 30, y: 10 });
     await renderHtml(doc, "<div style='background: red; width: 10px; height: 10px;'></div>", { x: 50, y: 10 });
     await renderHtml(doc, "<div style='background: red; width: 10px; height: 10px;'></div>", { x: 10, y: 10 });
-    comparePdf(doc.output(), "html-multiple.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-multiple.pdf", "html");
   });
 
   it("html x, y + margin offsets properly", async () => {
@@ -326,7 +326,7 @@ describe("Module: html", () => {
         }
       )
     );
-    comparePdf(doc.output(), "html-margin-x-y.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-margin-x-y.pdf", "html");
   });
 
   it("html x, y + margin offsets properly", async () => {
@@ -341,7 +341,7 @@ describe("Module: html", () => {
         margin: [7, 20]
       })
     );
-    comparePdf(doc.output(), "html-margin-x-y-text.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-margin-x-y-text.pdf", "html");
   });
 
   it("page break with autoPaging: 'text'", async () => {
@@ -365,7 +365,7 @@ describe("Module: html", () => {
       doc.setPage(i);
       doc.rect(30, 10, pageWidth - 60, pageHeight - 20);
     }
-    comparePdf(doc.output(), "html-margin-page-break-text.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-margin-page-break-text.pdf", "html");
   });
 
   it("page break with autoPaging: 'slice'", async () => {
@@ -389,7 +389,7 @@ describe("Module: html", () => {
       doc.setPage(i);
       doc.rect(30, 10, pageWidth - 60, pageHeight - 20);
     }
-    comparePdf(doc.output(), "html-margin-page-break-slice.pdf", "html");
+    comparePdf(doc.toUint8Array(), "html-margin-page-break-slice.pdf", "html");
   });
 
   it("paints right-to-left words in visual order", async () => {
@@ -400,7 +400,7 @@ describe("Module: html", () => {
     const painted = [];
     const re = /\((.*?)\) Tj/g;
     let match;
-    while ((match = re.exec(doc.output())) !== null) {
+    while ((match = re.exec(pdfString(doc.toUint8Array()))) !== null) {
       let text = "";
       for (let i = 0; i < match[1].length; i += 2) {
         text += String.fromCharCode(

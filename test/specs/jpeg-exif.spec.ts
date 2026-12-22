@@ -133,10 +133,10 @@ describe("Module: JPEG EXIF orientation", function() {
     plain.addImage(jpegWithOrientation(null, 20, 10), "JPEG", 10, 20, 30, 40);
     upright.addImage(jpegWithOrientation(1, 20, 10), "JPEG", 10, 20, 30, 40);
 
-    expect(placementLines(plain.output())).toEqual(
-      placementLines(upright.output())
+    expect(placementLines(pdfString(plain.toUint8Array()))).toEqual(
+      placementLines(pdfString(upright.toUint8Array()))
     );
-    expect(placementLines(plain.output()).length).toBe(1);
+    expect(placementLines(pdfString(plain.toUint8Array())).length).toBe(1);
   });
 
   it("maps orientations 2-8 into the caller rectangle", function() {
@@ -151,18 +151,18 @@ describe("Module: JPEG EXIF orientation", function() {
         30,
         40
       );
-      var lines = placementLines(doc.output());
+      var lines = placementLines(pdfString(doc.toUint8Array()));
       var plain = newDoc();
       plain.addImage(jpegWithOrientation(null, 20, 10), "JPEG", 10, 20, 30, 40);
-      var base = cmNumbers(placementLines(plain.output())[0]);
+      var base = cmNumbers(placementLines(pdfString(plain.toUint8Array()))[0]);
 
       expect(lines.length).toBe(2);
       expect(cmNumbers(lines[0])).toEqual([1, 0, 0, 1, base[4], base[5]]);
       expect(cmNumbers(lines[1])).toEqual(
         expectedExifMatrix(orientation, 30, 40)
       );
-      expect(doc.output()).toContain("/Width 20");
-      expect(doc.output()).toContain("/Height 10");
+      expect(pdfString(doc.toUint8Array())).toContain("/Width 20");
+      expect(pdfString(doc.toUint8Array())).toContain("/Height 10");
     }
   });
 
@@ -179,8 +179,8 @@ describe("Module: JPEG EXIF orientation", function() {
     );
     big.addImage(jpegWithOrientation(6, 20, 10, false), "JPEG", 10, 20, 30, 40);
 
-    expect(placementLines(big.output())).toEqual(
-      placementLines(little.output())
+    expect(placementLines(pdfString(big.toUint8Array()))).toEqual(
+      placementLines(pdfString(little.toUint8Array()))
     );
   });
 
@@ -193,7 +193,7 @@ describe("Module: JPEG EXIF orientation", function() {
     }
     var doc = newDoc();
     doc.addImage(bytes, "JPEG", 10, 20, 30, 40);
-    var lines = placementLines(doc.output());
+    var lines = placementLines(pdfString(doc.toUint8Array()));
 
     expect(cmNumbers(lines[1])).toEqual(expectedExifMatrix(6, 30, 40));
   });
@@ -211,7 +211,7 @@ describe("Module: JPEG EXIF orientation", function() {
       undefined,
       90
     );
-    var lines = placementLines(doc.output());
+    var lines = placementLines(pdfString(doc.toUint8Array()));
 
     expect(lines.length).toBe(3);
     expect(lines[1]).toBe("0.0000 1.0000 -1.0000 0.0000 0 0 cm");
@@ -220,7 +220,7 @@ describe("Module: JPEG EXIF orientation", function() {
   it("uses the oriented pixel size when one side is derived", function() {
     var doc = newDoc();
     doc.addImage(jpegWithOrientation(6, 20, 10), "JPEG", 10, 20, 20, 0);
-    var lines = placementLines(doc.output());
+    var lines = placementLines(pdfString(doc.toUint8Array()));
 
     expect(cmNumbers(lines[1])).toEqual(expectedExifMatrix(6, 20, 40));
   });
@@ -237,10 +237,10 @@ describe("Module: JPEG EXIF orientation", function() {
     fromString.addImage(binary, "JPEG", 10, 20, 4, 8);
     fromBytes.addImage(bytes, "JPEG", 10, 20, 4, 8);
 
-    expect(placementLines(fromBytes.output())).toEqual(
-      placementLines(fromString.output())
+    expect(placementLines(pdfString(fromBytes.toUint8Array()))).toEqual(
+      placementLines(pdfString(fromString.toUint8Array()))
     );
-    expect(cmNumbers(placementLines(fromBytes.output())[1])).toEqual(
+    expect(cmNumbers(placementLines(pdfString(fromBytes.toUint8Array()))[1])).toEqual(
       expectedExifMatrix(8, 4, 8)
     );
   });
@@ -271,8 +271,8 @@ describe("Module: JPEG EXIF orientation", function() {
                 rotation
               );
             });
-            expect(placementLines(tagged.output())).toEqual(
-              placementLines(plain.output())
+            expect(placementLines(pdfString(tagged.toUint8Array()))).toEqual(
+              placementLines(pdfString(plain.toUint8Array()))
             );
           }
         });
@@ -295,10 +295,10 @@ describe("Module: JPEG EXIF orientation", function() {
       undefined,
       0
     );
-    expect(placementLines(zero.output())).toEqual(
-      placementLines(omitted.output())
+    expect(placementLines(pdfString(zero.toUint8Array()))).toEqual(
+      placementLines(pdfString(omitted.toUint8Array()))
     );
-    expect(cmNumbers(placementLines(zero.output())[1])).toEqual(
+    expect(cmNumbers(placementLines(pdfString(zero.toUint8Array()))[1])).toEqual(
       expectedExifMatrix(6, 7.5, 15)
     );
   });
@@ -331,8 +331,8 @@ describe("Module: JPEG EXIF orientation", function() {
         var plain = newDoc();
         doc.addImage(malformed, "JPEG", 10, 20, 30, 40);
         plain.addImage(binary, "JPEG", 10, 20, 30, 40);
-        expect(placementLines(doc.output())).toEqual(
-          placementLines(plain.output())
+        expect(placementLines(pdfString(doc.toUint8Array()))).toEqual(
+          placementLines(pdfString(plain.toUint8Array()))
         );
       });
     });
@@ -344,8 +344,8 @@ describe("Module: JPEG EXIF orientation", function() {
     plain.addImage(jpegWithOrientation(null, 20, 10), "JPEG", 10, 20, 30, 40);
     invalid.addImage(jpegWithOrientation(9, 20, 10), "JPEG", 10, 20, 30, 40);
 
-    expect(placementLines(invalid.output())).toEqual(
-      placementLines(plain.output())
+    expect(placementLines(pdfString(invalid.toUint8Array()))).toEqual(
+      placementLines(pdfString(plain.toUint8Array()))
     );
   });
 
@@ -361,7 +361,7 @@ describe("Module: JPEG EXIF orientation", function() {
         30,
         40
       );
-      var matrices = placementLines(doc.output()).map(cmNumbers);
+      var matrices = placementLines(pdfString(doc.toUint8Array())).map(cmNumbers);
       var points = [
         [0, 0],
         [1, 0],

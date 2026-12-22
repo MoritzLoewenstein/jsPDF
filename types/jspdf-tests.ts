@@ -254,7 +254,7 @@ function test_images() {
       width: 45,
       height: 58
     });
-    doc.output("datauri", { filename: "test.pdf" });
+    doc.toUint8Array();
   };
   getImageFromUrl("thinking-monkey.jpg", createPDF);
 }

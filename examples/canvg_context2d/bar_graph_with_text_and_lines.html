@@ -828,8 +828,9 @@
                         await v.render();
                         return pdf;
                   };
-                  document.getElementById('result').setAttribute('src', (await makePdf()).output('dataurlstring'));
-                  document.getElementById('source').innerText = (await makePdf()).output();
+                  const bytes = (await makePdf()).toUint8Array();
+                  document.getElementById('result').setAttribute('src', 'data:application/pdf;base64,' + bytes.toBase64());
+                  document.getElementById('source').innerText = new TextDecoder('latin1').decode(bytes);
                   //makePdf().save();
             };
       </script>

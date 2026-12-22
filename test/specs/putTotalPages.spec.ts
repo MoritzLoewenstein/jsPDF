@@ -17,7 +17,7 @@ describe("Module: putTotalPages", () => {
     if (typeof doc.putTotalPages === "function") {
       doc.putTotalPages(totalPagesExp);
     }
-    comparePdf(doc.output(), "standardfont.pdf", "putTotalPages");
+    comparePdf(doc.toUint8Array(), "standardfont.pdf", "putTotalPages");
   });
 
   it("customfont", () => {
@@ -38,7 +38,7 @@ describe("Module: putTotalPages", () => {
       doc.putTotalPages(totalPagesExp);
     }
 
-    comparePdf(doc.output(), "customfont.pdf", "putTotalPages");
+    comparePdf(doc.toUint8Array(), "customfont.pdf", "putTotalPages");
   });
 
   it("customfont with encoding without passing fontWeight", () => {
@@ -59,7 +59,7 @@ describe("Module: putTotalPages", () => {
       doc.putTotalPages(totalPagesExp);
     }
 
-    comparePdf(doc.output(), "customfont.pdf", "putTotalPages");
+    comparePdf(doc.toUint8Array(), "customfont.pdf", "putTotalPages");
   });
 
   it("customfont check without passing fontweight in setfont", () => {
@@ -79,7 +79,7 @@ describe("Module: putTotalPages", () => {
     if (typeof doc.putTotalPages === "function") {
       doc.putTotalPages(totalPagesExp);
     }
-    comparePdf(doc.output(), "customfont.pdf", "putTotalPages");
+    comparePdf(doc.toUint8Array(), "customfont.pdf", "putTotalPages");
   });
 
   it("customfont with fontweight", () => {
@@ -99,7 +99,7 @@ describe("Module: putTotalPages", () => {
     if (typeof doc.putTotalPages === "function") {
       doc.putTotalPages(totalPagesExp);
     }
-    comparePdf(doc.output(), "customfont.pdf", "putTotalPages");
+    comparePdf(doc.toUint8Array(), "customfont.pdf", "putTotalPages");
   });
 
   it("customfont with samevalue in fontweight and fontstyle ", () => {
@@ -119,6 +119,6 @@ describe("Module: putTotalPages", () => {
     if (typeof doc.putTotalPages === "function") {
       doc.putTotalPages(totalPagesExp);
     }
-    comparePdf(doc.output(), "customfont.pdf", "putTotalPages");
+    comparePdf(doc.toUint8Array(), "customfont.pdf", "putTotalPages");
   });
 });

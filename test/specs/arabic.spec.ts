@@ -23,7 +23,7 @@ describe("Module: Unicode: Arabic", function() {
 
     doc.text(arabicText, 10, 60);
 
-    comparePdf(doc.output(), "arabic.pdf", "unicode");
+    comparePdf(doc.toUint8Array(), "arabic.pdf", "unicode");
   });
 
   it("simple pdf with arabic text, right aligned", function() {
@@ -44,6 +44,6 @@ describe("Module: Unicode: Arabic", function() {
       { align: "right" }
     );
 
-    comparePdf(doc.output(), "arabic-3lines-right.pdf", "unicode");
+    comparePdf(doc.toUint8Array(), "arabic-3lines-right.pdf", "unicode");
   });
 });

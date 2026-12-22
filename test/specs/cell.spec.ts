@@ -100,7 +100,7 @@ describe("Module: Cell", () => {
       floatPrecision: 2
     });
     doc.table(1, 1, generateData(100), header);
-    comparePdf(doc.output(), "table.pdf");
+    comparePdf(doc.toUint8Array(), "table.pdf");
   });
 
   it("table with string[] and without autoSize", () => {
@@ -110,7 +110,7 @@ describe("Module: Cell", () => {
       floatPrecision: 2
     });
     doc.table(1, 1, generateData(100), headerNames);
-    comparePdf(doc.output(), "table-autoSize-headerNames.pdf");
+    comparePdf(doc.toUint8Array(), "table-autoSize-headerNames.pdf");
   });
 
   it("table with string[] and autoSize", () => {
@@ -120,7 +120,7 @@ describe("Module: Cell", () => {
       floatPrecision: 2
     });
     doc.table(1, 1, generateData(100), headerNames, { autoSize: true });
-    comparePdf(doc.output(), "table-autoSize-headerNames.pdf");
+    comparePdf(doc.toUint8Array(), "table-autoSize-headerNames.pdf");
   });
 
   it("table-autoSize", () => {
@@ -130,7 +130,7 @@ describe("Module: Cell", () => {
       floatPrecision: 2
     });
     doc.table(1, 1, generateData(100), header, { autoSize: true });
-    comparePdf(doc.output(), "table-autoSize.pdf");
+    comparePdf(doc.toUint8Array(), "table-autoSize.pdf");
   });
 
   it("table-formatted", () => {
@@ -155,7 +155,7 @@ describe("Module: Cell", () => {
           docInstance.setFont(undefined, "normal");
       }
     });
-    comparePdf(doc.output(), "table-formatted.pdf");
+    comparePdf(doc.toUint8Array(), "table-formatted.pdf");
   });
 
   it("table error handling", () => {

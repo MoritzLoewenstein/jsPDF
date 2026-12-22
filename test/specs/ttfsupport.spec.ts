@@ -2,7 +2,6 @@
 /**
  * Standard spec tests
  *
- * These tests return the datauristring so that reference files can be generated.
  * We compare the exact output.
  */
 
@@ -23,7 +22,7 @@ describe("TTFSupport", () => {
     doc.setFont("PTSans"); // set font
     doc.setFontSize(10);
     doc.text("А ну чики брики и в дамки!", 10, 10);
-    comparePdf(doc.output(), "russian-1line.pdf", "unicode");
+    comparePdf(doc.toUint8Array(), "russian-1line.pdf", "unicode");
   });
 
   describe("embedded font dictionaries", () => {
@@ -40,7 +39,7 @@ describe("TTFSupport", () => {
         doc.setFont("Roboto", face[1]);
         doc.text("Roboto " + face[1], 10, 10 + 10 * faces.indexOf(face));
       });
-      return doc.output();
+      return pdfString(doc.toUint8Array());
     }
 
     function dictionaries(pdf, marker) {

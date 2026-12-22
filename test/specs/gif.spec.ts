@@ -17,7 +17,7 @@ describe("Module: GIFSupport", () => {
     });
     doc.addImage(gif89a, "GIF89A", 100, 200, 200, 70, undefined, undefined);
 
-    comparePdf(doc.output(), "gif.pdf", "addimage");
+    comparePdf(doc.toUint8Array(), "gif.pdf", "addimage");
   });
   it("keeps transparent pixels separate from opaque pixels of the same color", () => {
     // Two black pixels; the first is opaque and the second is transparent.
@@ -28,6 +28,6 @@ describe("Module: GIFSupport", () => {
     const image = doc.getImageProperties(gif);
     expect(image.data.charCodeAt(0)).not.toBe(0);
     expect(image.data.charCodeAt(1)).toBe(0);
-    expect(doc.output()).toContain("/Mask [0 0 ]");
+    expect(pdfString(doc.toUint8Array())).toContain("/Mask [0 0 ]");
   });
 });
