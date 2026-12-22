@@ -6,12 +6,13 @@ permissions:
   contents: read
 jobs:
   verify:
+    if: github.repository == 'MoritzLoewenstein/jsPDF' && !github.event.release.prerelease
     uses: ./.github/workflows/continuous-integration.yml
   publish:
     needs: verify
-    if: vars.NPM_PACKAGE_NAME != '' && !github.event.release.prerelease
     runs-on: ubuntu-latest
     environment: npm
+    concurrency: npm-publish
     permissions:
       contents: read
       id-token: write
@@ -19,14 +20,26 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 26
+          package-manager-cache: false
       - uses: actions/download-artifact@v4
         with:
           name: tested-package
-      - name: Check release identity and publish via npm trusted publishing
-        env:
-          EXPECTED_NAME: ${{ vars.NPM_PACKAGE_NAME }}
+      - name: Check the tested package against the release tag
         run: |
           tar -xOf ./*.tgz package/package.json > manifest.json
-          test "$(jq -r .name manifest.json)" = "$EXPECTED_NAME"
-          test "v$(jq -r .version manifest.json)" = "$GITHUB_REF_NAME"
-          npm publish ./*.tgz --access public --ignore-scripts
+          test "$(jq -r .name manifest.json)" = '@moritzloewenstein/jspdf'
+          version=$(jq -r .version manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "v$version" = "$GITHUB_REF_NAME"
+      - name: Bootstrap the first release with a granular npm token
+        if: github.ref_name == 'v5.0.0'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/bootstrap.npmrc
+        run: |
+          : "${NODE_AUTH_TOKEN:?Set NPM_TOKEN in the npm environment for the first release}"
+          echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          npm publish ./*.tgz --access public --ignore-scripts --provenance
+      - name: Publish subsequent releases with npm trusted publishing
+        if: github.ref_name != 'v5.0.0'
+        run: npm publish ./*.tgz --access public --ignore-scripts --provenance
