@@ -19,7 +19,7 @@ import utf8 from "./modules/utf8.js";
 import { bidiEngineFunction } from "./libs/bidiEngine.js";
 
 export type ModuleMethods = {
-  events: [string, Function][];
+  events: [string, (...args: any[]) => void][];
   [method: string]: any;
 };
 

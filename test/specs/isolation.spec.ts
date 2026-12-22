@@ -8,10 +8,18 @@ describe("Document isolation", () => {
   it("restores both nested coordinate modes after an exception", () => {
     const doc = new jsPDF();
     doc.advancedAPI(() => {
-      expect(() => doc.compatAPI(() => { throw Error("stop"); })).toThrow("stop");
+      expect(() =>
+        doc.compatAPI(() => {
+          throw Error("stop");
+        }),
+      ).toThrow("stop");
       expect(doc.isAdvancedAPI()).toBe(true);
     });
-    expect(() => doc.advancedAPI(() => { throw Error("stop"); })).toThrow("stop");
+    expect(() =>
+      doc.advancedAPI(() => {
+        throw Error("stop");
+      }),
+    ).toThrow("stop");
     expect(doc.isAdvancedAPI()).toBe(false);
     doc.text("next", 10, 10, Object.freeze({ align: "right" }));
     expect(pdfString(doc.toUint8Array())).toContain("(next) Tj");

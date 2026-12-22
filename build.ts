@@ -3,7 +3,12 @@ import { build } from "vite";
 import pkg from "./package.json" with { type: "json" };
 const banner = readFileSync("src/license.txt", "utf8")
   .replace("@VERSION@", pkg.version)
-  .replace("@DATE@", process.env.SOURCE_DATE_EPOCH ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString() : "unspecified")
+  .replace(
+    "@DATE@",
+    process.env.SOURCE_DATE_EPOCH
+      ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString()
+      : "unspecified",
+  )
   .replace("@COMMIT@", (process.env.GITHUB_SHA ?? "unknown").slice(0, 10));
 
 for (const target of ["es", "iife"]) {

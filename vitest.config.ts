@@ -14,12 +14,20 @@ export default defineConfig(({ mode }) => {
       {
         name: "fixtures",
         configureServer(server) {
-          const fixtures = Object.fromEntries(globSync("reference/**/*", {
-            cwd: "test", withFileTypes: true,
-          }).filter(file => file.isFile()).map(file => {
-            const path = `${file.parentPath}/${file.name}`;
-            return [path.slice(path.indexOf("reference/")), readFileSync(path, "base64")];
-          }));
+          const fixtures = Object.fromEntries(
+            globSync("reference/**/*", {
+              cwd: "test",
+              withFileTypes: true,
+            })
+              .filter((file) => file.isFile())
+              .map((file) => {
+                const path = `${file.parentPath}/${file.name}`;
+                return [
+                  path.slice(path.indexOf("reference/")),
+                  readFileSync(path, "base64"),
+                ];
+              }),
+          );
           const body = JSON.stringify(fixtures);
           server.middlewares.use("/fixtures.json", (_req, res) => {
             res.setHeader("Content-Type", "application/json");

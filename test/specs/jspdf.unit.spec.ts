@@ -1590,7 +1590,7 @@ describe("Core: Unit Tests", () => {
     }).toThrow(new Error("Invalid arguments passed to jsPDF.triangle"));
 
     expect(doc.__private__.triangle(1, 2, 3, 4, 5, 6, "F")).toBe(
-      doc.__private__
+      doc
     );
   });
 
@@ -1623,7 +1623,7 @@ describe("Core: Unit Tests", () => {
     }).toThrow(new Error("Invalid arguments passed to jsPDF.roundedRect"));
 
     expect(doc.__private__.roundedRect(1, 2, 3, 4, 5, 6, "F")).toBe(
-      doc.__private__
+      doc
     );
   });
 
@@ -1649,7 +1649,7 @@ describe("Core: Unit Tests", () => {
       doc.__private__.ellipse(1, 2, 3, 4, "undefined");
     }).toThrow(new Error("Invalid arguments passed to jsPDF.ellipse"));
 
-    expect(doc.__private__.ellipse(1, 2, 3, 4, "F")).toBe(doc.__private__);
+    expect(doc.__private__.ellipse(1, 2, 3, 4, "F")).toBe(doc);
 
     var writeArray = [];
     doc.__private__.setCustomOutputDestination(writeArray);
@@ -1712,7 +1712,7 @@ describe("Core: Unit Tests", () => {
     doc.__private__.rect(1, 2, 3, 4, "F");
     expect(writeArray).toEqual(["2.83 836.22 8.5 -11.34 re", "f"]);
 
-    expect(doc.__private__.rect(1, 2, 3, 4, "F")).toBe(doc.__private__);
+    expect(doc.__private__.rect(1, 2, 3, 4, "F")).toBe(doc);
   });
 
   it("jsPDF private function circle", () => {
@@ -1734,7 +1734,7 @@ describe("Core: Unit Tests", () => {
       doc.__private__.circle(1, 2, 3, "undefined");
     }).toThrow(new Error("Invalid arguments passed to jsPDF.circle"));
 
-    expect(doc.__private__.circle(1, 2, 3, "F")).toBe(doc.__private__);
+    expect(doc.__private__.circle(1, 2, 3, "F")).toBe(doc);
   });
 
   it("jsPDF private function clip", () => {

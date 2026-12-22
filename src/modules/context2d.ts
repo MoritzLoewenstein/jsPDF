@@ -894,7 +894,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
       // The optional path argument (clip(path[, fillRule])) is not supported, so
       // pick the fill rule from whichever argument is a string.
       if (typeof rule === "string") fillRule = rule;
-      this.ctx.clip_path = JSON.parse(JSON.stringify(this.path));
+      this.ctx.clip_path = structuredClone(this.path);
       this.ctx.clip_path_rule = fillRule;
       pathPreProcess.call(this, null, true);
     }
@@ -1561,7 +1561,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
 
           if (this.ctx.clip_path.length !== 0) {
             var tmpPaths = this.path;
-            clipPath = JSON.parse(JSON.stringify(this.ctx.clip_path));
+            clipPath = structuredClone(this.ctx.clip_path);
             this.path = pathPositionRedo(
               clipPath,
               this.posX + this.margin[3],
@@ -1572,7 +1572,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
             drawPaths.call(this, "fill", true);
             this.path = tmpPaths;
           }
-          var tmpRect = JSON.parse(JSON.stringify(xRect));
+          var tmpRect = structuredClone(xRect);
           tmpRect = pathPositionRedo(
             [tmpRect],
             this.posX + this.margin[3],
@@ -1923,8 +1923,8 @@ export default function install(jsPDFAPI: ModuleMethods) {
     var lineJoin = this.lineJoin;
 
     if (this.autoPaging) {
-      var origPath = JSON.parse(JSON.stringify(this.path));
-      var xPath = JSON.parse(JSON.stringify(this.path));
+      var origPath = structuredClone(this.path);
+      var xPath = structuredClone(this.path);
       var clipPath;
       var tmpPath;
       var pages = [];
@@ -1974,7 +1974,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
 
         if (this.ctx.clip_path.length !== 0) {
           var tmpPaths = this.path;
-          clipPath = JSON.parse(JSON.stringify(this.ctx.clip_path));
+          clipPath = structuredClone(this.ctx.clip_path);
           this.path = pathPositionRedo(
             clipPath,
             this.posX + this.margin[3],
@@ -1985,7 +1985,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
           drawPaths.call(this, rule, true);
           this.path = tmpPaths;
         }
-        tmpPath = JSON.parse(JSON.stringify(origPath));
+        tmpPath = structuredClone(origPath);
         this.path = pathPositionRedo(
           tmpPath,
           this.posX + this.margin[3],
@@ -2392,7 +2392,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
 
         if (this.ctx.clip_path.length !== 0) {
           var tmpPaths = this.path;
-          clipPath = JSON.parse(JSON.stringify(this.ctx.clip_path));
+          clipPath = structuredClone(this.ctx.clip_path);
           this.path = pathPositionRedo(
             clipPath,
             this.posX + this.margin[3],
@@ -2402,7 +2402,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
           this.path = tmpPaths;
         }
         var textBoundsOnPage = pathPositionRedo(
-          [JSON.parse(JSON.stringify(textBounds))],
+          [structuredClone(textBounds)],
           this.posX + this.margin[3],
           -previousPageHeightSum + topMargin + this.ctx.prevPageLastElemOffset,
         )[0];
@@ -2448,7 +2448,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
                     pageWidthMinusRightMargin - textBoundsOnPage.x,
                 )[0];
             var baseLineRectOnPage = pathPositionRedo(
-              [JSON.parse(JSON.stringify(baselineRect))],
+              [structuredClone(baselineRect)],
               this.posX + this.margin[3],
               -previousPageHeightSum +
                 topMargin +

@@ -238,27 +238,13 @@ function applyPngFilterMethod(
 ) {
   const lines = bytes.length / lineByteLength;
   const result = new Uint8Array(bytes.length + lines);
-  const filter_methods = getFilterMethods();
   let prevLine;
 
   for (let i = 0; i < lines; i += 1) {
     const offset = i * lineByteLength;
     const line = bytes.subarray(offset, offset + lineByteLength);
 
-    if (filter_method) {
-      result.set(filter_method(line, bytesPerPixel, prevLine), offset + i);
-    } else {
-      const len = filter_methods.length;
-      const results = [];
-
-      for (let j = 0; j < len; j += 1) {
-        results[j] = filter_methods[j](line, bytesPerPixel, prevLine);
-      }
-
-      const ind = getIndexOfSmallestSum(results.concat());
-
-      result.set(results[ind], offset + i);
-    }
+    result.set(filter_method(line, bytesPerPixel, prevLine), offset + i);
 
     prevLine = line;
   }
@@ -266,16 +252,6 @@ function applyPngFilterMethod(
   return result;
 }
 
-function filterNone(line) {
-  /*const result = new Uint8Array(line.length + 1);
-    result[0] = 0;
-    result.set(line, 1);*/
-
-  const result = Array.apply([], line);
-  result.unshift(0);
-
-  return result;
-}
 
 function filterSub(line, colorsPerPixel) {
   const len = line.length;
@@ -347,18 +323,7 @@ function paethPredictor(left, up, upLeft) {
   return pLeft <= pUp && pLeft <= pUpLeft ? left : pUp <= pUpLeft ? up : upLeft;
 }
 
-function getFilterMethods() {
-  return [filterNone, filterSub, filterUp, filterAverage, filterPaeth];
-}
 
-function getIndexOfSmallestSum(arrays) {
-  const sum = arrays.map(function(value) {
-    return value.reduce(function(pv, cv) {
-      return pv + Math.abs(cv);
-    }, 0);
-  });
-  return sum.indexOf(Math.min.apply(null, sum));
-}
 
 function getPredictorFromCompression(compression) {
   let predictor;

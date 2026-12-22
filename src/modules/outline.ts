@@ -18,7 +18,6 @@ import type { ModuleMethods } from "../modules.js";
 export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
-  var namesOid;
   //var destsGoto = [];
 
   jsPDFAPI.events.push([
@@ -83,7 +82,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
         // pdf.internal.write('<< /Kids [ ' + names2Oid + ' 0 R');
         // pdf.internal.write(' ] >>', 'endobj');
 
-        namesOid = pdf.internal.newObject();
+        pdf.outline.namesOid = pdf.internal.newObject();
         pdf.internal.write("<< /Dests " + names2Oid + " 0 R");
         pdf.internal.write(">>", "endobj");
       }
@@ -100,7 +99,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
           this.outline.makeRef(this.outline.root)
         );
         if (this.outline.createNamedDestinations) {
-          pdf.internal.write("/Names " + namesOid + " 0 R");
+          pdf.internal.write("/Names " + pdf.outline.namesOid + " 0 R");
         }
         // Open with Bookmarks showing
         // pdf.internal.write("/PageMode /UseOutlines");

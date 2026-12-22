@@ -617,7 +617,9 @@ declare module "jspdf" {
     f2(number: number): string;
     f3(number: number): string;
     getCharSpace(): number;
-    getCreationDate(type: string): Date;
+    getCreationDate(type: "jsDate"): Date;
+    getCreationDate(): string;
+    getCreationDate(type: string): string | Date;
     getCurrentPageInfo(): PageInfo;
     getDrawColor(): string;
     getFileId(): string;
@@ -754,8 +756,8 @@ declare module "jspdf" {
       y3: number,
       style?: string | null
     ): jsPDF;
-    getHorizontalCoordinateString(value: number): number;
-    getVerticalCoordinateString(value: number): number;
+    getHorizontalCoordinateString(value: number): string;
+    getVerticalCoordinateString(value: number): string;
 
     internal: {
       events: PubSub;

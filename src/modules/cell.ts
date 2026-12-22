@@ -41,7 +41,6 @@ export default function install(jsPDFAPI: ModuleMethods) {
   var NO_MARGINS = { left: 0, top: 0, bottom: 0, right: 0 };
 
   var px2pt = (0.264583 * 72) / 25.4;
-  var printingHeaderRow = false;
 
   var _initialize = function () {
     if (typeof this.internal.__cell__ === "undefined") {
@@ -258,7 +257,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
         currentCell.y,
         currentCell.width,
         currentCell.height,
-        printingHeaderRow === true ? "FD" : undefined,
+        this.internal.__cell__.printingHeaderRow === true ? "FD" : undefined,
       );
       if (currentCell.align === "right") {
         this.text(
@@ -578,41 +577,48 @@ export default function install(jsPDFAPI: ModuleMethods) {
 
     var tableHeaderCell;
 
-    printingHeaderRow = true;
-    if (typeof this.internal.__cell__.headerFunction === "function") {
-      var position = this.internal.__cell__.headerFunction(
-        this,
-        this.internal.__cell__.pages,
-      );
-      this.internal.__cell__.lastCell = new Cell(
-        position[0],
-        position[1],
-        position[2],
-        position[3],
-        undefined,
-        -1,
-      );
-    }
-    this.setFont(undefined, "bold");
-
-    var tempHeaderConf = [];
-    for (var i = 0; i < this.internal.__cell__.tableHeaderRow.length; i += 1) {
-      tableHeaderCell = this.internal.__cell__.tableHeaderRow[i].clone();
-      if (new_page) {
-        tableHeaderCell.y = this.internal.__cell__.margins.top || 0;
-        tempHeaderConf.push(tableHeaderCell);
+    this.internal.__cell__.printingHeaderRow = true;
+    try {
+      if (typeof this.internal.__cell__.headerFunction === "function") {
+        var position = this.internal.__cell__.headerFunction(
+          this,
+          this.internal.__cell__.pages,
+        );
+        this.internal.__cell__.lastCell = new Cell(
+          position[0],
+          position[1],
+          position[2],
+          position[3],
+          undefined,
+          -1,
+        );
       }
-      tableHeaderCell.lineNumber = lineNumber;
-      var currentTextColor = this.getTextColor();
-      this.setTextColor(this.internal.__cell__.headerTextColor);
-      this.setFillColor(this.internal.__cell__.headerBackgroundColor);
-      cell.call(this, tableHeaderCell);
-      this.setTextColor(currentTextColor);
+      this.setFont(undefined, "bold");
+
+      var tempHeaderConf = [];
+      for (
+        var i = 0;
+        i < this.internal.__cell__.tableHeaderRow.length;
+        i += 1
+      ) {
+        tableHeaderCell = this.internal.__cell__.tableHeaderRow[i].clone();
+        if (new_page) {
+          tableHeaderCell.y = this.internal.__cell__.margins.top || 0;
+          tempHeaderConf.push(tableHeaderCell);
+        }
+        tableHeaderCell.lineNumber = lineNumber;
+        var currentTextColor = this.getTextColor();
+        this.setTextColor(this.internal.__cell__.headerTextColor);
+        this.setFillColor(this.internal.__cell__.headerBackgroundColor);
+        cell.call(this, tableHeaderCell);
+        this.setTextColor(currentTextColor);
+      }
+      if (tempHeaderConf.length > 0) {
+        this.setTableHeaderRow(tempHeaderConf);
+      }
+      this.setFont(undefined, "normal");
+    } finally {
+      this.internal.__cell__.printingHeaderRow = false;
     }
-    if (tempHeaderConf.length > 0) {
-      this.setTableHeaderRow(tempHeaderConf);
-    }
-    this.setFont(undefined, "normal");
-    printingHeaderRow = false;
   };
 }
