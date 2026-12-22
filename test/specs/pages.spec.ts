@@ -69,7 +69,7 @@ describe("Core: Paging", () => {
     comparePdf(doc.toUint8Array(), "2pages.pdf", "pages");
   });
 
-  it("should insert two pages and make them swap places", () => {
+  it("should move the first page behind the second", () => {
     const doc = new jsPDF({ floatPrecision: 2 });
     doc.text("Text that will end up on page 2", 20, 20);
     doc.addPage();

@@ -155,7 +155,7 @@ describe("Module: Context2D Complex Examples", () => {
   });
 
   //https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Compositing#A_clip_example
-  it.skip("context2d: stars", () => {
+  it("context2d: stars", () => {
     var doc = new jsPDF("p", "pt", "a4");
 
     var ctx = doc.context2d;
@@ -180,12 +180,15 @@ describe("Module: Context2D Complex Examples", () => {
       ctx.save();
       ctx.fillStyle = "#fff";
       ctx.translate(
-        75 - Math.floor(Math.random() * 150),
-        75 - Math.floor(Math.random() * 150)
+        ((j % 7) - 3) * 12,
+        ((Math.floor(j / 7)) - 3) * 12
       );
-      drawStar(ctx, Math.floor(Math.random() * 4) + 2);
+      drawStar(ctx, 2 + j % 4);
       ctx.restore();
     }
+
+    const stream = pdfString(doc.toUint8Array()).split("stream\n")[1];
+    expect(stream.match(/^f$/gm)).toHaveLength(51);
 
     function drawStar(ctx, r) {
       ctx.save();

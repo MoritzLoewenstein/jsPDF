@@ -49,7 +49,7 @@ describe("Core: Display modes", () => {
     comparePdf(doc.toUint8Array(), "zoom-3x.pdf", "pages");
   });
 
-  it("should set zoom mode to 3x", () => {
+  it("should set zoom mode to 300%", () => {
     const doc = new jsPDF({ orientation: "landscape", floatPrecision: 2 });
     doc.setDisplayMode("300%");
     doc.text(20, 20, "This is a test");

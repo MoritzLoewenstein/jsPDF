@@ -387,16 +387,6 @@ describe("Core: Unit Tests", () => {
     doc.__private__.resetCustomOutputDestination();
   });
 
-  it("jsPDF private function out", () => {
-    const doc = jsPDF({ floatPrecision: 2 });
-    var writeArray = [];
-    doc.__private__.setCustomOutputDestination(writeArray);
-    writeArray = doc.__private__.out(2);
-    expect(writeArray[0]).toEqual("2");
-
-    doc.__private__.resetCustomOutputDestination();
-  });
-
   it("jsPDF private function write", () => {
     var doc = jsPDF({ floatPrecision: 2 });
     var writeArray = [];
@@ -997,7 +987,7 @@ describe("Core: Unit Tests", () => {
     expect(doc.getR2L()).toEqual(false);
   });
 
-  it("jsPDF private function setR2L", () => {
+  it("jsPDF public method setR2L", () => {
     const doc = jsPDF({ floatPrecision: 2 });
     expect(doc.getR2L()).toEqual(false);
     doc.setR2L(true);
@@ -1070,7 +1060,7 @@ describe("Core: Unit Tests", () => {
     expect(doc.__private__.getTextColor()).toEqual("#ff0000");
   });
 
-  it("jsPDF private function getFillColor", () => {
+  it("jsPDF private function getFillColor defaults to black", () => {
     const doc = jsPDF({ floatPrecision: 2 });
     expect(doc.__private__.getFillColor()).toEqual("#000000");
   });

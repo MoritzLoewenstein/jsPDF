@@ -454,7 +454,7 @@ describe("Context2D: standard tests", () => {
     comparePdf(doc.toUint8Array(), "fillRect_strokeRect.pdf", "context2d");
   });
 
-  it.skip("context2d: setLineCap", () => {
+  it("context2d: setLineCap", () => {
     var doc = new jsPDF("p", "pt", "a4");
     var ctx = doc.context2d;
 
@@ -478,10 +478,10 @@ describe("Context2D: standard tests", () => {
     ctx.stroke();
     y += pad;
 
-    comparePdf(doc.toUint8Array(), "lineCap.pdf", "context2d");
+    expect(pdfString(doc.toUint8Array()).match(/^[012] J$/gm)).toEqual(["0 J", "1 J", "2 J"]);
   });
 
-  it.skip("context2d: lineJoin", () => {
+  it("context2d: lineJoin", () => {
     var doc = new jsPDF("p", "pt", "a4");
     var ctx = doc.context2d;
 
@@ -515,7 +515,7 @@ describe("Context2D: standard tests", () => {
     y += pad + 10;
     y += 50;
 
-    comparePdf(doc.toUint8Array(), "lineJoin.pdf", "context2d");
+    expect(pdfString(doc.toUint8Array()).match(/^[012] j$/gm)).toEqual(["0 j", "2 j", "1 j"]);
   });
 
   it("context2d: moveTo, lineTo, stroke, fill", () => {

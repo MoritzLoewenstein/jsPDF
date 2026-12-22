@@ -104,7 +104,7 @@ describe("Core: Initialization Options", () => {
     comparePdf(doc.toUint8Array(), "px.pdf", "init");
   });
 
-  it("should render text 2px away from the top left", () => {
+  it("should render text 2pc away from the top left", () => {
     const doc = jsPDF({
       orientation: "portrait",
       unit: "pc",
@@ -114,7 +114,7 @@ describe("Core: Initialization Options", () => {
     comparePdf(doc.toUint8Array(), "pc.pdf", "init");
   });
 
-  it("should render text 2px away from the top left with alternative syntax", () => {
+  it("should render text 2pc away from the top left with alternative syntax", () => {
     const doc = jsPDF({ unit: "pc", floatPrecision: 2 });
     renderBoxes(doc);
     comparePdf(doc.toUint8Array(), "pc.pdf", "init");
