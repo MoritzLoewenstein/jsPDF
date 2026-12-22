@@ -1195,7 +1195,7 @@ class jsPDF {
    * @memberof jsPDF#
    * @name advancedAPI
    */
-  advancedAPI(body) {
+  advancedAPI(body?: (doc: this) => void) {
     var doSwitch = this.#apiMode === this.#ApiMode.COMPAT;
 
     if (doSwitch) {
@@ -1224,7 +1224,7 @@ class jsPDF {
    * @memberof jsPDF#
    * @name compatApi
    */
-  compatAPI(body) {
+  compatAPI(body?: (doc: this) => void) {
     var doSwitch = this.#apiMode === this.#ApiMode.ADVANCED;
 
     if (doSwitch) {

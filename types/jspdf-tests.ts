@@ -16,7 +16,7 @@ import {
   AcroFormListBox,
   AcroFormTextField
 } from "@moritzloewenstein/jspdf/full";
-import { addSvgAsImage } from "@moritzloewenstein/jspdf/svg";
+import { addSvg } from "@moritzloewenstein/jspdf/svg";
 
 function pubsub() {
   const doc = new jsPDF();
@@ -577,7 +577,7 @@ function test_AcroForm() {
 function test_svg() {
   const doc = new jsPDF();
 
-  addSvgAsImage(doc, "<svg/>", { x: 1, y: 2, width: 10, height: 20 });
+  addSvg(doc, "<svg/>", { x: 1, y: 2, width: 10, height: 20 });
 }
 
 function test_addImage() {

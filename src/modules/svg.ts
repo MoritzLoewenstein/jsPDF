@@ -22,41 +22,30 @@
  * ====================================================================
  */
 
-import { Canvg } from "canvg";
+import { svg2pdf } from "@moritzloewenstein/svg2pdf";
 import type { jsPDF } from "@moritzloewenstein/jspdf";
 import type { SVGOptions } from "@moritzloewenstein/jspdf/svg";
 
-/** Rasterize an SVG into a PDF image, retaining its transparent background. */
-export async function addSvgAsImage(
-  doc: jsPDF,
-  svg: string,
-  options: SVGOptions,
-) {
-  const { x, y, width, height } = options;
-  if (
-    ![x, y, width, height].every(Number.isFinite) ||
-    width <= 0 ||
-    height <= 0
-  ) {
-    throw new RangeError(
-      "Expected finite SVG coordinates and positive dimensions.",
-    );
+/** Draw an SVG directly into the document using PDF graphics and text operators. */
+export async function addSvg(doc: jsPDF, svg: string, options: SVGOptions) {
+  const parser = new DOMParser();
+  let element = parser.parseFromString(svg, "image/svg+xml").documentElement;
+  if (element.localName === "svg" && !element.namespaceURI) {
+    // XML serializers can drop an xmlns attribute that conflicts with the node's null namespace.
+    element.removeAttribute("xmlns");
+    element = parser.parseFromString(
+      element.outerHTML.replace(
+        /^<svg/,
+        '<svg xmlns="http://www.w3.org/2000/svg"',
+      ),
+      "image/svg+xml",
+    ).documentElement;
   }
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(width);
-  canvas.height = Math.ceil(height);
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("SVG rendering requires a 2D canvas context.");
-  const renderer = Canvg.fromString(context, svg, {
-    ignoreMouse: true,
-    ignoreAnimation: true,
-    ignoreDimensions: true,
-    scaleWidth: canvas.width,
-    scaleHeight: canvas.height,
-  });
-  await renderer.render();
-  doc.addImage(context.getImageData(0, 0, canvas.width, canvas.height), {
-    ...options,
-    format: "RGBA",
-  });
+  if (
+    !(element instanceof SVGSVGElement) ||
+    element.querySelector("parsererror")
+  ) {
+    throw new SyntaxError("Expected a valid SVG document.");
+  }
+  await svg2pdf(element, doc, options);
 }

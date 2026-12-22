@@ -13,9 +13,11 @@ export default defineConfig(({ mode }) => {
     include.push(`test/deployment/${mode}/*.spec.ts`);
   return {
     appType: "mpa",
-    // Discovering the SVG peer mid-suite reloads active test frames on a cold cache.
+    // The canvas compatibility tests also import canvg, independently of the SVG adapter.
     optimizeDeps: {
-      include: smoke ? ["pdfjs-dist"] : Object.keys(pkg.peerDependencies),
+      include: smoke
+        ? ["pdfjs-dist"]
+        : [...Object.keys(pkg.peerDependencies), "canvg"],
     },
     plugins: [
       {

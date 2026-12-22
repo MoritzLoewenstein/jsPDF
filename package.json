@@ -90,15 +90,11 @@
     "@nktkas/webp": "^1.0.0",
     "@stacksjs/ts-bmp": "^0.1.1",
     "@stacksjs/ts-webp": "^0.1.7",
-    "canvg": "^4.0.3",
     "fast-png": "^8.0.0",
     "fflate": "^0.8.4",
     "modern-gif": "^2.1.0"
   },
   "peerDependenciesMeta": {
-    "canvg": {
-      "optional": true
-    },
     "@nktkas/webp": {
       "optional": true
     },
@@ -120,6 +116,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@moritzloewenstein/svg2pdf": "^3.0.1",
     "@nktkas/webp": "^1.0.0",
     "@stacksjs/ts-bmp": "^0.1.1",
     "@stacksjs/ts-webp": "^0.1.7",

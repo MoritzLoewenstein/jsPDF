@@ -108,7 +108,7 @@ JPEG streams are preserved; WebP and BMP use RGB pixels and a separate mask when
 `getImageProperties()` and `processPNG()` return `Uint8Array` values for `data` and any `sMask`.
 Use these bytes directly, without a binary-string conversion.
 For original image fidelity, prefer the encoded bytes over a decoded DOM image, which is redrawn on a canvas
-and requires same-origin or CORS permission. SVG rendering can still load external resources.
+and requires same-origin or CORS permission.
 
 Pass TrueType bytes directly to `doc.addFont(bytes, { family, style })`. The virtual file system has been removed.
 For legacy Base64 data use `Uint8Array.fromBase64(data)` before calling `addFont`.
@@ -143,31 +143,31 @@ For a 2D canvas, pass `context.getImageData(0, 0, canvas.width, canvas.height)` 
 Decode DOM images in the application or supply the original encoded bytes.
 
 HTML layout belongs in the calling application.
-SVG rendering is a separate module with an optional peer.
+The browser SVG module draws paths, text, clips, gradients and tiling patterns directly into the PDF. It needs no additional package. Placement and dimensions use document units.
 
-```sh
-npm install canvg                  # @moritzloewenstein/jspdf/svg
-```
+**Upgrading from 5.0.x:** Version 5.1.0 replaces `addSvgAsImage` with `addSvg`. Update the named import and call, and remove the bitmap options `alias`, `compression` and `rotation`. For rotation, use an SVG `transform` on a group. You can remove `canvg` if you only used it for this adapter.
 
 ```js
 import { jsPDF } from "@moritzloewenstein/jspdf";
-import { addSvgAsImage } from "@moritzloewenstein/jspdf/svg";
+import { addSvg } from "@moritzloewenstein/jspdf/svg";
 
 const doc = new jsPDF();
-await addSvgAsImage(doc, '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg>', {
+await addSvg(doc, '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg>', {
   x: 10, y: 50, width: 20, height: 20
 });
 const bytes = doc.toUint8Array();
 ```
 
-SVG is rasterized as RGBA with transparency. Load it on demand with `await import("@moritzloewenstein/jspdf/svg")`.
+Await each draw before writing to the same document. Use self-contained SVG with inline styles. External images and stylesheets are ignored. Embedded bitmap data needs the corresponding document codec. Filters and masks are unsupported, and varying gradient stop opacity is approximated by its mean.
+
+The SVG entry point bundles `@moritzloewenstein/svg2pdf`, an MIT fork of [svg2pdf.js 2.10.0](https://github.com/yWorks/svg2pdf.js/tree/v2.10.0). It uses the supplied document's graphics resources and never loads a second jsPDF runtime. See `dist/jspdf.svg.LICENSE.txt` for notices.
 
 ### Runtime requirements
 
 Use Node.js 26+ or a browser with native `Uint8Array.fromBase64()` and `Uint8Array.prototype.toBase64()`
 (Chrome or Edge 140+, Firefox 133+, Safari or iOS 18.2+). jsPDF targets ES2022 and ships no polyfills.
 Pass image bytes directly and use `doc.toUint8Array()` to avoid Base64 conversion.
-In a worker, send the bytes to the main thread for download. SVG rasterization requires a browser DOM.
+In a worker, send the bytes to the main thread for download. SVG rendering requires a browser DOM.
 
 ### Measuring text
 
