@@ -8,10 +8,10 @@
  */
 
 import { pdfBytes } from "../libs/pdfWriter.js";
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 import { zlibSync } from "../libs/fflate.js";
 
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   function ASCII85Encode(data: Uint8Array) {
@@ -111,4 +111,4 @@ import { zlibSync } from "../libs/fflate.js";
       reverseChain: reverseChain.reverse().join(" ")
     };
   };
-})(jsPDF.API);
+}

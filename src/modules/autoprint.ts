@@ -5,13 +5,13 @@
  * http://opensource.org/licenses/mit-license
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
 /**
  * @name autoprint
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   /**
@@ -57,4 +57,4 @@ import { jsPDF } from "../jspdf.js";
     }
     return this;
   };
-})(jsPDF.API);
+}

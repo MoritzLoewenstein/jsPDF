@@ -24,7 +24,7 @@
  * ====================================================================
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 import { winAnsiWidths } from "../libs/winansi.js";
 
 /**
@@ -33,7 +33,7 @@ import { winAnsiWidths } from "../libs/winansi.js";
  * @name split_text_to_size
  * @module
  */
-(function(API) {
+export default function install(API: ModuleMethods) {
   "use strict";
   /**
    * Returns an array of length matching length of the 'word' string, with each
@@ -404,4 +404,4 @@ import { winAnsiWidths } from "../libs/winansi.js";
 
     return output;
   };
-})(jsPDF.API);
+}

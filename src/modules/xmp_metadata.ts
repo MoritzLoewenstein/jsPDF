@@ -24,7 +24,7 @@
  * ====================================================================
  */
 
-import { jsPDF } from "../jspdf.js";
+
 
 function postPutResources() {
   const metadata = this.internal.__metadata__.metadata;
@@ -96,7 +96,7 @@ function escapeXml(str) {
  *   in the PDF. The passed metadata must be complete (including surrounding `xmpmeta` and `RDF` tags).
  * @returns {jsPDF} jsPDF-instance
  */
-jsPDF.API.addMetadata = function(metadata, rawXmlOrNamespaceUri) {
+export const addMetadata = function(metadata, rawXmlOrNamespaceUri) {
   if (typeof this.internal.__metadata__ === "undefined") {
     this.internal.__metadata__ = {
       metadata: metadata,

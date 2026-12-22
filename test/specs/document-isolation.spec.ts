@@ -3,28 +3,13 @@
 describe("Document isolation", () => {
   beforeAll(loadGlobals);
 
-  ["setLineDash", "setLineDashPattern"].forEach(method => {
-    it(`preserves the ${method} plugin when creating documents`, () => {
-      const previous = jsPDF.API[method];
-      const calls = [];
-      jsPDF.API[method] = function() {
-        calls.push(this);
-        return this;
-      };
-      try {
-        const first = new jsPDF();
-        const second = new jsPDF();
-        expect(first[method]([1, 2], 0)).toBe(first);
-        expect(second[method]([3, 4], 0)).toBe(second);
-        expect(calls).toEqual([first, second]);
-      } finally {
-        if (previous === undefined) {
-          delete jsPDF.API[method];
-        } else {
-          jsPDF.API[method] = previous;
-        }
-      }
-    });
+  it("does not share overrides between documents", () => {
+    expect(jsPDF).not.toHaveProperty("API");
+    const first = new jsPDF();
+    first.setLineDash = () => first;
+    const second = new jsPDF();
+    expect(second.setLineDash([3, 4], 0)).toBe(second);
+    expect(Object.isFrozen(second.__addimage__)).toBe(true);
   });
 
   it("keeps canvas state and saved state in their own document", () => {

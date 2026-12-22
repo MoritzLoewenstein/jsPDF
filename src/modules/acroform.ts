@@ -13,9 +13,9 @@
  */
 
 import { streamBytes } from "../libs/pdfWriter.js";
-import { jsPDF } from "../jspdf.js";
 
-var jsPDFAPI = jsPDF.API;
+
+const jsPDFAPI: Record<string, any> = {};
 var scaleFactor = 1;
 
 var pdfEscape = function(value) {
@@ -83,7 +83,7 @@ var setBit = (jsPDFAPI.__acroform__.setBit = function(number, bitPosition) {
 
   if (isNaN(number) || isNaN(bitPosition)) {
     throw new Error(
-      "Invalid arguments passed to jsPDF.API.__acroform__.setBit"
+      "Invalid arguments passed to jsPDF.__acroform__.setBit"
     );
   }
   var bitMask = 1 << bitPosition;
@@ -99,7 +99,7 @@ var clearBit = (jsPDFAPI.__acroform__.clearBit = function(number, bitPosition) {
 
   if (isNaN(number) || isNaN(bitPosition)) {
     throw new Error(
-      "Invalid arguments passed to jsPDF.API.__acroform__.clearBit"
+      "Invalid arguments passed to jsPDF.__acroform__.clearBit"
     );
   }
   var bitMask = 1 << bitPosition;
@@ -112,7 +112,7 @@ var clearBit = (jsPDFAPI.__acroform__.clearBit = function(number, bitPosition) {
 var getBit = (jsPDFAPI.__acroform__.getBit = function(number, bitPosition) {
   if (isNaN(number) || isNaN(bitPosition)) {
     throw new Error(
-      "Invalid arguments passed to jsPDF.API.__acroform__.getBit"
+      "Invalid arguments passed to jsPDF.__acroform__.getBit"
     );
   }
   return (number & (1 << bitPosition)) === 0 ? 0 : 1;
@@ -127,7 +127,7 @@ var getBitForPdf = (jsPDFAPI.__acroform__.getBitForPdf = function(
 ) {
   if (isNaN(number) || isNaN(bitPosition)) {
     throw new Error(
-      "Invalid arguments passed to jsPDF.API.__acroform__.getBitForPdf"
+      "Invalid arguments passed to jsPDF.__acroform__.getBitForPdf"
     );
   }
   return getBit(number, bitPosition - 1);
@@ -139,7 +139,7 @@ var setBitForPdf = (jsPDFAPI.__acroform__.setBitForPdf = function(
 ) {
   if (isNaN(number) || isNaN(bitPosition)) {
     throw new Error(
-      "Invalid arguments passed to jsPDF.API.__acroform__.setBitForPdf"
+      "Invalid arguments passed to jsPDF.__acroform__.setBitForPdf"
     );
   }
   return setBit(number, bitPosition - 1);
@@ -151,7 +151,7 @@ var clearBitForPdf = (jsPDFAPI.__acroform__.clearBitForPdf = function(
 ) {
   if (isNaN(number) || isNaN(bitPosition)) {
     throw new Error(
-      "Invalid arguments passed to jsPDF.API.__acroform__.clearBitForPdf"
+      "Invalid arguments passed to jsPDF.__acroform__.clearBitForPdf"
     );
   }
   return clearBit(number, bitPosition - 1);
@@ -799,7 +799,7 @@ var toPdfString = function(string) {
  * @class AcroFormPDFObject
  * @classdesc A AcroFormPDFObject
  */
-type FormObject = { scope: typeof jsPDF.API; objId: number };
+type FormObject = { scope: typeof jsPDFAPI; objId: number };
 type FieldConstructor<T> = { (): void; new (): T & FormObject & Record<string, any> };
 var AcroFormPDFObject = function() {
   this._objId = undefined;
@@ -3147,7 +3147,7 @@ const AcroForm = {
   Appearance: AcroFormAppearance
 };
 
-jsPDF.AcroForm = AcroForm;
+export default jsPDFAPI;
 
 export {
   AcroForm,

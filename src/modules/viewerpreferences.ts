@@ -6,7 +6,7 @@
  * http://opensource.org/licenses/mit-license
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
 /**
  * Adds the ability to set ViewerPreferences and by thus
@@ -15,7 +15,7 @@ import { jsPDF } from "../jspdf.js";
  * @name viewerpreferences
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
   /**
    * Set the ViewerPreferences of the generated PDF
@@ -370,4 +370,4 @@ import { jsPDF } from "../jspdf.js";
     this.internal.viewerpreferences.configuration = configuration;
     return this;
   };
-})(jsPDF.API);
+}

@@ -53,9 +53,9 @@
 	FitBV
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   var notEmpty = function(obj) {
@@ -66,7 +66,7 @@ import { jsPDF } from "../jspdf.js";
     }
   };
 
-  jsPDF.API.events.push([
+  jsPDFAPI.events.push([
     "addPage",
     function(addPageData) {
       var pageInfo = this.internal.getPageInfo(addPageData.pageNumber);
@@ -406,4 +406,4 @@ import { jsPDF } from "../jspdf.js";
   };
 
   return this;
-})(jsPDF.API);
+}

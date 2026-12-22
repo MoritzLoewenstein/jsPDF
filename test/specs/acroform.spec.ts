@@ -8,118 +8,118 @@ describe("Module: Acroform Unit Test", function() {
   beforeAll(loadGlobals);
   it("setBit", function() {
     expect(function() {
-      jsPDF.API.__acroform__.setBit("invalid", 1);
+      new jsPDF().__acroform__.setBit("invalid", 1);
     }).toThrow(
-      new Error("Invalid arguments passed to jsPDF.API.__acroform__.setBit")
+      new Error("Invalid arguments passed to jsPDF.__acroform__.setBit")
     );
     expect(function() {
-      jsPDF.API.__acroform__.setBit(0, "invalid");
+      new jsPDF().__acroform__.setBit(0, "invalid");
     }).toThrow(
-      new Error("Invalid arguments passed to jsPDF.API.__acroform__.setBit")
+      new Error("Invalid arguments passed to jsPDF.__acroform__.setBit")
     );
-    expect(jsPDF.API.__acroform__.setBit(0, 0)).toEqual(1);
-    expect(jsPDF.API.__acroform__.setBit(0, 1)).toEqual(2);
-    expect(jsPDF.API.__acroform__.setBit(0, 2)).toEqual(4);
+    expect(new jsPDF().__acroform__.setBit(0, 0)).toEqual(1);
+    expect(new jsPDF().__acroform__.setBit(0, 1)).toEqual(2);
+    expect(new jsPDF().__acroform__.setBit(0, 2)).toEqual(4);
   });
 
   it("getBit", function() {
     expect(function() {
-      jsPDF.API.__acroform__.getBit("invalid", 1);
+      new jsPDF().__acroform__.getBit("invalid", 1);
     }).toThrow(
-      new Error("Invalid arguments passed to jsPDF.API.__acroform__.getBit")
+      new Error("Invalid arguments passed to jsPDF.__acroform__.getBit")
     );
     expect(function() {
-      jsPDF.API.__acroform__.getBit(0, "invalid");
+      new jsPDF().__acroform__.getBit(0, "invalid");
     }).toThrow(
-      new Error("Invalid arguments passed to jsPDF.API.__acroform__.getBit")
+      new Error("Invalid arguments passed to jsPDF.__acroform__.getBit")
     );
-    expect(jsPDF.API.__acroform__.getBit(1, 0)).toEqual(1);
-    expect(jsPDF.API.__acroform__.getBit(2, 0)).toEqual(0);
-    expect(jsPDF.API.__acroform__.getBit(2, 1)).toEqual(1);
-    expect(jsPDF.API.__acroform__.getBit(4, 2)).toEqual(1);
+    expect(new jsPDF().__acroform__.getBit(1, 0)).toEqual(1);
+    expect(new jsPDF().__acroform__.getBit(2, 0)).toEqual(0);
+    expect(new jsPDF().__acroform__.getBit(2, 1)).toEqual(1);
+    expect(new jsPDF().__acroform__.getBit(4, 2)).toEqual(1);
   });
 
   it("clearBit", function() {
     expect(function() {
-      jsPDF.API.__acroform__.clearBit("invalid", 1);
+      new jsPDF().__acroform__.clearBit("invalid", 1);
     }).toThrow(
-      new Error("Invalid arguments passed to jsPDF.API.__acroform__.clearBit")
+      new Error("Invalid arguments passed to jsPDF.__acroform__.clearBit")
     );
     expect(function() {
-      jsPDF.API.__acroform__.clearBit(0, "invalid");
+      new jsPDF().__acroform__.clearBit(0, "invalid");
     }).toThrow(
-      new Error("Invalid arguments passed to jsPDF.API.__acroform__.clearBit")
+      new Error("Invalid arguments passed to jsPDF.__acroform__.clearBit")
     );
-    expect(jsPDF.API.__acroform__.clearBit(1, 0)).toEqual(0);
-    expect(jsPDF.API.__acroform__.clearBit(2, 0)).toEqual(2);
-    expect(jsPDF.API.__acroform__.clearBit(2, 1)).toEqual(0);
-    expect(jsPDF.API.__acroform__.clearBit(4, 0)).toEqual(4);
-    expect(jsPDF.API.__acroform__.clearBit(4, 1)).toEqual(4);
-    expect(jsPDF.API.__acroform__.clearBit(4, 2)).toEqual(0);
+    expect(new jsPDF().__acroform__.clearBit(1, 0)).toEqual(0);
+    expect(new jsPDF().__acroform__.clearBit(2, 0)).toEqual(2);
+    expect(new jsPDF().__acroform__.clearBit(2, 1)).toEqual(0);
+    expect(new jsPDF().__acroform__.clearBit(4, 0)).toEqual(4);
+    expect(new jsPDF().__acroform__.clearBit(4, 1)).toEqual(4);
+    expect(new jsPDF().__acroform__.clearBit(4, 2)).toEqual(0);
   });
 
   it("setBitForPdf", function() {
     expect(function() {
-      jsPDF.API.__acroform__.setBitForPdf("invalid", 1);
+      new jsPDF().__acroform__.setBitForPdf("invalid", 1);
     }).toThrow(
       new Error(
-        "Invalid arguments passed to jsPDF.API.__acroform__.setBitForPdf"
+        "Invalid arguments passed to jsPDF.__acroform__.setBitForPdf"
       )
     );
     expect(function() {
-      jsPDF.API.__acroform__.setBitForPdf(0, "invalid");
+      new jsPDF().__acroform__.setBitForPdf(0, "invalid");
     }).toThrow(
       new Error(
-        "Invalid arguments passed to jsPDF.API.__acroform__.setBitForPdf"
+        "Invalid arguments passed to jsPDF.__acroform__.setBitForPdf"
       )
     );
-    expect(jsPDF.API.__acroform__.setBitForPdf(0, 1)).toEqual(1);
-    expect(jsPDF.API.__acroform__.setBitForPdf(0, 2)).toEqual(2);
-    expect(jsPDF.API.__acroform__.setBitForPdf(0, 3)).toEqual(4);
+    expect(new jsPDF().__acroform__.setBitForPdf(0, 1)).toEqual(1);
+    expect(new jsPDF().__acroform__.setBitForPdf(0, 2)).toEqual(2);
+    expect(new jsPDF().__acroform__.setBitForPdf(0, 3)).toEqual(4);
   });
 
   it("getBitForPdf", function() {
     expect(function() {
-      jsPDF.API.__acroform__.getBitForPdf("invalid", 1);
+      new jsPDF().__acroform__.getBitForPdf("invalid", 1);
     }).toThrow(
       new Error(
-        "Invalid arguments passed to jsPDF.API.__acroform__.getBitForPdf"
+        "Invalid arguments passed to jsPDF.__acroform__.getBitForPdf"
       )
     );
     expect(function() {
-      jsPDF.API.__acroform__.getBitForPdf(0, "invalid");
+      new jsPDF().__acroform__.getBitForPdf(0, "invalid");
     }).toThrow(
       new Error(
-        "Invalid arguments passed to jsPDF.API.__acroform__.getBitForPdf"
+        "Invalid arguments passed to jsPDF.__acroform__.getBitForPdf"
       )
     );
-    expect(jsPDF.API.__acroform__.getBitForPdf(1, 1)).toEqual(1);
-    expect(jsPDF.API.__acroform__.getBitForPdf(2, 1)).toEqual(0);
-    expect(jsPDF.API.__acroform__.getBitForPdf(2, 2)).toEqual(1);
-    expect(jsPDF.API.__acroform__.getBitForPdf(4, 3)).toEqual(1);
+    expect(new jsPDF().__acroform__.getBitForPdf(1, 1)).toEqual(1);
+    expect(new jsPDF().__acroform__.getBitForPdf(2, 1)).toEqual(0);
+    expect(new jsPDF().__acroform__.getBitForPdf(2, 2)).toEqual(1);
+    expect(new jsPDF().__acroform__.getBitForPdf(4, 3)).toEqual(1);
   });
 
   it("clearBitForPdf", function() {
     expect(function() {
-      jsPDF.API.__acroform__.clearBitForPdf("invalid", 1);
+      new jsPDF().__acroform__.clearBitForPdf("invalid", 1);
     }).toThrow(
       new Error(
-        "Invalid arguments passed to jsPDF.API.__acroform__.clearBitForPdf"
+        "Invalid arguments passed to jsPDF.__acroform__.clearBitForPdf"
       )
     );
     expect(function() {
-      jsPDF.API.__acroform__.clearBitForPdf(0, "invalid");
+      new jsPDF().__acroform__.clearBitForPdf(0, "invalid");
     }).toThrow(
       new Error(
-        "Invalid arguments passed to jsPDF.API.__acroform__.clearBitForPdf"
+        "Invalid arguments passed to jsPDF.__acroform__.clearBitForPdf"
       )
     );
-    expect(jsPDF.API.__acroform__.clearBitForPdf(1, 1)).toEqual(0);
-    expect(jsPDF.API.__acroform__.clearBitForPdf(2, 1)).toEqual(2);
-    expect(jsPDF.API.__acroform__.clearBitForPdf(2, 2)).toEqual(0);
-    expect(jsPDF.API.__acroform__.clearBitForPdf(4, 1)).toEqual(4);
-    expect(jsPDF.API.__acroform__.clearBitForPdf(4, 2)).toEqual(4);
-    expect(jsPDF.API.__acroform__.clearBitForPdf(4, 3)).toEqual(0);
+    expect(new jsPDF().__acroform__.clearBitForPdf(1, 1)).toEqual(0);
+    expect(new jsPDF().__acroform__.clearBitForPdf(2, 1)).toEqual(2);
+    expect(new jsPDF().__acroform__.clearBitForPdf(2, 2)).toEqual(0);
+    expect(new jsPDF().__acroform__.clearBitForPdf(4, 1)).toEqual(4);
+    expect(new jsPDF().__acroform__.clearBitForPdf(4, 2)).toEqual(4);
+    expect(new jsPDF().__acroform__.clearBitForPdf(4, 3)).toEqual(0);
   });
 
   it("AcroFormField Rect, x, y, width, height", function() {
@@ -364,19 +364,19 @@ describe("Module: Acroform Unit Test", function() {
 
   it("arrayToPdfArray", function() {
     expect(function() {
-      jsPDF.API.__acroform__.arrayToPdfArray("notAnArray");
+      new jsPDF().__acroform__.arrayToPdfArray("notAnArray");
     }).toThrow(
       new Error("Invalid argument passed to jsPDF.__acroform__.arrayToPdfArray")
     );
-    expect(jsPDF.API.__acroform__.arrayToPdfArray(["a"])).toEqual("[(a)]");
-    expect(jsPDF.API.__acroform__.arrayToPdfArray(["a", "b"])).toEqual(
+    expect(new jsPDF().__acroform__.arrayToPdfArray(["a"])).toEqual("[(a)]");
+    expect(new jsPDF().__acroform__.arrayToPdfArray(["a", "b"])).toEqual(
       "[(a) (b)]"
     );
-    expect(jsPDF.API.__acroform__.arrayToPdfArray([""])).toEqual("[()]");
+    expect(new jsPDF().__acroform__.arrayToPdfArray([""])).toEqual("[()]");
 
     //PDF 32000-1:2008, page 26, 7.3.6
     expect(
-      jsPDF.API.__acroform__.arrayToPdfArray([
+      new jsPDF().__acroform__.arrayToPdfArray([
         549,
         3.14,
         false,
@@ -1087,28 +1087,28 @@ describe("Module: Acroform Integration Test", function() {
   });
 
   it("should export all needed Classes", function() {
-    expect(jsPDF.API.AcroForm.Appearance);
-    expect(jsPDF.API.AcroForm.CheckBox);
-    expect(jsPDF.API.AcroForm.Button);
-    expect(jsPDF.API.AcroForm.ChoiceField);
-    expect(jsPDF.API.AcroForm.ComboBox);
-    expect(jsPDF.API.AcroForm.EditBox);
-    expect(jsPDF.API.AcroForm.ListBox);
-    expect(jsPDF.API.AcroForm.PasswordField);
-    expect(jsPDF.API.AcroForm.PushButton);
-    expect(jsPDF.API.AcroForm.RadioButton);
-    expect(jsPDF.API.AcroForm.TextField);
-    expect(jsPDF.API.AcroFormAppearance);
-    expect(jsPDF.API.AcroFormCheckBox);
-    expect(jsPDF.API.AcroFormButton);
-    expect(jsPDF.API.AcroFormChoiceField);
-    expect(jsPDF.API.AcroFormComboBox);
-    expect(jsPDF.API.AcroFormEditBox);
-    expect(jsPDF.API.AcroFormListBox);
-    expect(jsPDF.API.AcroFormPasswordField);
-    expect(jsPDF.API.AcroFormPushButton);
-    expect(jsPDF.API.AcroFormRadioButton);
-    expect(jsPDF.API.AcroFormTextField);
+    expect(new jsPDF().AcroForm.Appearance);
+    expect(new jsPDF().AcroForm.CheckBox);
+    expect(new jsPDF().AcroForm.Button);
+    expect(new jsPDF().AcroForm.ChoiceField);
+    expect(new jsPDF().AcroForm.ComboBox);
+    expect(new jsPDF().AcroForm.EditBox);
+    expect(new jsPDF().AcroForm.ListBox);
+    expect(new jsPDF().AcroForm.PasswordField);
+    expect(new jsPDF().AcroForm.PushButton);
+    expect(new jsPDF().AcroForm.RadioButton);
+    expect(new jsPDF().AcroForm.TextField);
+    expect(new jsPDF().AcroFormAppearance);
+    expect(new jsPDF().AcroFormCheckBox);
+    expect(new jsPDF().AcroFormButton);
+    expect(new jsPDF().AcroFormChoiceField);
+    expect(new jsPDF().AcroFormComboBox);
+    expect(new jsPDF().AcroFormEditBox);
+    expect(new jsPDF().AcroFormListBox);
+    expect(new jsPDF().AcroFormPasswordField);
+    expect(new jsPDF().AcroFormPushButton);
+    expect(new jsPDF().AcroFormRadioButton);
+    expect(new jsPDF().AcroFormTextField);
   });
   describe("Security: PDF Injection Prevention", function() {
     it("should escape malicious characters in ChoiceField options", function() {

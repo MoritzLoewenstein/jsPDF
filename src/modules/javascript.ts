@@ -24,7 +24,7 @@
  * ====================================================================
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
 /**
  * jsPDF JavaScript plugin
@@ -32,7 +32,7 @@ import { jsPDF } from "../jspdf.js";
  * @name javascript
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
   /**
    * @name addJS
@@ -90,4 +90,4 @@ import { jsPDF } from "../jspdf.js";
     });
     return this;
   };
-})(jsPDF.API);
+}

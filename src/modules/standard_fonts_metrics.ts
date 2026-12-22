@@ -23,7 +23,7 @@
  * ====================================================================
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
 /**
  * This file adds the standard font metrics to jsPDF.
@@ -45,7 +45,7 @@ import { jsPDF } from "../jspdf.js";
  * @module
  */
 
-(function(API) {
+export default function install(API: ModuleMethods) {
   "use strict";
   API.__fontmetrics__ = API.__fontmetrics__ || {};
 
@@ -304,4 +304,4 @@ import { jsPDF } from "../jspdf.js";
       }
     }
   ]); // end of adding event handler
-})(jsPDF.API);
+}

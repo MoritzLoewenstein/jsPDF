@@ -6,7 +6,7 @@
  * http://opensource.org/licenses/mit-license
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 import { decode as decodeLossless } from "@nktkas/webp";
 import { decode as decodeLossy, parseRiff } from "@stacksjs/ts-webp";
 
@@ -16,7 +16,7 @@ import { decode as decodeLossy, parseRiff } from "@stacksjs/ts-webp";
  * @name webp_support
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   jsPDFAPI.processWEBP = function(imageData, index, alias, compression) {
@@ -25,4 +25,4 @@ import { decode as decodeLossy, parseRiff } from "@stacksjs/ts-webp";
     const pixels = lossless ? decodeLossless(imageData) : decodeLossy(imageData);
     return this.processRGBA(pixels, index, alias, compression);
   };
-})(jsPDF.API);
+}

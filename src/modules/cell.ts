@@ -29,13 +29,13 @@
  * ====================================================================
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
 /**
  * @name cell
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   var NO_MARGINS = { left: 0, top: 0, bottom: 0, right: 0 };
@@ -676,4 +676,4 @@ import { jsPDF } from "../jspdf.js";
     this.setFont(undefined, "normal");
     printingHeaderRow = false;
   };
-})(jsPDF.API);
+}

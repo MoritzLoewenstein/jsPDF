@@ -1,13 +1,13 @@
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
+import { TTFFont, PDFObject } from "../libs/ttffont.js";
 import { toPDFName } from "../libs/pdfname.js";
 
 /**
  * @name utf8
  * @module
  */
-(function(jsPDF) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
-  var jsPDFAPI = jsPDF.API;
 
   /***************************************************************************************************/
   /* function : pdfEscape16                                                                          */
@@ -115,7 +115,7 @@ import { toPDFName } from "../libs/pdfname.js";
     var putStream = options.putStream;
 
     if (
-      font.metadata instanceof jsPDF.API.TTFFont &&
+      font.metadata instanceof TTFFont &&
       font.encoding === "Identity-H"
     ) {
       //Tag with Identity-H
@@ -139,7 +139,7 @@ import { toPDFName } from "../libs/pdfname.js";
       out("/Type /FontDescriptor");
       out("/FontName /" + baseFont);
       out("/FontFile2 " + fontTable + " 0 R");
-      out("/FontBBox " + jsPDF.API.PDFObject.convert(font.metadata.bbox));
+      out("/FontBBox " + PDFObject.convert(font.metadata.bbox));
       out("/Flags " + font.metadata.flags);
       out("/StemV " + font.metadata.stemV);
       out("/ItalicAngle " + font.metadata.italicAngle);
@@ -154,7 +154,7 @@ import { toPDFName } from "../libs/pdfname.js";
       out("/Type /Font");
       out("/BaseFont /" + baseFont);
       out("/FontDescriptor " + fontDescriptor + " 0 R");
-      out("/W " + jsPDF.API.PDFObject.convert(widths));
+      out("/W " + PDFObject.convert(widths));
       out("/CIDToGIDMap /Identity");
       out("/DW 1000");
       out("/Subtype /CIDFontType2");
@@ -198,7 +198,7 @@ import { toPDFName } from "../libs/pdfname.js";
     var putStream = options.putStream;
 
     if (
-      font.metadata instanceof jsPDF.API.TTFFont &&
+      font.metadata instanceof TTFFont &&
       font.encoding === "WinAnsiEncoding"
     ) {
       //Tag with WinAnsi encoding
@@ -221,7 +221,7 @@ import { toPDFName } from "../libs/pdfname.js";
       out("/FontFile2 " + fontTable + " 0 R");
       // This path embeds the whole font file, so its name takes no subset tag.
       out("/Flags " + font.metadata.flags);
-      out("/FontBBox " + jsPDF.API.PDFObject.convert(font.metadata.bbox));
+      out("/FontBBox " + PDFObject.convert(font.metadata.bbox));
       out("/FontName /" + toPDFName(embeddedFontName(font)));
       out("/ItalicAngle " + font.metadata.italicAngle);
       out("/Ascent " + font.metadata.ascender);
@@ -244,7 +244,7 @@ import { toPDFName } from "../libs/pdfname.js";
           "/Encoding/" +
           font.encoding +
           " /FirstChar 29 /LastChar 255 /Widths " +
-          jsPDF.API.PDFObject.convert(font.metadata.hmtx.widths) +
+          PDFObject.convert(font.metadata.hmtx.widths) +
           ">>"
       );
       out("endobj");
@@ -393,4 +393,4 @@ import { toPDFName } from "../libs/pdfname.js";
   };
 
   jsPDFAPI.events.push(["postProcessText", utf8EscapeFunction]);
-})(jsPDF);
+}

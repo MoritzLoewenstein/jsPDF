@@ -9,9 +9,9 @@
  * jsPDF extension API Design *
  * ****************************/
 
-import { jsPDF } from "../jspdf.js";
 
-jsPDF.API.TTFFont = (function() {
+
+export const TTFFont = (function() {
   /************************************************************************/
   /* function : open                                                       */
   /* comment : Decode the encoded ttf content and create a TTFFont object. */
@@ -1900,7 +1900,7 @@ var Subset = (function() {
   return Subset;
 })();
 
-jsPDF.API.PDFObject = (function() {
+export const PDFObject = (function() {
   var pad;
 
   function PDFObject() {}

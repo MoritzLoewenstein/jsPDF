@@ -5,7 +5,7 @@
  * http://opensource.org/licenses/mit-license
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
 /**
  * jsPDF jpeg Support PlugIn
@@ -13,7 +13,7 @@ import { jsPDF } from "../jspdf.js";
  * @name jpeg_support
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   /**
@@ -190,4 +190,4 @@ import { jsPDF } from "../jspdf.js";
       orientation: readJpegExifOrientation(data)
     };
   };
-})(jsPDF.API);
+}

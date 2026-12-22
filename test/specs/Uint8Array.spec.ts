@@ -26,7 +26,7 @@ describe("Module: addimage Uint8Array", () => {
 
   it("Uint8Array: getImageFileTypeByImageData", () => {
     expect(
-      jsPDF.API.__addimage__.getImageFileTypeByImageData(jpgImageUint8Array)
+      new jsPDF().__addimage__.getImageFileTypeByImageData(jpgImageUint8Array)
     ).toEqual("JPEG");
   });
 

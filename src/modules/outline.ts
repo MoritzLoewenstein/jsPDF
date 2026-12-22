@@ -6,7 +6,7 @@
  * http://opensource.org/licenses/mit-license
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
 /**
  * jsPDF Outline PlugIn
@@ -15,7 +15,7 @@ import { jsPDF } from "../jspdf.js";
  * @name outline
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   var namesOid;
@@ -272,4 +272,4 @@ import { jsPDF } from "../jspdf.js";
   ]);
 
   return this;
-})(jsPDF.API);
+}

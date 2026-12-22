@@ -64,18 +64,10 @@
       var fontStyle = document.getElementById('fontStyle').value;
       var moduleFormat = document.getElementById('moduleFormat').value;
 
-      var esHeader = 'import { jsPDF } from "jspdf"\n'
-      var scriptHeader = "(function (jsPDF) { 'use strict';\n"
-
-      jsFile += moduleFormat === "es" ? esHeader : scriptHeader
-      jsFile += `const font = Uint8Array.fromBase64("${window.loadedFileContents}");\n`;
-      jsFile += `var callAddFont = function () {\n`;
-      jsFile += `  this.addFont(font, ${JSON.stringify(fontName)}, ${JSON.stringify(fontStyle)});\n};\n`;
-      jsFile += 'jsPDF.API.events.push([\'addFonts\', callAddFont])\n';
-
-      if (moduleFormat === "iife") {
-        jsFile += "})(globalThis.jspdf.jsPDF);"
-      }
+      jsFile += moduleFormat === "es" ? "export default " : `globalThis[${JSON.stringify(fontName + '-' + fontStyle)}] = `;
+      jsFile += `function registerFont(doc) {\n`;
+      jsFile += `  const font = Uint8Array.fromBase64("${window.loadedFileContents}");\n`;
+      jsFile += `  doc.addFont(font, ${JSON.stringify(fontName)}, ${JSON.stringify(fontStyle)});\n}\n`;
 
       var newJsfile = new File([jsFile], fontName + '-' + fontStyle + '.js', { type: 'text/plain;charset=utf-8' });
       saveAs(newJsfile);

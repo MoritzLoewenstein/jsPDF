@@ -3,6 +3,10 @@
 import { PDFWriter, pdfBytes, streamBytes } from "./libs/pdfWriter.js";
 import { RGBColor } from "./libs/rgbcolor.js";
 import { toPDFName } from "./libs/pdfname.js";
+import { methods, hooks } from "./modules.js";
+import { AcroForm } from "./modules/acroform.js";
+import { TTFFont } from "./libs/ttffont.js";
+import { BidiEngine } from "./libs/bidiEngine.js";
 import type * as PDF from "jspdf";
 
 // Factories accept both doc.Matrix(...) and new doc.Matrix(...).
@@ -1750,11 +1754,7 @@ function jsPDF(options) {
       filters = ["FlateEncode"];
     }
     var keyValues = options.additionalKeyValues || [];
-    if (typeof jsPDF.API.processDataByFilters !== "undefined") {
-      processedData = jsPDF.API.processDataByFilters(data, filters);
-    } else {
-      processedData = { data, reverseChain: "" };
-    }
+    processedData = API.processDataByFilters(data, filters);
     var filterAsString =
       processedData.reverseChain +
       (Array.isArray(alreadyAppliedFilters)
@@ -4678,7 +4678,7 @@ function jsPDF(options) {
       fontStyle = combineFontStyleAndFontWeight(fontStyle, fontWeight);
     }
     encoding = encoding || "Identity-H";
-    const metadata = jsPDF.API.TTFFont.open(fontData);
+    const metadata = TTFFont.open(fontData);
     return addFont.call(
       this,
       metadata.name.postscriptName || fontName,
@@ -5581,43 +5581,8 @@ function jsPDF(options) {
   API.toUint8Array = function() {
     return buildDocument();
   };
-  // applying plugins (more methods) ON TOP of built-in API.
-  // this is intentional as we allow plugins to override
-  // built-ins
-  for (var plugin in jsPDF.API) {
-    if (jsPDF.API.hasOwnProperty(plugin)) {
-      if (plugin === "events" && jsPDF.API.events.length) {
-        (function(events, newEvents) {
-          // jsPDF.API.events is a JS Array of Arrays
-          // where each Array is a pair of event name, handler
-          // Events were added by plugins to the jsPDF instantiator.
-          // These are always added to the new instance and some ran
-          // during instantiation.
-          var eventname, handler_and_args, i;
-
-          for (i = newEvents.length - 1; i !== -1; i--) {
-            // subscribe takes 3 args: 'topic', function, runonce_flag
-            // if undefined, runonce is false.
-            // users can attach callback directly,
-            // or they can attach an array with [callback, runonce_flag]
-            // that's what the "apply" magic is for below.
-            eventname = newEvents[i][0];
-            handler_and_args = newEvents[i][1];
-            events.subscribe.apply(
-              events,
-              [eventname].concat(
-                typeof handler_and_args === "function"
-                  ? [handler_and_args]
-                  : handler_and_args
-              )
-            );
-          }
-        })(events, jsPDF.API.events);
-      } else {
-        API[plugin] = jsPDF.API[plugin];
-      }
-    }
-  }
+  Object.assign(API, methods);
+  for (const [topic, handler] of hooks) events.subscribe(topic, handler);
 
   function getUnscaledPageWidth(pageNumber) {
     return (
@@ -5754,32 +5719,8 @@ function jsPDF(options) {
   return API;
 }
 
-/**
- * jsPDF.API is a STATIC property of jsPDF class.
- * jsPDF.API is an object you can add methods and properties to.
- * The methods / properties you add will show up in new jsPDF objects.
- *
- * One property is prepopulated. It is the 'events' Object. Plugin authors can add topics,
- * callbacks to this object. These will be reassigned to all new instances of jsPDF.
- *
- * @static
- * @public
- * @memberof jsPDF#
- * @name API
- *
- * @example
- * jsPDF.API.mymethod = function(){
- *   // 'this' will be ref to internal API object. see jsPDF source
- *   // , so you can refer to built-in methods like so:
- *   //     this.line(....)
- *   //     this.text(....)
- * }
- * var pdfdoc = new jsPDF()
- * pdfdoc.mymethod() // <- !!!!!!
- */
-jsPDF.API = {
-  events: []
-} as { events: [string, Function][]; [plugin: string]: any };
+jsPDF.AcroForm = AcroForm;
+jsPDF.__bidiEngine__ = BidiEngine;
 /**
  * The version of jsPDF.
  * @name version
@@ -5791,7 +5732,6 @@ jsPDF.version = import.meta.env.JSPDF_VERSION || "0.0.0";
 const Document = jsPDF as typeof jsPDF & typeof PDF.jsPDF & {
   AcroForm: typeof import("./modules/acroform.js").AcroForm;
   __bidiEngine__: Factory<any, [object]>;
-  prototype: { __bidiEngine__: Factory<any, [object]> };
 };
 export { Document as jsPDF, ShadingPattern, TilingPattern, GState };
 export default Document;

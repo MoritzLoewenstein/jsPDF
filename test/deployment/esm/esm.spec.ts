@@ -4,7 +4,7 @@ describe("Modules should be loaded", () => {
     expect(window.jsPDF).toBeDefined();
   });
   it("does not register browser adapters on the core", () => {
-    expect(jsPDF.API).not.toHaveProperty("html");
-    expect(jsPDF.API).not.toHaveProperty("addSvgAsImage");
+    expect(new jsPDF()).not.toHaveProperty("html");
+    expect(new jsPDF()).not.toHaveProperty("addSvgAsImage");
   });
 });

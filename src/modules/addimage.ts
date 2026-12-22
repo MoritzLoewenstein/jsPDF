@@ -32,9 +32,9 @@
  * @module
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   var namespace = "addImage_";
@@ -976,4 +976,4 @@ import { jsPDF } from "../jspdf.js";
 
     return image;
   };
-})(jsPDF.API);
+}

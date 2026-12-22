@@ -7,7 +7,7 @@
  * Licensed under the MIT License. http://opensource.org/licenses/mit-license
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 import { RGBColor } from "../libs/rgbcolor.js";
 import {
   buildFontFaceMap,
@@ -23,7 +23,7 @@ import {
  * @name context2d
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
   var ContextLayer = function(pdf, ctx?) {
     const { Matrix, Point } = pdf.internal;
@@ -2793,4 +2793,4 @@ import {
       this.prevLineDash = nextLineDash;
     }
   };
-})(jsPDF.API);
+}

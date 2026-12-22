@@ -24,7 +24,7 @@
  * ====================================================================
  */
 
-import { jsPDF } from "../jspdf.js";
+
 import { zlibSync } from "../libs/fflate.js";
 import { decode as decodePng } from "../libs/fast-png.js";
 
@@ -52,7 +52,7 @@ import { decode as decodePng } from "../libs/fast-png.js";
  * @name processPNG
  * Entry point: process a PNG and return image dict and metadata for jsPDF
  */
-jsPDF.API.processPNG = function(imageData, index, alias, compression) {
+export const processPNG = function(imageData, index, alias, compression) {
   if (this.__addimage__.isArrayBuffer(imageData)) {
     imageData = new Uint8Array(imageData);
   }
@@ -69,7 +69,7 @@ jsPDF.API.processPNG = function(imageData, index, alias, compression) {
     depth: bitsPerComponent
   } = decodedPng;
 
-  const fast = compression === jsPDF.API.image_compression.FAST;
+  const fast = compression === "FAST";
   let result;
   if (decodedPalette && channels === 1) {
     result = processIndexedPNG(decodedPng);
@@ -192,7 +192,7 @@ function idatStream(bytes) {
 }
 
 function canCompress(value) {
-  return value !== jsPDF.API.image_compression.NONE && hasCompressionJS();
+  return value !== "NONE" && hasCompressionJS();
 }
 
 function hasCompressionJS() {
@@ -210,17 +210,17 @@ function compressBytes(
   let filter_method = filterUp;
 
   switch (compression) {
-    case jsPDF.API.image_compression.FAST:
+    case "FAST":
       level = 1;
       filter_method = filterSub;
       break;
 
-    case jsPDF.API.image_compression.MEDIUM:
+    case "MEDIUM":
       level = 6;
       filter_method = filterAverage;
       break;
 
-    case jsPDF.API.image_compression.SLOW:
+    case "SLOW":
       level = 9;
       filter_method = filterPaeth;
       break;
@@ -366,15 +366,15 @@ function getIndexOfSmallestSum(arrays) {
 function getPredictorFromCompression(compression) {
   let predictor;
   switch (compression) {
-    case jsPDF.API.image_compression.FAST:
+    case "FAST":
       predictor = 11;
       break;
 
-    case jsPDF.API.image_compression.MEDIUM:
+    case "MEDIUM":
       predictor = 13;
       break;
 
-    case jsPDF.API.image_compression.SLOW:
+    case "SLOW":
       predictor = 14;
       break;
 

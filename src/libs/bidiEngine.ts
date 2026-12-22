@@ -4,9 +4,9 @@
  * MIT License
  */
 
-import { jsPDF } from "../jspdf.js";
 
-(function(jsPDF) {
+
+
   "use strict";
   /**
    * Table of Unicode types.
@@ -2106,7 +2106,11 @@ import { jsPDF } from "../jspdf.js";
    * var ret = bidiEng.doBidiReorder(src, sourceToTarget, levels);
    */
 
-  jsPDF.__bidiEngine__ = jsPDF.prototype.__bidiEngine__ = function(options) {
+  export class BidiEngine {
+    doBidiReorder: (text: string, map?: number[], levels?: number[]) => string;
+    setOptions: (options: Record<string, boolean>) => void;
+
+    constructor(options: Record<string, boolean>) {
     var _UNICODE_TYPES = _bidiUnicodeTypes;
 
     var _STATE_TABLE_LTR = [
@@ -2203,7 +2207,6 @@ import { jsPDF } from "../jspdf.js";
       _isSymmetricSwapping,
       _dir = DIR_LTR;
 
-    this.__bidiEngine__ = {};
 
     var _init = function(text, sourceToTargetMap) {
       if (sourceToTargetMap) {
@@ -2556,7 +2559,7 @@ import { jsPDF } from "../jspdf.js";
     // - resultant mapping between input and output strings, this is output parameter
     // $levels [Array] (optional)
     // - array of calculated Bidi levels, , this is output parameter
-    this.__bidiEngine__.doBidiReorder = function(
+    this.doBidiReorder = function(
       text,
       sourceToTargetMap,
       levels
@@ -2634,7 +2637,7 @@ import { jsPDF } from "../jspdf.js";
      * - isOutputRtl {boolean}: allowed values true(Right-to-left direction), false (Left-to-right directiion), undefined(Contectual direction, i.e.direction defined by first strong characterof input string)
      * - isSymmetricSwapping {boolean} (defaults to false): allowed values true(needs symmetric swapping), false (no need in symmetric swapping),
      */
-    this.__bidiEngine__.setOptions = function(options) {
+    this.setOptions = function(options) {
       if (options) {
         _isInVisual = options.isInputVisual;
         _isOutVisual = options.isOutputVisual;
@@ -2644,15 +2647,15 @@ import { jsPDF } from "../jspdf.js";
       }
     };
 
-    this.__bidiEngine__.setOptions(options);
-    return this.__bidiEngine__;
-  } as typeof jsPDF.__bidiEngine__;
+    this.setOptions(options);
+    }
+  }
 
   var _bidiUnicodeTypes = bidiUnicodeTypes;
 
-  var bidiEngine = new jsPDF.__bidiEngine__({ isInputVisual: true });
+  var bidiEngine = new BidiEngine({ isInputVisual: true });
 
-  var bidiEngineFunction = function(args) {
+  export const bidiEngineFunction = function(args) {
     var text = args.text;
     var x = args.x;
     var y = args.y;
@@ -2685,6 +2688,3 @@ import { jsPDF } from "../jspdf.js";
     }
     bidiEngine.setOptions({ isInputVisual: true });
   };
-
-  jsPDF.API.events.push(["postProcessText", bidiEngineFunction]);
-})(jsPDF);

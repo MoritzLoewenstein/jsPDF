@@ -6,7 +6,7 @@
  * http://opensource.org/licenses/mit-license
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 import { decode, decodeFrame } from "modern-gif";
 import { zlibSync } from "../libs/fflate.js";
 
@@ -16,7 +16,7 @@ import { zlibSync } from "../libs/fflate.js";
  * @name gif_support
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   jsPDFAPI.processGIF89A = function(imageData, index, alias, compression) {
@@ -67,4 +67,4 @@ import { zlibSync } from "../libs/fflate.js";
   };
 
   jsPDFAPI.processGIF87A = jsPDFAPI.processGIF89A;
-})(jsPDF.API);
+}

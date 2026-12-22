@@ -1,5 +1,5 @@
 import { decode } from "@stacksjs/ts-bmp";
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
 /**
  * @license
@@ -14,10 +14,10 @@ import { jsPDF } from "../jspdf.js";
  * @name bmp_support
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
 
   jsPDFAPI.processBMP = function(imageData, index, alias, compression) {
     return this.processRGBA(decode(imageData), index, alias, compression);
   };
-})(jsPDF.API);
+}

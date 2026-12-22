@@ -24,14 +24,14 @@
  * ====================================================================
  */
 
-import { jsPDF } from "../jspdf.js";
+import type { ModuleMethods } from "../modules.js";
 
 /**
  * jsPDF total_pages plugin
  * @name total_pages
  * @module
  */
-(function(jsPDFAPI) {
+export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
   /**
    * @name putTotalPages
@@ -70,4 +70,4 @@ import { jsPDF } from "../jspdf.js";
 
     return this;
   };
-})(jsPDF.API);
+}

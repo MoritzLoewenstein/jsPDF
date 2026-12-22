@@ -1168,7 +1168,6 @@ declare module "jspdf" {
     beginTilingPattern(pattern: TilingPattern): void;
     endTilingPattern(key: string, pattern: TilingPattern): void;
 
-    static API: jsPDFAPI;
     static version: string;
   }
 
@@ -1251,10 +1250,6 @@ declare module "jspdf" {
     boundingBox: number[];
     xStep: number;
     yStep: number;
-  }
-
-  export interface jsPDFAPI {
-    events: any[];
   }
 
   export default jsPDF;
