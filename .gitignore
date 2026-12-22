@@ -8,3 +8,5 @@ coverage/
 examples/vite/dist/
 npm-debug.log
 .amp/portals/
+/dist/
+/docs/

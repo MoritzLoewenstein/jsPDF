@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 
@@ -13,9 +14,17 @@ export default defineConfig(({ mode }) => {
       {
         name: "fixtures",
         configureServer(server) {
-          server.middlewares.use((req, _res, next) => {
-            req.url = req.url.replace(/^.*?\/base\//, "/");
-            next();
+          const fixtures = Object.fromEntries(globSync("reference/**/*", {
+            cwd: "test", withFileTypes: true,
+          }).filter(file => file.isFile()).map(file => {
+            const path = `${file.parentPath}/${file.name}`;
+            return [path.slice(path.indexOf("reference/")), readFileSync(path, "base64")];
+          }));
+          const body = JSON.stringify(fixtures);
+          server.middlewares.use("/fixtures.json", (_req, res) => {
+            res.setHeader("Content-Type", "application/json");
+            res.setHeader("Cache-Control", "private, max-age=60");
+            res.end(body);
           });
         },
       },

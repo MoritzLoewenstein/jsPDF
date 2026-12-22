@@ -23,27 +23,5 @@ install_dependencies() {
 time install_dependencies .
 time install_dependencies examples/vite
 
-if [[ -x node_modules/.bin/playwright ]]; then
-  echo "Preparing Playwright Chromium headless shell"
-  time node_modules/.bin/playwright install chromium --only-shell
-elif [[ -d node_modules/karma-chrome-launcher ]]; then
-  # The older Karma fixtures use Liberation's line heights. Keep these fonts
-  # local to Karma so snapshots upgraded to Playwright don't inherit them.
-  fonts=node_modules/.cache/karma-fonts
-  if [[ ! -d $fonts/usr/share/fonts ]]; then
-    echo "Preparing Karma reference fonts"
-    mkdir -p "$fonts"
-    time (
-      cd "$fonts"
-      apt-get download fonts-liberation
-      dpkg-deb -x fonts-liberation_*.deb .
-      rm fonts-liberation_*.deb
-    )
-  fi
-  # Karma resolves google-chrome on npm's PATH.
-  chrome=("$HOME"/.agent-browser/browsers/chrome-*/chrome)
-  test -x "${chrome[0]}"
-  printf '#!/usr/bin/env bash\nexport XDG_DATA_HOME=%q\nexec %q "$@"\n' \
-    "$PWD/$fonts/usr/share" "${chrome[0]}" > "$fonts/google-chrome"
-  install -m 755 "$fonts/google-chrome" node_modules/.bin/google-chrome
-fi
+time node_modules/.bin/playwright install chromium --only-shell
+time npm run build

@@ -1,6 +1,6 @@
-importScripts("/base/dist/jspdf.iife.js");
+import { jsPDF } from "jspdf";
 
-var doc = new jspdf.jsPDF();
+const doc = new jsPDF();
 doc.text("Webworker test", 30, 30);
 const output = doc.toUint8Array();
 

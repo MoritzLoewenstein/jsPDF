@@ -1,72 +1,14 @@
-/* eslint-disable no-console */
-/* global XMLHttpRequest, expect, fail */
-var globalVar =
-  (typeof self !== "undefined" && self) ||
-  (typeof global !== "undefined" && global) ||
-  (typeof window !== "undefined" && window) ||
-  Function("return this")();
+const globalVar = globalThis;
 
-globalVar.sendReference = function() {};
-globalVar.loadBinaryResource = function() {};
-
-var prefix = globalVar.isNode ? "/../" : "/base/test/";
-
-if (globalVar.isNode === true) {
+if (globalVar.isNode) {
   const fs = process.getBuiltinModule("fs");
-  const path = process.getBuiltinModule("path");
-  globalVar.loadBinaryResource = function(url) {
-    var result = "";
-    try {
-      result = fs.readFileSync(path.resolve(import.meta.dirname + prefix + url), {
-        encoding: "latin1"
-      });
-    } catch (e) {
-      console.log(e);
-    }
-    return result;
-  };
+  globalVar.loadBinaryResource = (path: string) =>
+    fs.readFileSync(new URL(`../${path}`, import.meta.url), "latin1");
 } else {
-  globalVar.sendReference = function(filename, data) {
-    const req = new XMLHttpRequest();
-    req.open("POST", `http://localhost:9090${filename}`, true);
-    req.setRequestHeader("Content-Type", "text/plain; charset=x-user-defined");
-    req.onload = e => {
-      //console.log(e)
-    };
-
-    const uint8Array = new Uint8Array(data.length);
-    for (let i = 0; i < data.length; i++) {
-      uint8Array[i] = data.charCodeAt(i);
-    }
-    const blob = new Blob([uint8Array], {
-      type: "text/plain; charset=x-user-defined"
-    });
-
-    req.send(blob);
-  };
-
-  globalVar.loadBinaryResource = function(url, unicodeCleanUp) {
-    const req = new XMLHttpRequest();
-    req.open("GET", prefix + url, false);
-    // XHR binary charset opt by Marcus Granado 2006 [http://mgran.blogspot.com]
-    req.overrideMimeType("text/plain; charset=x-user-defined");
-    req.send(null);
-    if (req.status !== 200) {
-      throw new Error("Unable to load file");
-    }
-
-    const responseText = req.responseText;
-    if (unicodeCleanUp) {
-      const StringFromCharCode = String.fromCharCode;
-      const byteArray = new Array(req.responseText.length);
-
-      for (let i = 0; i < responseText.length; i += 1) {
-        byteArray[i] = StringFromCharCode(responseText.charCodeAt(i) & 0xff);
-      }
-      return byteArray.join("");
-    }
-
-    return req.responseText;
+  const fixtures = await (await fetch("/fixtures.json")).json();
+  globalVar.loadBinaryResource = (path: string) => {
+    if (!Object.hasOwn(fixtures, path)) throw Error(`Missing fixture: ${path}`);
+    return globalVar.pdfString(Uint8Array.fromBase64(fixtures[path]));
   };
 }
 
@@ -98,22 +40,9 @@ globalVar.pdfString = function(bytes: Uint8Array) {
 
 globalVar.comparePdf = function(bytes, expectedFile, suite) {
   const actual = resetFile(globalVar.pdfString(bytes).trim());
-  var pdf;
-  try {
-    pdf = globalVar.loadBinaryResource("reference/" + expectedFile, true);
-    if (typeof pdf !== "string") {
-      throw Error("Error loading 'reference/" + expectedFile + "'");
-    }
-  } catch (error) {
-    globalVar.sendReference(
-      "/test/reference/" + expectedFile,
-      actual
-    );
-    throw error;
-  }
-  var expected = resetFile(pdf.replace(/^\s+|\s+$/g, ""));
+  const expected = resetFile(globalVar.loadBinaryResource(`reference/${expectedFile}`).trim());
 
-  expect(actual.replace(/[\r]/g, "").split("\n")).toEqual(
-    expected.replace(/[\r]/g, "").split("\n")
+  expect(actual.split("\n")).toEqual(
+    expected.split("\n")
   );
 };

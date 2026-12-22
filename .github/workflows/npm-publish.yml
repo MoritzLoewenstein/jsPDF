@@ -1,22 +1,32 @@
-# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
-# For more information see: https://help.github.com/actions/language-and-framework-guides/publishing-nodejs-packages
-
-name: Node.js Package
-
+name: Publish tested package
 on:
   release:
     types: [published]
-
+permissions:
+  contents: read
 jobs:
-  publish-npm:
+  verify:
+    uses: ./.github/workflows/continuous-integration.yml
+  publish:
+    needs: verify
+    if: vars.NPM_PACKAGE_NAME != '' && !github.event.release.prerelease
     runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 26
-          registry-url: https://registry.npmjs.org/
-      - run: npm ci
-      - run: npm publish
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-package
+      - name: Check release identity and publish via npm trusted publishing
         env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
+          EXPECTED_NAME: ${{ vars.NPM_PACKAGE_NAME }}
+        run: |
+          tar -xOf ./*.tgz package/package.json > manifest.json
+          test "$(jq -r .name manifest.json)" = "$EXPECTED_NAME"
+          test "v$(jq -r .version manifest.json)" = "$GITHUB_REF_NAME"
+          npm publish ./*.tgz --access public --ignore-scripts

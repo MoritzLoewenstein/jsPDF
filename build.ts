@@ -1,17 +1,10 @@
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { build } from "vite";
 import pkg from "./package.json" with { type: "json" };
-import "./prepare-site.ts";
-
-const revision =
-  process.env.GITHUB_SHA ||
-  execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" });
 const banner = readFileSync("src/license.txt", "utf8")
   .replace("@VERSION@", pkg.version)
-  .replace("@DATE@", new Date().toISOString())
-  .replace("@COMMIT@", revision.slice(0, 10));
-writeFileSync("generated/src/license.js", banner);
+  .replace("@DATE@", process.env.SOURCE_DATE_EPOCH ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString() : "unspecified")
+  .replace("@COMMIT@", (process.env.GITHUB_SHA ?? "unknown").slice(0, 10));
 
 for (const target of ["es", "iife"]) {
   const script = target === "iife";
