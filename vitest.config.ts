@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
       include,
       globals: true,
       restoreMocks: true,
-      exclude: browser ? [] : ["test/specs/{html,svg}.spec.ts"],
+      exclude: browser ? [] : ["test/specs/svg.spec.ts"],
       setupFiles: [
         browser ? "test/browser.ts" : "test/deployment/node/loadGlobals.ts",
         "test/utils/compare.ts",

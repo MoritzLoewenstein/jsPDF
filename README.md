@@ -106,54 +106,45 @@ For reporting security vulnerabilities, please see [SECURITY.md](https://github.
 `doc.toUint8Array()` is the only PDF serialization API. It returns fresh bytes synchronously and throws on failure.
 Replace `save()` and `output()` with application code. Use `bytes.buffer` for an ArrayBuffer,
 `new Blob([bytes], { type: "application/pdf" })` for a Blob, or `bytes.toBase64()` for Base64.
-After `await renderHtml(doc, markup)`, serialize the document directly. The HTML worker no longer provides output methods.
 
 Replace `loadFile()`, `loadImageFile()` and `allowFsRead` with application code that validates paths or URLs
 before reading them. Use `readFile` in Node or `new Uint8Array(await response.arrayBuffer())` after a successful
 `fetch`. Pass image bytes directly to `addImage` or `getImageProperties`. These methods no longer fetch URLs.
 For original image fidelity, prefer the encoded bytes over a decoded DOM image, which is redrawn on a canvas
-and requires same-origin or CORS permission. HTML and SVG rendering can still load external resources.
+and requires same-origin or CORS permission. SVG rendering can still load external resources.
 
 Pass TrueType bytes directly to `doc.addFont(bytes, family, style)`. The virtual file system has been removed.
-For HTML use `renderHtml(doc, markup, { fontFaces: [{ family, src: bytes }] })`. The browser still needs a matching
-CSS font for layout. Regenerate old font converter scripts or decode their base64 before calling `addFont`.
+Regenerate old font converter scripts or decode their base64 before calling `addFont`.
 
 ### Optional browser features
 
 The `jspdf` entry point works in Node, browsers and workers. It includes PNG support (`fast-png`)
-and synchronous compression (`fflate`). HTML and SVG are separate ES modules with optional peers.
-Install only the peers for the features you import. Neither module adds methods to `jsPDF`.
+and synchronous compression (`fflate`). HTML layout belongs in the calling application.
+SVG rendering is a separate module with an optional peer.
 
 ```sh
-npm install html2canvas dompurify  # jspdf/html
 npm install canvg                  # jspdf/svg
 ```
 
 ```js
 import { jsPDF } from "jspdf";
-import { renderHtml } from "jspdf/html";
 import { addSvgAsImage } from "jspdf/svg";
 
 const doc = new jsPDF();
-await renderHtml(doc, "<h1>Report</h1>", { x: 10, y: 10 });
 await addSvgAsImage(doc, '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg>', {
   x: 10, y: 50, width: 20, height: 20
 });
 const bytes = doc.toUint8Array();
 ```
 
-Replace `doc.html(source, options)` with `renderHtml(doc, source, options)` and
-`doc.addSvgAsImage(...)` with the options-based call above. HTML strings are sanitized with DOMPurify.
-SVG is rasterized as PNG with transparency. Both helpers require a browser DOM. To load a feature
-on demand, use `const { renderHtml } = await import("jspdf/html")`. For a classic script document,
-import the helpers separately using a bundler or import map. They do not look up browser globals.
+SVG is rasterized as PNG with transparency. Load it on demand with `await import("jspdf/svg")`.
 
 ### Runtime requirements
 
 Use Node.js 26+ or a browser with native `Uint8Array.fromBase64()` and `Uint8Array.prototype.toBase64()`
 (Chrome or Edge 140+, Firefox 133+, Safari or iOS 18.2+). jsPDF targets ES2022 and ships no polyfills.
 Pass image bytes directly and use `doc.toUint8Array()` to avoid Base64 conversion.
-In a worker, send the bytes to the main thread for download. HTML rendering and SVG rasterization require a browser DOM.
+In a worker, send the bytes to the main thread for download. SVG rasterization requires a browser DOM.
 
 ### Measuring text
 

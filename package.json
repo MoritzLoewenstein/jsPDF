@@ -12,10 +12,6 @@
       "require": null,
       "default": "./dist/jspdf.es.min.js"
     },
-    "./html": {
-      "types": "./types/html.d.ts",
-      "import": "./dist/jspdf.html.js"
-    },
     "./svg": {
       "types": "./types/svg.d.ts",
       "import": "./dist/jspdf.svg.js"
@@ -56,14 +52,10 @@
     "fflate": "^0.8.4"
   },
   "peerDependencies": {
-    "canvg": "^4.0.3",
-    "dompurify": "^3.5.2",
-    "html2canvas": "^1.4.1"
+    "canvg": "^4.0.3"
   },
   "peerDependenciesMeta": {
-    "canvg": { "optional": true },
-    "dompurify": { "optional": true },
-    "html2canvas": { "optional": true }
+    "canvg": { "optional": true }
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
@@ -71,8 +63,6 @@
     "@vitest/browser-playwright": "^5.1.2",
     "canvg": "^4.0.3",
     "docdash": "^2.0.2",
-    "dompurify": "^3.5.2",
-    "html2canvas": "^1.4.1",
     "inquirer": "^16.0.2",
     "jsdoc": "^4.0.5",
     "playwright": "^1.66.1",

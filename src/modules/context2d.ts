@@ -510,7 +510,7 @@ import {
           }
 
           // If font-face is still null here, it is a font with some styling we don't recognize and
-          // cannot map or it is a font added via the fontFaces option of .html().
+          // cannot map to a built-in style.
           if (fontFace !== null) {
             fontFace.ref = {
               name: family,
@@ -527,8 +527,7 @@ import {
 
     var _fontFaces = null;
     /**
-     * A map of available font-faces, as passed in the options of
-     * .html(). If set a limited implementation of the font style matching
+     * If font faces are provided, a limited implementation of the font style matching
      * algorithm defined by https://www.w3.org/TR/css-fonts-3/#font-matching-algorithm
      * will be used. If not set it will fallback to previous behavior.
      */

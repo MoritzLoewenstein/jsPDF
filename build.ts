@@ -57,7 +57,7 @@ await build({
     sourcemap: true,
     minify: false,
     lib: {
-      entry: { html: "src/modules/html.ts", svg: "src/modules/svg.ts" },
+      entry: { svg: "src/modules/svg.ts" },
       formats: ["es"],
       fileName: (_, name) => `jspdf.${name}.js`,
     },
