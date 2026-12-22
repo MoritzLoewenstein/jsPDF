@@ -1,5 +1,5 @@
-import { jsPDF } from "jspdf";
-import { withCanvas } from "jspdf/canvas";
+import { jsPDF } from "@moritzloewenstein/jspdf";
+import { withCanvas } from "@moritzloewenstein/jspdf/canvas";
 
 export default function canvas() {
   const doc = withCanvas(new jsPDF());

@@ -27,7 +27,7 @@ Open http://localhost:4173 and test the production build.
 
 ## What's Tested
 
-- ✅ ES module import: `import { jsPDF } from "jspdf"`
+- ✅ ES module import: `import { jsPDF } from "@moritzloewenstein/jspdf"`
 - ✅ PDF generation and download
 - ✅ Development server compatibility
 - ✅ Production build success

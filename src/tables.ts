@@ -1,4 +1,4 @@
-import type { jsPDF } from "jspdf";
+import type { jsPDF } from "@moritzloewenstein/jspdf";
 import type { ModuleMethods } from "./moduleMethods.js";
 import install from "./modules/cell.js";
 

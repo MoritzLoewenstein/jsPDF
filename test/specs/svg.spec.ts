@@ -1,4 +1,4 @@
-import { addSvgAsImage } from "jspdf/svg";
+import { addSvgAsImage } from "@moritzloewenstein/jspdf/svg";
 
 describe("Module: svg", function() {
   beforeAll(loadGlobals);

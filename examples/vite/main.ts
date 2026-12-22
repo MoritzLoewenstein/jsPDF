@@ -1,4 +1,4 @@
-import { jsPDF } from "jspdf";
+import { jsPDF } from "@moritzloewenstein/jspdf";
 
 document.addEventListener("DOMContentLoaded", () => {
   const button = document.getElementById("generate-pdf");

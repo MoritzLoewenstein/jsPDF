@@ -2,19 +2,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
-import pkg from "jspdf/package.json" with { type: "json" };
+import pkg from "@moritzloewenstein/jspdf/package.json" with { type: "json" };
 
 // Even Base64 input must work without the legacy globals.
 Reflect.deleteProperty(globalThis, "atob");
 Reflect.deleteProperty(globalThis, "btoa");
-const { default: PDF, jsPDF } = await import("jspdf");
+const { default: PDF, jsPDF } = await import("@moritzloewenstein/jspdf");
 const plain = new PDF().text("No Base64 needed", 10, 10);
 assert.match(Buffer.from(plain.toUint8Array()).toString("latin1"), /^%PDF-/);
 assert.equal("output" in plain, false);
 assert.equal(typeof plain.getTextDimensions("Text").w, "number");
-const { withForms, AcroFormTextField } = await import("jspdf/forms");
-const { withTables } = await import("jspdf/tables");
-const { withCanvas } = await import("jspdf/canvas");
+const { withForms, AcroFormTextField } = await import("@moritzloewenstein/jspdf/forms");
+const { withTables } = await import("@moritzloewenstein/jspdf/tables");
+const { withCanvas } = await import("@moritzloewenstein/jspdf/canvas");
 const extended = withCanvas(withTables(withForms(new PDF())));
 assert.equal(typeof extended.table, "function");
 assert.equal(extended.canvas.getContext("2d"), extended.context2d);
@@ -32,7 +32,7 @@ for (const feature of ["addField", "canvas", "context2d", "table"]) {
 }
 
 assert.equal(PDF, jsPDF);
-assert.throws(() => createRequire(import.meta.url)("jspdf"), {
+assert.throws(() => createRequire(import.meta.url)("@moritzloewenstein/jspdf"), {
   code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
 });
 assert.equal(jsPDF.version, pkg.version);
@@ -43,8 +43,8 @@ const foreign = runInNewContext(
   "new Uint8Array([9, ...png, 8]).subarray(1, -1)",
   { png },
 );
-const { png: codec } = await import("jspdf/png");
-const { flate } = await import("jspdf/compression");
+const { png: codec } = await import("@moritzloewenstein/jspdf/png");
+const { flate } = await import("@moritzloewenstein/jspdf/compression");
 const options = { imageCodecs: [codec] };
 const doc = new PDF(options);
 assert.throws(() => plain.getImageProperties(png), /PNG/);
@@ -100,7 +100,7 @@ assert.match(
 for (const format of ["es", "iife"]) {
   for (const suffix of ["", ".min"]) {
     const path = new URL(
-      import.meta.resolve(`jspdf/dist/jspdf.${format}${suffix}.js`),
+      import.meta.resolve(`@moritzloewenstein/jspdf/dist/jspdf.${format}${suffix}.js`),
     );
     const bundle = readFileSync(path, "utf8");
     assert.match(bundle, /Copyright .*James Hall/);

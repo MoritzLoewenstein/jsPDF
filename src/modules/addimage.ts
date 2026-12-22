@@ -33,7 +33,7 @@
  */
 
 import type { ModuleMethods } from "../moduleMethods.js";
-import type { ImageOptions, ImagePlacement, ImageCompression } from "jspdf";
+import type { ImageOptions, ImagePlacement, ImageCompression } from "@moritzloewenstein/jspdf";
 
 type ImagePosition = [x: number, y: number, width: number, height: number, alias?: string, compression?: ImageCompression, rotation?: number];
 

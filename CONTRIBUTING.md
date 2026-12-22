@@ -64,7 +64,7 @@ preparing a pull request please follow these guidelines:
 
 Use Node 26 or newer. Build with `npm ci && npm run build`. This will fetch all dependencies and then compile the `dist`
 files. Run `npm start` to view the TypeScript examples and PDF previews.
-Run `npm run test-typings` to check the source and public declarations. `npm run generate-docs` strips types before JSDoc reads the comments.
+Install the standalone example with `npm ci --prefix examples/vite` before running tests. `npm run test-typings` checks the source, examples and public declarations. `npm run generate-docs` strips types before JSDoc reads the comments.
 
 To test locally, run
 

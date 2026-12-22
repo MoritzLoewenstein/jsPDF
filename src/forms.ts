@@ -1,4 +1,4 @@
-import type { jsPDF } from "jspdf";
+import type { jsPDF } from "@moritzloewenstein/jspdf";
 import forms, { AcroForm } from "./modules/acroform.js";
 
 export * from "./modules/acroform.js";

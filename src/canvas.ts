@@ -1,4 +1,4 @@
-import type { jsPDF } from "jspdf";
+import type { jsPDF } from "@moritzloewenstein/jspdf";
 import { Canvas } from "./modules/canvas.js";
 import { Context2D } from "./modules/context2d.js";
 

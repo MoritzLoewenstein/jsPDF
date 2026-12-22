@@ -7,7 +7,7 @@ import { flate } from "./compression.js";
 import { withForms, AcroForm } from "./forms.js";
 import { withTables } from "./tables.js";
 import { withCanvas } from "./canvas.js";
-import type { jsPDFOptions } from "jspdf";
+import type { jsPDFOptions } from "@moritzloewenstein/jspdf";
 
 export * from "./index.js";
 export * from "./forms.js";

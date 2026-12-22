@@ -1,5 +1,5 @@
-import { jsPDF } from "jspdf";
-import { addSvgAsImage } from "jspdf/svg";
+import { jsPDF } from "@moritzloewenstein/jspdf";
+import { addSvgAsImage } from "@moritzloewenstein/jspdf/svg";
 
 export default async function svg() {
   const doc = new jsPDF();

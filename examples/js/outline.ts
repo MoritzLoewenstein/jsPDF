@@ -1,4 +1,4 @@
-import { jsPDF } from "jspdf";
+import { jsPDF } from "@moritzloewenstein/jspdf";
 
 export default function outline() {
   const doc = new jsPDF();

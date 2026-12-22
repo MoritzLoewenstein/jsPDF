@@ -15,7 +15,7 @@ import {
   GState,
   ShadingPattern,
   TilingPattern
-} from "jspdf/full";
+} from "@moritzloewenstein/jspdf/full";
 
 function pubsub() {
   const doc = new jsPDF();

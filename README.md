@@ -1,6 +1,10 @@
-# jsPDF
+# @moritzloewenstein/jspdf
 
-This fork generates PDF bytes in Node 26+, modern browsers and workers. It has breaking changes and has not been published to npm. The public `jspdf` package still refers to upstream.
+This ESM fork of [jsPDF](https://github.com/parallax/jsPDF) generates PDF bytes in Node 26+, modern browsers and workers. Version 5 changes the API. The unscoped `jspdf` package still refers to upstream.
+
+```sh
+npm install @moritzloewenstein/jspdf
+```
 
 ## Build and try the fork
 
@@ -20,14 +24,14 @@ The `dist` folder of this package contains different kinds of files:
 - **jspdf.iife.js** and **jspdf.iife.min.js**: Classic scripts that expose `window.jspdf`.
 
 Usually it is not necessary to specify the exact file in the import statement. Build tools or Node automatically figure
-out the right file, so importing "jspdf" is enough.
+out the right file, so importing "@moritzloewenstein/jspdf" is enough.
 
 ## Usage
 
 Then you're ready to start making your document:
 
 ```javascript
-import { jsPDF } from "jspdf";
+import { jsPDF } from "@moritzloewenstein/jspdf";
 
 // Default export is a4 paper, portrait, using millimeters for units
 const doc = new jsPDF();
@@ -52,11 +56,11 @@ const bytes = doc.toUint8Array();
 
 ### Running in Node.js
 
-The package is ESM-only. Replace `require("jspdf")` with an ES import, or use `await import("jspdf")` inside an async function.
+The package is ESM-only. Replace `require("@moritzloewenstein/jspdf")` with an ES import, or use `await import("@moritzloewenstein/jspdf")` inside an async function.
 
 ```javascript
-import { jsPDF } from "jspdf";
-import { png } from "jspdf/png";
+import { jsPDF } from "@moritzloewenstein/jspdf";
+import { png } from "@moritzloewenstein/jspdf/png";
 import { readFile, writeFile } from "node:fs/promises";
 
 const doc = new jsPDF({ imageCodecs: [png] }); // npm install fast-png fflate
@@ -86,7 +90,7 @@ setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 
 We strongly advise you to sanitize user input before passing it to jsPDF!
 
-For reporting security vulnerabilities, please see [SECURITY.md](https://github.com/parallax/jsPDF/blob/master/SECURITY.md).
+For reporting security vulnerabilities, please see [SECURITY.md](https://github.com/MoritzLoewenstein/jsPDF/blob/master/SECURITY.md).
 
 ### Migrating file access
 
@@ -111,27 +115,27 @@ For legacy Base64 data use `Uint8Array.fromBase64(data)` before calling `addFont
 
 ### Optional codecs and compression
 
-`jspdf` has no runtime dependencies. It supports text, fonts, drawing, JPEG and raw RGBA in Node, browsers and workers. Install only the peers you use:
+The core of `@moritzloewenstein/jspdf` has no runtime dependencies. It supports text, fonts, drawing, JPEG and raw RGBA in Node, browsers and workers. Install only the peers you use:
 
 | Import | Install |
 | --- | --- |
-| `png` from `jspdf/png` | `fast-png fflate` |
-| `gif` from `jspdf/gif` | `modern-gif` |
-| `bmp` from `jspdf/bmp` | `@stacksjs/ts-bmp` |
-| `webp` from `jspdf/webp` | `@nktkas/webp @stacksjs/ts-webp` |
-| `flate` from `jspdf/compression` | `fflate` |
+| `png` from `@moritzloewenstein/jspdf/png` | `fast-png fflate` |
+| `gif` from `@moritzloewenstein/jspdf/gif` | `modern-gif` |
+| `bmp` from `@moritzloewenstein/jspdf/bmp` | `@stacksjs/ts-bmp` |
+| `webp` from `@moritzloewenstein/jspdf/webp` | `@nktkas/webp @stacksjs/ts-webp` |
+| `flate` from `@moritzloewenstein/jspdf/compression` | `fflate` |
 
 ```js
-import { jsPDF } from "jspdf";
-import { png } from "jspdf/png";
-import { flate } from "jspdf/compression";
+import { jsPDF } from "@moritzloewenstein/jspdf";
+import { png } from "@moritzloewenstein/jspdf/png";
+import { flate } from "@moritzloewenstein/jspdf/compression";
 
 const doc = new jsPDF({ imageCodecs: [png], compression: flate, compress: true });
 ```
 
-`compression` supplies the encoder for PDF streams and non-PNG pixels. `compress: true` enables it for the document. PNG has its own encoder. To enable all codecs, install every peer in the table and import `jsPDF` from `jspdf/full`. Browser script tags already include them.
+`compression` supplies the encoder for PDF streams and non-PNG pixels. `compress: true` enables it for the document. PNG has its own encoder. To enable all codecs, install every peer in the table and import `jsPDF` from `@moritzloewenstein/jspdf/full`. Browser script tags already include them.
 
-Forms, tables and canvas emulation are opt-in, with no extra peers. Use `withForms(doc)` from `jspdf/forms`, `withTables(doc)` from `jspdf/tables`, or `withCanvas(doc)` from `jspdf/canvas`. Each returns the same document with the additional methods. `jspdf/full` and the classic script include all three. `getTextDimensions` stays in core.
+Forms, tables and canvas emulation are opt-in, with no extra peers. Use `withForms(doc)` from `@moritzloewenstein/jspdf/forms`, `withTables(doc)` from `@moritzloewenstein/jspdf/tables`, or `withCanvas(doc)` from `@moritzloewenstein/jspdf/canvas`. Each returns the same document with the additional methods. `@moritzloewenstein/jspdf/full` and the classic script include all three. `getTextDimensions` stays in core.
 
 ### Optional browser features
 
@@ -142,12 +146,12 @@ HTML layout belongs in the calling application.
 SVG rendering is a separate module with an optional peer.
 
 ```sh
-npm install canvg                  # jspdf/svg
+npm install canvg                  # @moritzloewenstein/jspdf/svg
 ```
 
 ```js
-import { jsPDF } from "jspdf";
-import { addSvgAsImage } from "jspdf/svg";
+import { jsPDF } from "@moritzloewenstein/jspdf";
+import { addSvgAsImage } from "@moritzloewenstein/jspdf/svg";
 
 const doc = new jsPDF();
 await addSvgAsImage(doc, '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg>', {
@@ -156,7 +160,7 @@ await addSvgAsImage(doc, '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"
 const bytes = doc.toUint8Array();
 ```
 
-SVG is rasterized as RGBA with transparency. Load it on demand with `await import("jspdf/svg")`.
+SVG is rasterized as RGBA with transparency. Load it on demand with `await import("@moritzloewenstein/jspdf/svg")`.
 
 ### Runtime requirements
 
@@ -234,7 +238,7 @@ if you can spare one or two hours and prepare a pull request. If you're simply i
 help, have a look at the open issues, especially those labeled with "bug".
 
 You can find information about building and testing jsPDF in the
-[contribution guide](https://github.com/MrRio/jsPDF/blob/master/CONTRIBUTING.md#pull-requests)
+[contribution guide](https://github.com/MoritzLoewenstein/jsPDF/blob/master/CONTRIBUTING.md#pull-requests)
 
 ## Credits
 

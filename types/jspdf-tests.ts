@@ -15,8 +15,8 @@ import {
   AcroFormPushButton,
   AcroFormListBox,
   AcroFormTextField
-} from "jspdf/full";
-import { addSvgAsImage } from "jspdf/svg";
+} from "@moritzloewenstein/jspdf/full";
+import { addSvgAsImage } from "@moritzloewenstein/jspdf/svg";
 
 function pubsub() {
   const doc = new jsPDF();

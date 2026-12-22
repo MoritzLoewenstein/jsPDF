@@ -1,6 +1,6 @@
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import { jsPDF } from "jspdf";
+import { jsPDF } from "@moritzloewenstein/jspdf";
 
 GlobalWorkerOptions.workerSrc = worker;
 

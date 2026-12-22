@@ -1,4 +1,4 @@
-import { jsPDF } from "jspdf/full";
+import { jsPDF } from "@moritzloewenstein/jspdf/full";
 
 export default function example() {
   let doc = new jsPDF();

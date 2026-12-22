@@ -1,4 +1,4 @@
-import { jsPDF } from "jspdf";
+import { jsPDF } from "@moritzloewenstein/jspdf";
 
 declare global {
   function comparePdf(

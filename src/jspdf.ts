@@ -7,7 +7,7 @@ import { toPDFName } from "./libs/pdfname.js";
 import { methods, hooks } from "./modules.js";
 import { TTFFont } from "./libs/ttffont.js";
 import { BidiEngine } from "./libs/bidiEngine.js";
-import type * as PDF from "jspdf";
+import type * as PDF from "@moritzloewenstein/jspdf";
 
 // Drawing factories support both doc.Matrix(...) and new doc.Matrix(...).
 function callable<A extends unknown[], T>(Class: new (...args: A) => T) {
@@ -5726,7 +5726,7 @@ type DocumentOptions = PDF.jsPDFOptions & {
 
 function missingCompression(): never {
   throw new Error(
-    "Flate compression requires { compression: flate } from jspdf/compression.",
+    "Flate compression requires { compression: flate } from @moritzloewenstein/jspdf/compression.",
   );
 }
 

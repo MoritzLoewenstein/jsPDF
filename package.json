@@ -1,8 +1,12 @@
 {
-  "name": "jspdf",
-  "version": "4.2.1",
-  "homepage": "https://github.com/parallax/jsPDF",
-  "description": "PDF Document creation from JavaScript",
+  "name": "@moritzloewenstein/jspdf",
+  "version": "5.0.0",
+  "homepage": "https://github.com/MoritzLoewenstein/jsPDF#readme",
+  "description": "Generate PDF bytes in Node.js, browsers and workers with an ESM core and optional codecs.",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "main": "dist/jspdf.es.min.js",
   "module": "dist/jspdf.es.min.js",
   "browser": "dist/jspdf.es.min.js",
@@ -68,7 +72,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/parallax/jsPDF.git"
+    "url": "git+https://github.com/MoritzLoewenstein/jsPDF.git"
   },
   "engines": {
     "node": ">=26.0.0"

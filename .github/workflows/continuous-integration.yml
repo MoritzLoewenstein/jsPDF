@@ -13,6 +13,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      - run: npm ci --prefix examples/vite
       - run: npm run build
       - run: npm run test-node
       - run: npm run test-package
@@ -22,7 +23,6 @@ jobs:
       - run: npm run test-ci
       - run: npx playwright install --with-deps firefox webkit
       - run: npx vitest run --mode smoke
-      - run: npm ci --prefix examples/vite
       - run: npm run build --prefix examples/vite
       - run: npm run generate-docs
       - run: npx vite build --outDir generated/gallery
@@ -33,7 +33,7 @@ jobs:
           cd "$(mktemp -d)"
           npm init -y
           npm install --ignore-scripts --omit=peer --omit=optional "$package"
-          node --input-type=module -e 'import PDF from "jspdf"; import assert from "node:assert/strict"; assert.equal(Buffer.from(new PDF().text("Hello",10,10).toUint8Array()).subarray(0,5).toString(),"%PDF-")'
+          node --input-type=module -e 'import PDF from "@moritzloewenstein/jspdf"; import assert from "node:assert/strict"; assert.equal(Buffer.from(new PDF().text("Hello",10,10).toUint8Array()).subarray(0,5).toString(),"%PDF-")'
       - uses: actions/upload-artifact@v4
         with:
           name: tested-package

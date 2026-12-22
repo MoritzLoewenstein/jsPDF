@@ -52,7 +52,7 @@ await build({
       name: "reuse-core",
       enforce: "pre",
       resolveId(id) {
-        if (id === "./index.js") return { id: "jspdf", external: true };
+        if (id === "./index.js") return { id: pkg.name, external: true };
       },
     },
   ],

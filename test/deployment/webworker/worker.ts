@@ -1,4 +1,4 @@
-import { jsPDF } from "jspdf";
+import { jsPDF } from "@moritzloewenstein/jspdf";
 
 const doc = new jsPDF();
 doc.text("Webworker test", 30, 30);

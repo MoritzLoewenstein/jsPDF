@@ -1,8 +1,8 @@
 //https://www.freejapanesefont.com/mouhitsu-bold-font-download/
 
 import fs from "node:fs";
-import { jsPDF } from "jspdf";
-import { flate } from "jspdf/compression";
+import { jsPDF } from "@moritzloewenstein/jspdf";
+import { flate } from "@moritzloewenstein/jspdf/compression";
 
 var MouhitsuBold = fs.readFileSync("../../test/reference/MouhitsuBold.ttf");
 

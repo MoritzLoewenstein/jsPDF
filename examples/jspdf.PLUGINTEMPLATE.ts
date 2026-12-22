@@ -1,4 +1,4 @@
-import type { jsPDF } from "jspdf";
+import type { jsPDF } from "@moritzloewenstein/jspdf";
 /**
  * jsPDF [NAME] Module
  * Copyright (c) 2019 [YOUR NAME HERE] [WAY TO CONTACT YOU HERE]

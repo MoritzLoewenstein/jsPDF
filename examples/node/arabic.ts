@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { jsPDF } from "jspdf";
-import { flate } from "jspdf/compression";
+import { jsPDF } from "@moritzloewenstein/jspdf";
+import { flate } from "@moritzloewenstein/jspdf/compression";
 
 var AmiriRegular = fs.readFileSync("../../test/reference/Amiri-Regular.ttf");
 

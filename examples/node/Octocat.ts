@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { jsPDF } from "jspdf";
-import { png } from "jspdf/png";
+import { jsPDF } from "@moritzloewenstein/jspdf";
+import { png } from "@moritzloewenstein/jspdf/png";
 
 var Octocat = fs.readFileSync("../images/Octocat.png");
 

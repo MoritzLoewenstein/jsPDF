@@ -23,8 +23,8 @@
  */
 
 import { Canvg } from "canvg";
-import type { jsPDF } from "jspdf";
-import type { SVGOptions } from "jspdf/svg";
+import type { jsPDF } from "@moritzloewenstein/jspdf";
+import type { SVGOptions } from "@moritzloewenstein/jspdf/svg";
 
 /** Rasterize an SVG into a PDF image, retaining its transparent background. */
 export async function addSvgAsImage(
