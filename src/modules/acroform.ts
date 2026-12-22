@@ -739,13 +739,8 @@ var initializeAcroForm = function(scope, formObject) {
 
 //PDF 32000-1:2008, page 26, 7.3.6
 var arrayToPdfArray = (jsPDFAPI.__acroform__.arrayToPdfArray = function(
-  array,
-  objId,
-  scope
+  array
 ) {
-  var encryptor = function(data) {
-    return data;
-  };
   if (Array.isArray(array)) {
     var content = "[";
     for (var i = 0; i < array.length; i++) {
@@ -762,9 +757,7 @@ var arrayToPdfArray = (jsPDFAPI.__acroform__.arrayToPdfArray = function(
           if (array[i].slice(0, 1) === "/") {
             content += "/" + pdfEscapeName(array[i].slice(1));
           } else {
-            if (typeof objId !== "undefined" && scope)
-              encryptor = scope.internal.getEncryptor(objId);
-            content += "(" + pdfEscape(encryptor(array[i].toString())) + ")";
+            content += "(" + pdfEscape(array[i]) + ")";
           }
           break;
       }
@@ -794,16 +787,8 @@ var pdfArrayToStringArray = function(array) {
   return result;
 };
 
-var toPdfString = function(string, objId, scope) {
-  var encryptor = function(data) {
-    return data;
-  };
-  if (typeof objId !== "undefined" && scope)
-    encryptor = scope.internal.getEncryptor(objId);
-  string = string || "";
-  string.toString();
-  string = "(" + pdfEscape(encryptor(string)) + ")";
-  return string;
+var toPdfString = function(string) {
+  return "(" + pdfEscape(string || "") + ")";
 };
 
 // ##########################
@@ -888,7 +873,7 @@ AcroFormPDFObject.prototype.getKeyValueListForStream = function() {
         if (Array.isArray(value)) {
           keyValueList.push({
             key: key,
-            value: arrayToPdfArray(value, this.objId, this.scope)
+            value: arrayToPdfArray(value)
           });
         } else if (value instanceof AcroFormPDFObject) {
           // In case it is a reference to another PDFObject,
@@ -994,11 +979,7 @@ var AcroFormDictionary = function() {
       if (!_DA) {
         return undefined;
       }
-      var encryptor = function(data) {
-        return data;
-      };
-      if (this.scope) encryptor = this.scope.internal.getEncryptor(this.objId);
-      return "(" + pdfEscape(encryptor(_DA)) + ")";
+      return "(" + pdfEscape(_DA) + ")";
     },
     set: function(value) {
       _DA = value;
@@ -1216,11 +1197,7 @@ var AcroFormField = function() {
         }
         _T = "FieldObject" + AcroFormField.FieldNum++;
       }
-      var encryptor = function(data) {
-        return data;
-      };
-      if (this.scope) encryptor = this.scope.internal.getEncryptor(this.objId);
-      return "(" + pdfEscape(encryptor(_T)) + ")";
+      return "(" + pdfEscape(_T) + ")";
     },
     set: function(value) {
       _T = value.toString();
@@ -1359,7 +1336,7 @@ var AcroFormField = function() {
       ) {
         return undefined;
       }
-      return toPdfString(_DA, this.objId, this.scope);
+      return toPdfString(_DA);
     },
     set: function(value) {
       value = value.toString();
@@ -1376,7 +1353,7 @@ var AcroFormField = function() {
         return undefined;
       }
       if (this instanceof AcroFormButton === false) {
-        return toPdfString(_DV, this.objId, this.scope);
+        return toPdfString(_DV);
       }
       return _DV;
     },
@@ -1443,7 +1420,7 @@ var AcroFormField = function() {
         return undefined;
       }
       if (this instanceof AcroFormButton === false) {
-        return toPdfString(_V, this.objId, this.scope);
+        return toPdfString(_V);
       }
       return _V;
     },
@@ -1744,7 +1721,7 @@ var AcroFormChoiceField = function() {
     enumerable: true,
     configurable: false,
     get: function() {
-      return arrayToPdfArray(_Opt, this.objId, this.scope);
+      return arrayToPdfArray(_Opt);
     },
     set: function(value) {
       _Opt = pdfArrayToStringArray(value);
@@ -2090,16 +2067,12 @@ var AcroFormButton = function() {
     enumerable: false,
     configurable: false,
     get: function() {
-      var encryptor = function(data) {
-        return data;
-      };
-      if (this.scope) encryptor = this.scope.internal.getEncryptor(this.objId);
       if (Object.keys(_MK).length !== 0) {
         var result = [];
         result.push("<<");
         var key;
         for (key in _MK) {
-          result.push("/" + key + " (" + pdfEscape(encryptor(_MK[key])) + ")");
+          result.push("/" + key + " (" + pdfEscape(_MK[key]) + ")");
         }
         result.push(">>");
         return result.join("\n");
@@ -2250,15 +2223,11 @@ var AcroFormChildClass = function() {
     enumerable: false,
     configurable: false,
     get: function() {
-      var encryptor = function(data) {
-        return data;
-      };
-      if (this.scope) encryptor = this.scope.internal.getEncryptor(this.objId);
       var result = [];
       result.push("<<");
       var key;
       for (key in _MK) {
-        result.push("/" + key + " (" + pdfEscape(encryptor(_MK[key])) + ")");
+        result.push("/" + key + " (" + pdfEscape(_MK[key]) + ")");
       }
       result.push(">>");
       return result.join("\n");

@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
 
 import { RGBColor } from "./libs/rgbcolor.js";
-import { PDFSecurity } from "./libs/pdfsecurity.js";
 import { toPDFName } from "./libs/pdfname.js";
 import type * as PDF from "jspdf";
 
@@ -189,10 +188,6 @@ const TilingPattern = function(boundingBox, xStep, yStep, gState, matrix) {
  * @param {number} [options.precision=16] Precision of the element-positions.
  * @param {number} [options.userUnit=1.0] Not to be confused with the base unit. Please inform yourself before you use it.
  * @param {string[]} [options.hotfixes] An array of strings to enable hotfixes such as correct pixel scaling.
- * @param {Object} [options.encryption]
- * @param {string} [options.encryption.userPassword] Password for the user bound by the given permissions list.
- * @param {string} [options.encryption.ownerPassword] Both userPassword and ownerPassword should be set for proper authentication.
- * @param {string[]} [options.encryption.userPermissions] Array of permissions "print", "modify", "copy", "annot-forms", accessible by the user.
  * @param {number|"smart"} [options.floatPrecision=16]
  * @returns {jsPDF} jsPDF-instance
  * @description
@@ -218,7 +213,6 @@ function jsPDF(options) {
   var precision;
   var floatPrecision = 16;
   var defaultPathOperation = "S";
-  var encryptionOptions = null;
 
   options = options || {};
 
@@ -227,12 +221,8 @@ function jsPDF(options) {
     unit = options.unit || unit;
     format = options.format || format;
     compressPdf = options.compress || options.compressPdf || compressPdf;
-    encryptionOptions = options.encryption || null;
-    if (encryptionOptions !== null) {
-      encryptionOptions.userPassword = encryptionOptions.userPassword || "";
-      encryptionOptions.ownerPassword = encryptionOptions.ownerPassword || "";
-      encryptionOptions.userPermissions =
-        encryptionOptions.userPermissions || [];
+    if (options.encryption != null) {
+      throw new Error("PDF encryption is no longer supported. Refusing to create an unencrypted document.");
     }
     userUnit =
       typeof options.userUnit === "number" ? Math.abs(options.userUnit) : 1.0;
@@ -595,14 +585,6 @@ function jsPDF(options) {
         .join("");
     }
 
-    if (encryptionOptions !== null) {
-      encryption = new PDFSecurity(
-        encryptionOptions.userPermissions,
-        encryptionOptions.userPassword,
-        encryptionOptions.ownerPassword,
-        fileId
-      );
-    }
     return fileId;
   });
 
@@ -1764,19 +1746,6 @@ function jsPDF(options) {
     var alreadyAppliedFilters = options.alreadyAppliedFilters || [];
     var addLength1 = options.addLength1 || false;
     var valueOfLength1 = data.length;
-    var objectId = options.objectId;
-    var encryptor = function(data) {
-      return data;
-    };
-    if (encryptionOptions !== null && typeof objectId == "undefined") {
-      throw new Error(
-        "ObjectId must be passed to putStream for file encryption"
-      );
-    }
-    if (encryptionOptions !== null) {
-      encryptor = encryption.encryptor(objectId, 0);
-    }
-
     let processedData: { data: string; reverseChain: string };
     if (filters === true) {
       filters = ["FlateEncode"];
@@ -1844,7 +1813,7 @@ function jsPDF(options) {
     out(">>");
     if (processedData.data.length !== 0) {
       out("stream");
-      out(encryptor(processedData.data));
+      out(processedData.data);
       out("endstream");
     }
   });
@@ -2284,19 +2253,6 @@ function jsPDF(options) {
     // Loop through images, or other data objects
     events.publish("putXobjectDict");
     out(">>");
-  };
-
-  var putEncryptionDict = function() {
-    encryption.oid = newObject();
-    out("<<");
-    out("/Filter /Standard");
-    out("/V " + encryption.v);
-    out("/R " + encryption.r);
-    out("/U <" + encryption.toHexString(encryption.U) + ">");
-    out("/O <" + encryption.toHexString(encryption.O) + ">");
-    out("/P " + encryption.P);
-    out(">>");
-    out("endobj");
   };
 
   var putFontDict = function() {
@@ -2810,15 +2766,9 @@ function jsPDF(options) {
   };
 
   var putInfo = (API.__private__.putInfo = function() {
-    var objectId = newObject();
-    var encryptor = function(data) {
-      return data;
-    };
-    if (encryptionOptions !== null) {
-      encryptor = encryption.encryptor(objectId, 0);
-    }
+    newObject();
     out("<<");
-    out("/Producer (" + pdfEscape(encryptor("jsPDF " + jsPDF.version)) + ")");
+    out("/Producer (" + pdfEscape("jsPDF " + jsPDF.version) + ")");
     for (var key in documentProperties) {
       if (documentProperties.hasOwnProperty(key) && documentProperties[key]) {
         out(
@@ -2826,12 +2776,12 @@ function jsPDF(options) {
             key.slice(0, 1).toUpperCase() +
             key.slice(1) +
             " (" +
-            pdfEscape(encryptor(documentProperties[key])) +
+            pdfEscape(documentProperties[key]) +
             ")"
         );
       }
     }
-    out("/CreationDate (" + pdfEscape(encryptor(creationDate)) + ")");
+    out("/CreationDate (" + pdfEscape(creationDate) + ")");
     out(">>");
     out("endobj");
   });
@@ -2905,9 +2855,6 @@ function jsPDF(options) {
     // Root and Info must be the last and second last objects written respectively
     out("/Root " + objectNumber + " 0 R");
     out("/Info " + (objectNumber - 1) + " 0 R");
-    if (encryptionOptions !== null) {
-      out("/Encrypt " + encryption.oid + " 0 R");
-    }
     out("/ID [ <" + fileId + "> <" + fileId + "> ]");
     out(">>");
   });
@@ -2948,7 +2895,6 @@ function jsPDF(options) {
       putPages();
       putAdditionalObjects();
       putResources();
-      if (encryptionOptions !== null) putEncryptionDict();
       putInfo();
       putCatalog();
 
@@ -3026,18 +2972,8 @@ function jsPDF(options) {
       }
   }
 
-  var encryption = null;
   setCreationDate();
   setFileId();
-
-  var getEncryptor = function(objectId) {
-    if (encryptionOptions !== null) {
-      return encryption.encryptor(objectId, 0);
-    }
-    return function(data) {
-      return data;
-    };
-  };
 
   //---------------------------------------
   // Public API
@@ -5790,9 +5726,6 @@ function jsPDF(options) {
         setPageHeight(currentPage, value);
       }
     },
-    encryptionOptions: encryptionOptions,
-    encryption: encryption,
-    getEncryptor: getEncryptor,
     getNumberOfPages: getNumberOfPages,
     get pages() {
       return pages;

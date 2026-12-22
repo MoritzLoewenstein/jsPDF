@@ -16,7 +16,6 @@ var jsPDFEditor = (function() {
   let demoAsset: Uint8Array;
   const assets = {
     "images.js": "examples/images/Octonyan.jpg",
-    "password.js": "examples/images/Octonyan.jpg",
     "arabic.js": "test/reference/Amiri-Regular.ttf",
     "russian.js": "test/reference/PTSans.ttf",
     "japanese.js": "test/reference/MouhitsuBold.ttf"
@@ -42,7 +41,6 @@ var jsPDFEditor = (function() {
       "arabic.js": "Arabic",
       "russian.js": "Russian",
       "japanese.js": "Japanese",
-      "password.js": "Password"
     };
 
   var aceEditor = function() {

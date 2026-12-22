@@ -599,36 +599,6 @@ function test_addImage() {
 }
 
 
-function test_simpleTwoPageDocumentWithEncryption() {
-  const doc = new jsPDF({
-    encryption: {
-      userPassword: "longpassword",
-      userPermissions: ["print", "copy"]
-    }
-  });
-  doc.text("Hello world!", 20, 20);
-  doc.text("This is client-side Javascript, pumping out a PDF.", 20, 20);
-  doc.addPage();
-  doc.text("Do you like that?", 20, 20);
-  doc.toUint8Array();
-}
-
-function test_addImageWithEncryption() {
-  const doc = new jsPDF({
-    encryption: {
-      userPassword: "password",
-      ownerPassword: "password"
-    }
-  });
-  doc.addImage({
-    imageData: "/image.png",
-    x: 0,
-    y: 0,
-    width: 100,
-    height: 100
-  });
-}
-
 function test_nullStyleArgument() {
   const doc = new jsPDF();
   doc.rect(0, 0, 0, 0, null);

@@ -231,26 +231,8 @@ var configuration = {
     folder: "modules",
     description: "",
     deps: ["jspdf"]
-  },
-
-  md5: {
-    name: "md5",
-    folder: "libs",
-    description: "Implementation of MD5 hashing",
-    deps: []
-  },
-  rc4: {
-    name: "rc4",
-    folder: "libs",
-    description: "Implementation of RC4 encryption",
-    deps: []
-  },
-  pdfsecurity: {
-    name: "pdfsecurity",
-    folder: "libs",
-    description: "",
-    deps: ["md5", "rc4"]
   }
+
 };
 
 export default configuration;

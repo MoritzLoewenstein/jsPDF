@@ -111,7 +111,6 @@ import { jsPDF } from "../jspdf.js";
       for (var i = 0; i < pageAnnos.length; i++) {
         anno = pageAnnos[i];
         var escape = this.internal.pdfEscape;
-        var encryptor = this.internal.getEncryptor(putPageData.objId);
 
         switch (anno.type) {
           case "reference":
@@ -122,7 +121,6 @@ import { jsPDF } from "../jspdf.js";
             // Create a an object for both the text and the popup
             var objText = this.internal.newAdditionalObject();
             var objPopup = this.internal.newAdditionalObject();
-            var encryptorText = this.internal.getEncryptor(objText.objId);
 
             var title = anno.title || "Note";
             rect =
@@ -142,11 +140,11 @@ import { jsPDF } from "../jspdf.js";
               " " +
               rect +
               "/Contents (" +
-              escape(encryptorText(anno.contents)) +
+              escape(anno.contents) +
               ")";
             line += " /Popup " + objPopup.objId + " 0 R";
             line += " /P " + pageInfo.objId + " 0 R";
-            line += " /T (" + escape(encryptorText(title)) + ") >>";
+            line += " /T (" + escape(title) + ") >>";
             objText.content = line;
 
             var parent = objText.objId + " 0 R";
@@ -200,9 +198,9 @@ import { jsPDF } from "../jspdf.js";
               " " +
               rect +
               "/Contents (" +
-              escape(encryptor(anno.contents)) +
+              escape(anno.contents) +
               ")";
-            line += " /DS(" + escape(encryptor(defaultStyle)) + ")";
+            line += " /DS(" + escape(defaultStyle) + ")";
             line += " /Border [0 0 0]";
             line += " >>";
             this.internal.write(line);
@@ -235,7 +233,7 @@ import { jsPDF } from "../jspdf.js";
                 "<</Type /Annot /Subtype /Link " +
                 rect +
                 "/Border [0 0 0] /A <</S /URI /URI (" +
-                escape(encryptor(anno.options.url)) +
+                escape(anno.options.url) +
                 ") >>";
             } else if (anno.options.pageNumber) {
               // first page is 0

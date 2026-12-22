@@ -103,6 +103,8 @@ For reporting security vulnerabilities, please see [SECURITY.md](https://github.
 
 ### Migrating file access
 
+Legacy PDF encryption has been removed. Passing an `encryption` option throws rather than silently creating an unprotected document.
+
 `doc.toUint8Array()` is the only PDF serialization API. It returns fresh bytes synchronously and throws on failure.
 Replace `save()` and `output()` with application code. Use `bytes.buffer` for an ArrayBuffer,
 `new Blob([bytes], { type: "application/pdf" })` for a Blob, or `bytes.toBase64()` for Base64.
