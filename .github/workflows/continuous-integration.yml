@@ -20,6 +20,8 @@ jobs:
       - run: npm run test-typings
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run test-ci
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npx vitest run --mode smoke
       - run: npm ci --prefix examples/vite
       - run: npm run build --prefix examples/vite
       - run: npm run generate-docs

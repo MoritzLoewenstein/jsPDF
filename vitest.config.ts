@@ -4,8 +4,10 @@ import { playwright } from "@vitest/browser-playwright";
 
 export default defineConfig(({ mode }) => {
   const browser = mode !== "test";
+  const smoke = mode === "smoke";
   const include = ["test/specs/*.spec.ts"];
-  if (mode === "typescript" || mode === "webworker") include.length = 0;
+  if (smoke || mode === "typescript" || mode === "webworker")
+    include.length = 0;
   if (browser && mode !== "unit")
     include.push(`test/deployment/${mode}/*.spec.ts`);
   return {
@@ -42,20 +44,26 @@ export default defineConfig(({ mode }) => {
       globals: true,
       restoreMocks: true,
       exclude: browser ? [] : ["test/specs/svg.spec.ts"],
-      setupFiles: [
-        browser ? "test/browser.ts" : "test/deployment/node/loadGlobals.ts",
-        "test/utils/compare.ts",
-      ],
+      setupFiles: smoke
+        ? []
+        : [
+            browser ? "test/browser.ts" : "test/deployment/node/loadGlobals.ts",
+            "test/utils/compare.ts",
+          ],
       sequence: { setupFiles: "list" },
       browser: browser
         ? {
             enabled: true,
             headless: true,
             viewport: { width: 1280, height: 720 },
-            provider: playwright({
-              launchOptions: { executablePath: process.env.CHROME_BIN },
-            }),
-            instances: [{ browser: "chromium" }],
+            provider: smoke
+              ? playwright()
+              : playwright({
+                  launchOptions: { executablePath: process.env.CHROME_BIN },
+                }),
+            instances: smoke
+              ? [{ browser: "firefox" }, { browser: "webkit" }]
+              : [{ browser: "chromium" }],
           }
         : undefined,
     },
