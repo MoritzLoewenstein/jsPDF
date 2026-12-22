@@ -14,17 +14,16 @@
 
 import { streamBytes } from "../libs/pdfWriter.js";
 
-
 const jsPDFAPI: Record<string, any> = {};
 var scaleFactor = 1;
 
-var pdfEscape = function(value) {
+var pdfEscape = function (value) {
   return value
     .replace(/\\/g, "\\\\")
     .replace(/\(/g, "\\(")
     .replace(/\)/g, "\\)");
 };
-var pdfUnescape = function(value) {
+var pdfUnescape = function (value) {
   return value
     .replace(/\\\\/g, "\\")
     .replace(/\\\(/g, "(")
@@ -35,38 +34,31 @@ var pdfUnescape = function(value) {
  * Escapes a PDF Name Object.
  * Replaces special characters (delimiter, whitespace, #) with their hex representation.
  */
-var pdfEscapeName = function(value) {
+var pdfEscapeName = function (value) {
   return value
     .toString()
     .replace(/#/g, "#23")
-    .replace(/[\s\n\r()<>[\]{}\/%]/g, c => {
-      const hex = c
-        .charCodeAt(0)
-        .toString(16)
-        .toUpperCase();
+    .replace(/[\s\n\r()<>[\]{}\/%]/g, (c) => {
+      const hex = c.charCodeAt(0).toString(16).toUpperCase();
       return "#" + (hex.length === 1 ? "0" + hex : hex);
     });
 };
 
-var f2 = function(number) {
+var f2 = function (number) {
   return number.toFixed(2); // Ie, %.2f
 };
 
-var f5 = function(number) {
+var f5 = function (number) {
   return number.toFixed(5); // Ie, %.2f
 };
 
 jsPDFAPI.__acroform__ = {};
-var inherit = function(child, parent) {
-  child.prototype = Object.create(parent.prototype);
-  child.prototype.constructor = child;
-};
 
-var scale = function(x) {
+var scale = function (x) {
   return x * scaleFactor;
 };
 
-var createFormXObject = function(formObject) {
+var createFormXObject = function (formObject) {
   var xobj = new AcroFormXObject();
   var height = AcroFormAppearance.internal.getHeight(formObject) || 0;
   var width = AcroFormAppearance.internal.getWidth(formObject) || 0;
@@ -77,14 +69,12 @@ var createFormXObject = function(formObject) {
 /**
  * Bit-Operations
  */
-var setBit = (jsPDFAPI.__acroform__.setBit = function(number, bitPosition) {
+var setBit = (jsPDFAPI.__acroform__.setBit = function (number, bitPosition) {
   number = number || 0;
   bitPosition = bitPosition || 0;
 
   if (isNaN(number) || isNaN(bitPosition)) {
-    throw new Error(
-      "Invalid arguments passed to jsPDF.__acroform__.setBit"
-    );
+    throw new Error("Invalid arguments passed to jsPDF.__acroform__.setBit");
   }
   var bitMask = 1 << bitPosition;
 
@@ -93,14 +83,15 @@ var setBit = (jsPDFAPI.__acroform__.setBit = function(number, bitPosition) {
   return number;
 });
 
-var clearBit = (jsPDFAPI.__acroform__.clearBit = function(number, bitPosition) {
+var clearBit = (jsPDFAPI.__acroform__.clearBit = function (
+  number,
+  bitPosition,
+) {
   number = number || 0;
   bitPosition = bitPosition || 0;
 
   if (isNaN(number) || isNaN(bitPosition)) {
-    throw new Error(
-      "Invalid arguments passed to jsPDF.__acroform__.clearBit"
-    );
+    throw new Error("Invalid arguments passed to jsPDF.__acroform__.clearBit");
   }
   var bitMask = 1 << bitPosition;
 
@@ -109,11 +100,9 @@ var clearBit = (jsPDFAPI.__acroform__.clearBit = function(number, bitPosition) {
   return number;
 });
 
-var getBit = (jsPDFAPI.__acroform__.getBit = function(number, bitPosition) {
+var getBit = (jsPDFAPI.__acroform__.getBit = function (number, bitPosition) {
   if (isNaN(number) || isNaN(bitPosition)) {
-    throw new Error(
-      "Invalid arguments passed to jsPDF.__acroform__.getBit"
-    );
+    throw new Error("Invalid arguments passed to jsPDF.__acroform__.getBit");
   }
   return (number & (1 << bitPosition)) === 0 ? 0 : 1;
 });
@@ -121,69 +110,67 @@ var getBit = (jsPDFAPI.__acroform__.getBit = function(number, bitPosition) {
 /*
  * Ff starts counting the bit position at 1 and not like javascript at 0
  */
-var getBitForPdf = (jsPDFAPI.__acroform__.getBitForPdf = function(
+var getBitForPdf = (jsPDFAPI.__acroform__.getBitForPdf = function (
   number,
-  bitPosition
+  bitPosition,
 ) {
   if (isNaN(number) || isNaN(bitPosition)) {
     throw new Error(
-      "Invalid arguments passed to jsPDF.__acroform__.getBitForPdf"
+      "Invalid arguments passed to jsPDF.__acroform__.getBitForPdf",
     );
   }
   return getBit(number, bitPosition - 1);
 });
 
-var setBitForPdf = (jsPDFAPI.__acroform__.setBitForPdf = function(
+var setBitForPdf = (jsPDFAPI.__acroform__.setBitForPdf = function (
   number,
-  bitPosition
+  bitPosition,
 ) {
   if (isNaN(number) || isNaN(bitPosition)) {
     throw new Error(
-      "Invalid arguments passed to jsPDF.__acroform__.setBitForPdf"
+      "Invalid arguments passed to jsPDF.__acroform__.setBitForPdf",
     );
   }
   return setBit(number, bitPosition - 1);
 });
 
-var clearBitForPdf = (jsPDFAPI.__acroform__.clearBitForPdf = function(
+var clearBitForPdf = (jsPDFAPI.__acroform__.clearBitForPdf = function (
   number,
-  bitPosition
+  bitPosition,
 ) {
   if (isNaN(number) || isNaN(bitPosition)) {
     throw new Error(
-      "Invalid arguments passed to jsPDF.__acroform__.clearBitForPdf"
+      "Invalid arguments passed to jsPDF.__acroform__.clearBitForPdf",
     );
   }
   return clearBit(number, bitPosition - 1);
 });
 
-var calculateCoordinates = (jsPDFAPI.__acroform__.calculateCoordinates = function(
-  args,
-  scope
-) {
-  var getHorizontalCoordinate = scope.internal.getHorizontalCoordinate;
-  var getVerticalCoordinate = scope.internal.getVerticalCoordinate;
-  var x = args[0];
-  var y = args[1];
-  var w = args[2];
-  var h = args[3];
+var calculateCoordinates = (jsPDFAPI.__acroform__.calculateCoordinates =
+  function (args, scope) {
+    var getHorizontalCoordinate = scope.internal.getHorizontalCoordinate;
+    var getVerticalCoordinate = scope.internal.getVerticalCoordinate;
+    var x = args[0];
+    var y = args[1];
+    var w = args[2];
+    var h = args[3];
 
-  var coordinates: Record<string, number> = {};
+    var coordinates: Record<string, number> = {};
 
-  coordinates.lowerLeft_X = getHorizontalCoordinate(x) || 0;
-  coordinates.lowerLeft_Y = getVerticalCoordinate(y + h) || 0;
-  coordinates.upperRight_X = getHorizontalCoordinate(x + w) || 0;
-  coordinates.upperRight_Y = getVerticalCoordinate(y) || 0;
+    coordinates.lowerLeft_X = getHorizontalCoordinate(x) || 0;
+    coordinates.lowerLeft_Y = getVerticalCoordinate(y + h) || 0;
+    coordinates.upperRight_X = getHorizontalCoordinate(x + w) || 0;
+    coordinates.upperRight_Y = getVerticalCoordinate(y) || 0;
 
-  return [
-    Number(f2(coordinates.lowerLeft_X)),
-    Number(f2(coordinates.lowerLeft_Y)),
-    Number(f2(coordinates.upperRight_X)),
-    Number(f2(coordinates.upperRight_Y))
-  ];
-});
+    return [
+      Number(f2(coordinates.lowerLeft_X)),
+      Number(f2(coordinates.lowerLeft_Y)),
+      Number(f2(coordinates.upperRight_X)),
+      Number(f2(coordinates.upperRight_Y)),
+    ];
+  });
 
-var calculateAppearanceStream = function(formObject) {
+var calculateAppearanceStream = function (formObject) {
   if (formObject.appearanceStreamContent) {
     return formObject.appearanceStreamContent;
   }
@@ -199,7 +186,7 @@ var calculateAppearanceStream = function(formObject) {
   var calcRes = calculateX(formObject, text);
   var fontKey = formObject.scope.internal.getFont(
     formObject.fontName,
-    formObject.fontStyle
+    formObject.fontStyle,
   ).id;
 
   //PDF 32000-1:2008, page 444
@@ -220,25 +207,23 @@ var calculateAppearanceStream = function(formObject) {
   return appearanceStreamContent;
 };
 
-var calculateX = function(formObject, text) {
+var calculateX = function (formObject, text) {
   var maxFontSize =
     formObject.fontSize === 0 ? formObject.maxFontSize : formObject.fontSize;
   var returnValue = {
     text: "",
-    fontSize: ""
+    fontSize: "",
   };
   // Remove Brackets
   text = text.slice(0, 1) == "(" ? text.slice(1) : text;
   text =
-    text.slice(text.length - 1) == ")"
-      ? text.slice(0, text.length - 1)
-      : text;
+    text.slice(text.length - 1) == ")" ? text.slice(0, text.length - 1) : text;
   // split into array of words
   var textSplit = text.split(" ");
   if (formObject.multiline) {
-    textSplit = textSplit.map(word => word.split("\n"));
+    textSplit = textSplit.map((word) => word.split("\n"));
   } else {
-    textSplit = textSplit.map(word => [word]);
+    textSplit = textSplit.map((word) => [word]);
   }
 
   var fontSize = maxFontSize; // The Starting fontSize (The Maximum)
@@ -250,7 +235,7 @@ var calculateX = function(formObject, text) {
   var width = AcroFormAppearance.internal.getWidth(formObject) || 0;
   width = width < 0 ? -width : width;
 
-  var isSmallerThanWidth = function(i, lastLine, fontSize) {
+  var isSmallerThanWidth = function (i, lastLine, fontSize) {
     if (i + 1 < textSplit.length) {
       var tmp = lastLine + " " + textSplit[i + 1][0];
       var TextWidth = calculateFontSpace(tmp, formObject, fontSize).width;
@@ -424,22 +409,22 @@ var calculateX = function(formObject, text) {
  * @param fontsize
  * @returns {TextMetrics} (Has Height and Width)
  */
-var calculateFontSpace = function(text, formObject, fontSize) {
+var calculateFontSpace = function (text, formObject, fontSize) {
   var font = formObject.scope.internal.getFont(
     formObject.fontName,
-    formObject.fontStyle
+    formObject.fontStyle,
   );
   var width =
     formObject.scope.getStringUnitWidth(text, {
       font: font,
       fontSize: parseFloat(fontSize),
-      charSpace: 0
+      charSpace: 0,
     }) * parseFloat(fontSize);
   var height =
     formObject.scope.getStringUnitWidth("3", {
       font: font,
       fontSize: parseFloat(fontSize),
-      charSpace: 0
+      charSpace: 0,
     }) *
     parseFloat(fontSize) *
     1.5;
@@ -462,10 +447,10 @@ var acroformPluginTemplate = {
    */
   printedOut: false,
   internal: null,
-  isInitialized: false
+  isInitialized: false,
 };
 
-var annotReferenceCallback = function(scope) {
+var annotReferenceCallback = function (scope) {
   //set objId to undefined and force it to get a new objId on buildDocument
   scope.internal.acroformPlugin.acroFormDictionaryRoot.objId = undefined;
   var fields = scope.internal.acroformPlugin.acroFormDictionaryRoot.Fields;
@@ -484,25 +469,25 @@ var annotReferenceCallback = function(scope) {
   }
 };
 
-var putForm = function(formObject) {
+var putForm = function (formObject) {
   if (formObject.scope.internal.acroformPlugin.printedOut) {
     formObject.scope.internal.acroformPlugin.printedOut = false;
     formObject.scope.internal.acroformPlugin.acroFormDictionaryRoot = null;
   }
   formObject.scope.internal.acroformPlugin.acroFormDictionaryRoot.Fields.push(
-    formObject
+    formObject,
   );
 };
 /**
  * Create the Reference to the widgetAnnotation, so that it gets referenced
  * in the Annot[] int the+ (Requires the Annotation Plugin)
  */
-var createAnnotationReference = function(object, scope) {
+var createAnnotationReference = function (object, scope) {
   var options = {
     type: "reference",
-    object: object
+    object: object,
   };
-  var findEntry = function(entry) {
+  var findEntry = function (entry) {
     return entry.type === options.type && entry.object === options.object;
   };
   if (
@@ -518,7 +503,7 @@ var createAnnotationReference = function(object, scope) {
 
 // Callbacks
 
-var putCatalogCallback = function(scope) {
+var putCatalogCallback = function (scope) {
   // Put reference to AcroForm to DocumentCatalog
   if (
     typeof scope.internal.acroformPlugin.acroFormDictionaryRoot !== "undefined"
@@ -529,7 +514,7 @@ var putCatalogCallback = function(scope) {
         scope.internal.acroformPlugin.acroFormDictionaryRoot.objId +
         " " +
         0 +
-        " R"
+        " R",
     );
   } else {
     throw new Error("putCatalogCallback: Root missing.");
@@ -540,10 +525,10 @@ var putCatalogCallback = function(scope) {
  * Adds /Acroform X 0 R to Document Catalog, and creates the AcroForm
  * Dictionary
  */
-var AcroFormDictionaryCallback = function(scope) {
+var AcroFormDictionaryCallback = function (scope) {
   // Remove event
   scope.internal.events.unsubscribe(
-    scope.internal.acroformPlugin.acroFormDictionaryRoot._eventID
+    scope.internal.acroformPlugin.acroFormDictionaryRoot._eventID,
   );
   delete scope.internal.acroformPlugin.acroFormDictionaryRoot._eventID;
   scope.internal.acroformPlugin.printedOut = true;
@@ -555,7 +540,7 @@ var AcroFormDictionaryCallback = function(scope) {
  * If fieldArray is set, use the fields that are inside it instead of the
  * fields from the AcroRoot (for the FormXObjects...)
  */
-var createFieldCallback = function(fieldArray, scope) {
+var createFieldCallback = function (fieldArray, scope) {
   var standardFields = !fieldArray;
 
   if (!fieldArray) {
@@ -564,7 +549,7 @@ var createFieldCallback = function(fieldArray, scope) {
     // Print out Root
     scope.internal.newObjectDeferredBegin(
       scope.internal.acroformPlugin.acroFormDictionaryRoot.objId,
-      true
+      true,
     );
     scope.internal.acroformPlugin.acroFormDictionaryRoot.putStream();
   }
@@ -585,9 +570,8 @@ var createFieldCallback = function(fieldArray, scope) {
       // Start Writing the Object
       scope.internal.newObjectDeferredBegin(fieldObject.objId, true);
 
-      fieldObject.DA = AcroFormAppearance.createDefaultAppearanceStream(
-        fieldObject
-      );
+      fieldObject.DA =
+        AcroFormAppearance.createDefaultAppearanceStream(fieldObject);
 
       if (
         typeof fieldObject === "object" &&
@@ -655,12 +639,12 @@ var createFieldCallback = function(fieldArray, scope) {
         // appearance stream is a normal Object..
         keyValueList.push({
           key: "AP",
-          value: "<<\n" + appearanceStreamString + ">>"
+          value: "<<\n" + appearanceStreamString + ">>",
         });
       }
 
       scope.internal.putStream({
-        additionalKeyValues: keyValueList
+        additionalKeyValues: keyValueList,
       });
 
       scope.internal.out("endobj");
@@ -671,7 +655,7 @@ var createFieldCallback = function(fieldArray, scope) {
   }
 };
 
-var createXFormObjectCallback = function(fieldArray, scope) {
+var createXFormObjectCallback = function (fieldArray, scope) {
   for (var i in fieldArray) {
     if (fieldArray.hasOwnProperty(i)) {
       var key = i;
@@ -690,7 +674,7 @@ var createXFormObjectCallback = function(fieldArray, scope) {
   }
 };
 
-var initializeAcroForm = function(scope, formObject) {
+var initializeAcroForm = function (scope, formObject) {
   formObject.scope = scope;
   if (
     scope.internal !== undefined &&
@@ -699,37 +683,36 @@ var initializeAcroForm = function(scope, formObject) {
   ) {
     AcroFormField.FieldNum = 0;
     scope.internal.acroformPlugin = JSON.parse(
-      JSON.stringify(acroformPluginTemplate)
+      JSON.stringify(acroformPluginTemplate),
     );
     if (scope.internal.acroformPlugin.acroFormDictionaryRoot) {
       throw new Error("Exception while creating AcroformDictionary");
     }
     scaleFactor = scope.internal.scaleFactor;
     // The Object Number of the AcroForm Dictionary
-    scope.internal.acroformPlugin.acroFormDictionaryRoot = new AcroFormDictionary();
+    scope.internal.acroformPlugin.acroFormDictionaryRoot =
+      new AcroFormDictionary();
     scope.internal.acroformPlugin.acroFormDictionaryRoot.scope = scope;
 
     // add Callback for creating the AcroForm Dictionary
-    scope.internal.acroformPlugin.acroFormDictionaryRoot._eventID = scope.internal.events.subscribe(
-      "postPutResources",
-      function() {
+    scope.internal.acroformPlugin.acroFormDictionaryRoot._eventID =
+      scope.internal.events.subscribe("postPutResources", function () {
         AcroFormDictionaryCallback(scope);
-      }
-    );
+      });
 
-    scope.internal.events.subscribe("buildDocument", function() {
+    scope.internal.events.subscribe("buildDocument", function () {
       annotReferenceCallback(scope);
     }); // buildDocument
 
     // Register event, that is triggered when the DocumentCatalog is
     // written, in order to add /AcroForm
 
-    scope.internal.events.subscribe("putCatalog", function() {
+    scope.internal.events.subscribe("putCatalog", function () {
       putCatalogCallback(scope);
     });
 
     // Register event, that creates all Fields
-    scope.internal.events.subscribe("postPutPages", function(fieldArray) {
+    scope.internal.events.subscribe("postPutPages", function (fieldArray) {
       createFieldCallback(fieldArray, scope);
     });
 
@@ -738,8 +721,8 @@ var initializeAcroForm = function(scope, formObject) {
 };
 
 //PDF 32000-1:2008, page 26, 7.3.6
-var arrayToPdfArray = (jsPDFAPI.__acroform__.arrayToPdfArray = function(
-  array
+var arrayToPdfArray = (jsPDFAPI.__acroform__.arrayToPdfArray = function (
+  array,
 ) {
   if (Array.isArray(array)) {
     var content = "[";
@@ -766,7 +749,7 @@ var arrayToPdfArray = (jsPDFAPI.__acroform__.arrayToPdfArray = function(
     return content;
   }
   throw new Error(
-    "Invalid argument passed to jsPDF.__acroform__.arrayToPdfArray"
+    "Invalid argument passed to jsPDF.__acroform__.arrayToPdfArray",
   );
 });
 
@@ -779,7 +762,7 @@ function getMatches(string, regex, index?: number) {
   }
   return matches;
 }
-var pdfArrayToStringArray = function(array) {
+var pdfArrayToStringArray = function (array) {
   var result = [];
   if (typeof array === "string") {
     result = getMatches(array, /\((.*?)\)/g);
@@ -787,7 +770,7 @@ var pdfArrayToStringArray = function(array) {
   return result;
 };
 
-var toPdfString = function(string) {
+var toPdfString = function (string) {
   return "(" + pdfEscape(string || "") + ")";
 };
 
@@ -799,194 +782,199 @@ var toPdfString = function(string) {
  * @class AcroFormPDFObject
  * @classdesc A AcroFormPDFObject
  */
-type FormObject = { scope: typeof jsPDFAPI; objId: number };
-type FieldConstructor<T> = { (): void; new (): T & FormObject & Record<string, any> };
-var AcroFormPDFObject = function() {
-  this._objId = undefined;
-  this._scope = undefined;
+class AcroFormPDFObject {
+  [property: string]: any;
+  declare scope: typeof jsPDFAPI;
+  declare objId: number;
+  constructor() {
+    this._objId = undefined;
+    this._scope = undefined;
+
+    /**
+     * @name AcroFormPDFObject#objId
+     * @type {any}
+     */
+    Object.defineProperty(this, "objId", {
+      get: function () {
+        if (typeof this._objId === "undefined") {
+          if (typeof this.scope === "undefined") {
+            return undefined;
+          }
+          this._objId = this.scope.internal.newObjectDeferred();
+        }
+        return this._objId;
+      },
+      set: function (value) {
+        this._objId = value;
+      },
+    });
+    Object.defineProperty(this, "scope", {
+      value: this._scope,
+      writable: true,
+    });
+  }
 
   /**
-   * @name AcroFormPDFObject#objId
-   * @type {any}
+   * @function AcroFormPDFObject.toString
    */
-  Object.defineProperty(this, "objId", {
-    get: function() {
-      if (typeof this._objId === "undefined") {
-        if (typeof this.scope === "undefined") {
+  toString() {
+    return this.objId + " 0 R";
+  }
+
+  putStream() {
+    var keyValueList = this.getKeyValueListForStream();
+    this.scope.internal.putStream({
+      data: this.stream,
+      additionalKeyValues: keyValueList,
+    });
+    this.scope.internal.out("endobj");
+  }
+
+  /**
+   * Returns an key-value-List of all non-configurable Variables from the Object
+   *
+   * @name getKeyValueListForStream
+   * @returns {string}
+   */
+  getKeyValueListForStream() {
+    var keyValueList = [];
+    var keys = Object.getOwnPropertyNames(this).filter(function (key) {
+      return (
+        key != "content" &&
+        key != "appearanceStreamContent" &&
+        key != "scope" &&
+        key != "objId" &&
+        key.substring(0, 1) != "_"
+      );
+    });
+
+    for (var i in keys) {
+      if (
+        Object.getOwnPropertyDescriptor(this, keys[i]).configurable === false
+      ) {
+        var key = keys[i];
+        var value = this[key];
+
+        if (value) {
+          if (Array.isArray(value)) {
+            keyValueList.push({
+              key: key,
+              value: arrayToPdfArray(value),
+            });
+          } else if (value instanceof AcroFormPDFObject) {
+            // In case it is a reference to another PDFObject,
+            // take the reference number
+            value.scope = this.scope;
+            keyValueList.push({ key: key, value: value.objId + " 0 R" });
+          } else if (typeof value !== "function") {
+            keyValueList.push({ key: key, value: value });
+          }
+        }
+      }
+    }
+    return keyValueList;
+  }
+}
+
+class AcroFormXObject extends AcroFormPDFObject {
+  constructor() {
+    super();
+
+    Object.defineProperty(this, "Type", {
+      value: "/XObject",
+      configurable: false,
+      writable: true,
+    });
+
+    Object.defineProperty(this, "Subtype", {
+      value: "/Form",
+      configurable: false,
+      writable: true,
+    });
+
+    Object.defineProperty(this, "FormType", {
+      value: 1,
+      configurable: false,
+      writable: true,
+    });
+
+    var _BBox = [];
+    Object.defineProperty(this, "BBox", {
+      configurable: false,
+      get: function () {
+        return _BBox;
+      },
+      set: function (value) {
+        _BBox = value;
+      },
+    });
+
+    Object.defineProperty(this, "Resources", {
+      value: "2 0 R",
+      configurable: false,
+      writable: true,
+    });
+
+    var _stream;
+    Object.defineProperty(this, "stream", {
+      enumerable: false,
+      configurable: true,
+      set: function (value) {
+        _stream = typeof value === "string" ? value.trim() : value;
+      },
+      get: function () {
+        if (_stream) {
+          return _stream;
+        } else {
+          return null;
+        }
+      },
+    });
+  }
+}
+
+class AcroFormDictionary extends AcroFormPDFObject {
+  constructor() {
+    super();
+
+    var _Kids = [];
+
+    Object.defineProperty(this, "Kids", {
+      enumerable: false,
+      configurable: true,
+      get: function () {
+        if (_Kids.length > 0) {
+          return _Kids;
+        } else {
           return undefined;
         }
-        this._objId = this.scope.internal.newObjectDeferred();
-      }
-      return this._objId;
-    },
-    set: function(value) {
-      this._objId = value;
-    }
-  });
-  Object.defineProperty(this, "scope", {
-    value: this._scope,
-    writable: true
-  });
-} as { (): void; new (): FormObject };
-
-/**
- * @function AcroFormPDFObject.toString
- */
-AcroFormPDFObject.prototype.toString = function() {
-  return this.objId + " 0 R";
-};
-
-AcroFormPDFObject.prototype.putStream = function() {
-  var keyValueList = this.getKeyValueListForStream();
-  this.scope.internal.putStream({
-    data: this.stream,
-    additionalKeyValues: keyValueList
-  });
-  this.scope.internal.out("endobj");
-};
-
-/**
- * Returns an key-value-List of all non-configurable Variables from the Object
- *
- * @name getKeyValueListForStream
- * @returns {string}
- */
-AcroFormPDFObject.prototype.getKeyValueListForStream = function() {
-  var keyValueList = [];
-  var keys = Object.getOwnPropertyNames(this).filter(function(key) {
-    return (
-      key != "content" &&
-      key != "appearanceStreamContent" &&
-      key != "scope" &&
-      key != "objId" &&
-      key.substring(0, 1) != "_"
-    );
-  });
-
-  for (var i in keys) {
-    if (Object.getOwnPropertyDescriptor(this, keys[i]).configurable === false) {
-      var key = keys[i];
-      var value = this[key];
-
-      if (value) {
-        if (Array.isArray(value)) {
-          keyValueList.push({
-            key: key,
-            value: arrayToPdfArray(value)
-          });
-        } else if (value instanceof AcroFormPDFObject) {
-          // In case it is a reference to another PDFObject,
-          // take the reference number
-          value.scope = this.scope;
-          keyValueList.push({ key: key, value: value.objId + " 0 R" });
-        } else if (typeof value !== "function") {
-          keyValueList.push({ key: key, value: value });
-        }
-      }
-    }
-  }
-  return keyValueList;
-};
-
-var AcroFormXObject = function() {
-  AcroFormPDFObject.call(this);
-
-  Object.defineProperty(this, "Type", {
-    value: "/XObject",
-    configurable: false,
-    writable: true
-  });
-
-  Object.defineProperty(this, "Subtype", {
-    value: "/Form",
-    configurable: false,
-    writable: true
-  });
-
-  Object.defineProperty(this, "FormType", {
-    value: 1,
-    configurable: false,
-    writable: true
-  });
-
-  var _BBox = [];
-  Object.defineProperty(this, "BBox", {
-    configurable: false,
-    get: function() {
-      return _BBox;
-    },
-    set: function(value) {
-      _BBox = value;
-    }
-  });
-
-  Object.defineProperty(this, "Resources", {
-    value: "2 0 R",
-    configurable: false,
-    writable: true
-  });
-
-  var _stream;
-  Object.defineProperty(this, "stream", {
-    enumerable: false,
-    configurable: true,
-    set: function(value) {
-      _stream = typeof value === "string" ? value.trim() : value;
-    },
-    get: function() {
-      if (_stream) {
-        return _stream;
-      } else {
-        return null;
-      }
-    }
-  });
-};
-
-inherit(AcroFormXObject, AcroFormPDFObject);
-
-var AcroFormDictionary = function() {
-  AcroFormPDFObject.call(this);
-
-  var _Kids = [];
-
-  Object.defineProperty(this, "Kids", {
-    enumerable: false,
-    configurable: true,
-    get: function() {
-      if (_Kids.length > 0) {
+      },
+    });
+    Object.defineProperty(this, "Fields", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
         return _Kids;
-      } else {
-        return undefined;
-      }
-    }
-  });
-  Object.defineProperty(this, "Fields", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      return _Kids;
-    }
-  });
+      },
+    });
 
-  // Default Appearance
-  var _DA;
-  Object.defineProperty(this, "DA", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      if (!_DA) {
-        return undefined;
-      }
-      return "(" + pdfEscape(_DA) + ")";
-    },
-    set: function(value) {
-      _DA = value;
-    }
-  });
-};
-
-inherit(AcroFormDictionary, AcroFormPDFObject);
+    // Default Appearance
+    var _DA;
+    Object.defineProperty(this, "DA", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        if (!_DA) {
+          return undefined;
+        }
+        return "(" + pdfEscape(_DA) + ")";
+      },
+      set: function (value) {
+        _DA = value;
+      },
+    });
+  }
+}
 
 /**
  * The Field Object contains the Variables, that every Field needs
@@ -994,955 +982,958 @@ inherit(AcroFormDictionary, AcroFormPDFObject);
  * @class AcroFormField
  * @classdesc An AcroForm FieldObject
  */
-var AcroFormField = function() {
-  AcroFormPDFObject.call(this);
+class AcroFormField extends AcroFormPDFObject {
+  static FieldNum: number;
+  constructor() {
+    super();
 
-  //Annotation-Flag See Table 165
-  var _F = 4;
-  Object.defineProperty(this, "F", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      return _F;
-    },
-    set: function(value) {
-      if (!isNaN(value)) {
-        _F = value;
-      } else {
-        throw new Error(
-          'Invalid value "' + value + '" for attribute F supplied.'
-        );
-      }
-    }
-  });
-
-  /**
-   * (PDF 1.2) If set, print the annotation when the page is printed. If clear, never print the annotation, regardless of wether is is displayed on the screen.
-   * NOTE 2 This can be useful for annotations representing interactive pushbuttons, which would serve no meaningful purpose on the printed page.
-   *
-   * @name AcroFormField#showWhenPrinted
-   * @default true
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "showWhenPrinted", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(_F, 3));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.F = setBitForPdf(_F, 3);
-      } else {
-        this.F = clearBitForPdf(_F, 3);
-      }
-    }
-  });
-
-  var _Ff = 0;
-  Object.defineProperty(this, "Ff", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      return _Ff;
-    },
-    set: function(value) {
-      if (!isNaN(value)) {
-        _Ff = value;
-      } else {
-        throw new Error(
-          'Invalid value "' + value + '" for attribute Ff supplied.'
-        );
-      }
-    }
-  });
-
-  var _Rect = [];
-  Object.defineProperty(this, "Rect", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      if (_Rect.length === 0) {
-        return undefined;
-      }
-      return _Rect;
-    },
-    set: function(value) {
-      if (typeof value !== "undefined") {
-        _Rect = value;
-      } else {
-        _Rect = [];
-      }
-    }
-  });
-
-  /**
-   * The x-position of the field.
-   *
-   * @name AcroFormField#x
-   * @default null
-   * @type {number}
-   */
-  Object.defineProperty(this, "x", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      if (!_Rect || isNaN(_Rect[0])) {
-        return 0;
-      }
-      return _Rect[0];
-    },
-    set: function(value) {
-      _Rect[0] = value;
-    }
-  });
-
-  /**
-   * The y-position of the field.
-   *
-   * @name AcroFormField#y
-   * @default null
-   * @type {number}
-   */
-  Object.defineProperty(this, "y", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      if (!_Rect || isNaN(_Rect[1])) {
-        return 0;
-      }
-      return _Rect[1];
-    },
-    set: function(value) {
-      _Rect[1] = value;
-    }
-  });
-
-  /**
-   * The width of the field.
-   *
-   * @name AcroFormField#width
-   * @default null
-   * @type {number}
-   */
-  Object.defineProperty(this, "width", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      if (!_Rect || isNaN(_Rect[2])) {
-        return 0;
-      }
-      return _Rect[2];
-    },
-    set: function(value) {
-      _Rect[2] = value;
-    }
-  });
-
-  /**
-   * The height of the field.
-   *
-   * @name AcroFormField#height
-   * @default null
-   * @type {number}
-   */
-  Object.defineProperty(this, "height", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      if (!_Rect || isNaN(_Rect[3])) {
-        return 0;
-      }
-      return _Rect[3];
-    },
-    set: function(value) {
-      _Rect[3] = value;
-    }
-  });
-
-  var _FT = "";
-  Object.defineProperty(this, "FT", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      return _FT;
-    },
-    set: function(value) {
-      switch (value) {
-        case "/Btn":
-        case "/Tx":
-        case "/Ch":
-        case "/Sig":
-          _FT = value;
-          break;
-        default:
+    //Annotation-Flag See Table 165
+    var _F = 4;
+    Object.defineProperty(this, "F", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        return _F;
+      },
+      set: function (value) {
+        if (!isNaN(value)) {
+          _F = value;
+        } else {
           throw new Error(
-            'Invalid value "' + value + '" for attribute FT supplied.'
+            'Invalid value "' + value + '" for attribute F supplied.',
           );
-      }
-    }
-  });
+        }
+      },
+    });
 
-  var _T = null;
+    /**
+     * (PDF 1.2) If set, print the annotation when the page is printed. If clear, never print the annotation, regardless of wether is is displayed on the screen.
+     * NOTE 2 This can be useful for annotations representing interactive pushbuttons, which would serve no meaningful purpose on the printed page.
+     *
+     * @name AcroFormField#showWhenPrinted
+     * @default true
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "showWhenPrinted", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(_F, 3));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.F = setBitForPdf(_F, 3);
+        } else {
+          this.F = clearBitForPdf(_F, 3);
+        }
+      },
+    });
 
-  Object.defineProperty(this, "T", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      if (!_T || _T.length < 1) {
-        // In case of a Child from a Radio´Group, you don't need a FieldName
-        if (this instanceof AcroFormChildClass) {
+    var _Ff = 0;
+    Object.defineProperty(this, "Ff", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        return _Ff;
+      },
+      set: function (value) {
+        if (!isNaN(value)) {
+          _Ff = value;
+        } else {
+          throw new Error(
+            'Invalid value "' + value + '" for attribute Ff supplied.',
+          );
+        }
+      },
+    });
+
+    var _Rect = [];
+    Object.defineProperty(this, "Rect", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        if (_Rect.length === 0) {
           return undefined;
         }
-        _T = "FieldObject" + AcroFormField.FieldNum++;
-      }
-      return "(" + pdfEscape(_T) + ")";
-    },
-    set: function(value) {
-      _T = value.toString();
-    }
-  });
-
-  /**
-   * (Optional) The partial field name (see 12.7.3.2, “Field Names”).
-   *
-   * @name AcroFormField#fieldName
-   * @default null
-   * @type {string}
-   */
-  Object.defineProperty(this, "fieldName", {
-    configurable: true,
-    enumerable: true,
-    get: function() {
-      return _T;
-    },
-    set: function(value) {
-      _T = value;
-    }
-  });
-
-  var _fontName = "helvetica";
-  /**
-   * The fontName of the font to be used.
-   *
-   * @name AcroFormField#fontName
-   * @default 'helvetica'
-   * @type {string}
-   */
-  Object.defineProperty(this, "fontName", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _fontName;
-    },
-    set: function(value) {
-      _fontName = value;
-    }
-  });
-
-  var _fontStyle = "normal";
-  /**
-   * The fontStyle of the font to be used.
-   *
-   * @name AcroFormField#fontStyle
-   * @default 'normal'
-   * @type {string}
-   */
-  Object.defineProperty(this, "fontStyle", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _fontStyle;
-    },
-    set: function(value) {
-      _fontStyle = value;
-    }
-  });
-
-  var _fontSize = 0;
-  /**
-   * The fontSize of the font to be used.
-   *
-   * @name AcroFormField#fontSize
-   * @default 0 (for auto)
-   * @type {number}
-   */
-  Object.defineProperty(this, "fontSize", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _fontSize;
-    },
-    set: function(value) {
-      _fontSize = value;
-    }
-  });
-
-  var _maxFontSize = undefined;
-  /**
-   * The maximum fontSize of the font to be used.
-   *
-   * @name AcroFormField#maxFontSize
-   * @default 0 (for auto)
-   * @type {number}
-   */
-  Object.defineProperty(this, "maxFontSize", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      if (_maxFontSize === undefined) {
-        // use the old default value here - the value is some kind of random as it depends on the scaleFactor (user unit)
-        // ("50" is transformed to the "user space" but then used in "pdf space")
-        return 50 / scaleFactor;
-      } else {
-        return _maxFontSize;
-      }
-    },
-    set: function(value) {
-      _maxFontSize = value;
-    }
-  });
-
-  var _color = "black";
-  /**
-   * The color of the text
-   *
-   * @name AcroFormField#color
-   * @default 'black'
-   * @type {string|rgba}
-   */
-  Object.defineProperty(this, "color", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _color;
-    },
-    set: function(value) {
-      _color = value;
-    }
-  });
-
-  var _DA = "/F1 0 Tf 0 g";
-  // Defines the default appearance (Needed for variable Text)
-  Object.defineProperty(this, "DA", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      if (
-        !_DA ||
-        this instanceof AcroFormChildClass ||
-        this instanceof AcroFormTextField
-      ) {
-        return undefined;
-      }
-      return toPdfString(_DA);
-    },
-    set: function(value) {
-      value = value.toString();
-      _DA = value;
-    }
-  });
-
-  var _DV = null;
-  Object.defineProperty(this, "DV", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      if (!_DV) {
-        return undefined;
-      }
-      if (this instanceof AcroFormButton === false) {
-        return toPdfString(_DV);
-      }
-      return _DV;
-    },
-    set: function(value) {
-      value = value.toString();
-      if (this instanceof AcroFormButton === false) {
-        if (value.slice(0, 1) === "(") {
-          _DV = pdfUnescape(value.slice(1, -1));
+        return _Rect;
+      },
+      set: function (value) {
+        if (typeof value !== "undefined") {
+          _Rect = value;
         } else {
-          _DV = pdfUnescape(value);
+          _Rect = [];
         }
-      } else {
-        _DV = value;
-      }
-    }
-  });
+      },
+    });
 
-  /**
-   * (Optional; inheritable) The default value to which the field reverts when a reset-form action is executed (see 12.7.5.3, “Reset-Form Action”). The format of this value is the same as that of value.
-   *
-   * @name AcroFormField#defaultValue
-   * @default null
-   * @type {any}
-   */
-  Object.defineProperty(this, "defaultValue", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      if (this instanceof AcroFormButton === true) {
-        return pdfUnescape(_DV.slice(1));
-      } else {
+    /**
+     * The x-position of the field.
+     *
+     * @name AcroFormField#x
+     * @default null
+     * @type {number}
+     */
+    Object.defineProperty(this, "x", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        if (!_Rect || isNaN(_Rect[0])) {
+          return 0;
+        }
+        return _Rect[0];
+      },
+      set: function (value) {
+        _Rect[0] = value;
+      },
+    });
+
+    /**
+     * The y-position of the field.
+     *
+     * @name AcroFormField#y
+     * @default null
+     * @type {number}
+     */
+    Object.defineProperty(this, "y", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        if (!_Rect || isNaN(_Rect[1])) {
+          return 0;
+        }
+        return _Rect[1];
+      },
+      set: function (value) {
+        _Rect[1] = value;
+      },
+    });
+
+    /**
+     * The width of the field.
+     *
+     * @name AcroFormField#width
+     * @default null
+     * @type {number}
+     */
+    Object.defineProperty(this, "width", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        if (!_Rect || isNaN(_Rect[2])) {
+          return 0;
+        }
+        return _Rect[2];
+      },
+      set: function (value) {
+        _Rect[2] = value;
+      },
+    });
+
+    /**
+     * The height of the field.
+     *
+     * @name AcroFormField#height
+     * @default null
+     * @type {number}
+     */
+    Object.defineProperty(this, "height", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        if (!_Rect || isNaN(_Rect[3])) {
+          return 0;
+        }
+        return _Rect[3];
+      },
+      set: function (value) {
+        _Rect[3] = value;
+      },
+    });
+
+    var _FT = "";
+    Object.defineProperty(this, "FT", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        return _FT;
+      },
+      set: function (value) {
+        switch (value) {
+          case "/Btn":
+          case "/Tx":
+          case "/Ch":
+          case "/Sig":
+            _FT = value;
+            break;
+          default:
+            throw new Error(
+              'Invalid value "' + value + '" for attribute FT supplied.',
+            );
+        }
+      },
+    });
+
+    var _T = null;
+
+    Object.defineProperty(this, "T", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        if (!_T || _T.length < 1) {
+          // In case of a Child from a Radio´Group, you don't need a FieldName
+          if (this instanceof AcroFormChildClass) {
+            return undefined;
+          }
+          _T = "FieldObject" + AcroFormField.FieldNum++;
+        }
+        return "(" + pdfEscape(_T) + ")";
+      },
+      set: function (value) {
+        _T = value.toString();
+      },
+    });
+
+    /**
+     * (Optional) The partial field name (see 12.7.3.2, “Field Names”).
+     *
+     * @name AcroFormField#fieldName
+     * @default null
+     * @type {string}
+     */
+    Object.defineProperty(this, "fieldName", {
+      configurable: true,
+      enumerable: true,
+      get: function () {
+        return _T;
+      },
+      set: function (value) {
+        _T = value;
+      },
+    });
+
+    var _fontName = "helvetica";
+    /**
+     * The fontName of the font to be used.
+     *
+     * @name AcroFormField#fontName
+     * @default 'helvetica'
+     * @type {string}
+     */
+    Object.defineProperty(this, "fontName", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _fontName;
+      },
+      set: function (value) {
+        _fontName = value;
+      },
+    });
+
+    var _fontStyle = "normal";
+    /**
+     * The fontStyle of the font to be used.
+     *
+     * @name AcroFormField#fontStyle
+     * @default 'normal'
+     * @type {string}
+     */
+    Object.defineProperty(this, "fontStyle", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _fontStyle;
+      },
+      set: function (value) {
+        _fontStyle = value;
+      },
+    });
+
+    var _fontSize = 0;
+    /**
+     * The fontSize of the font to be used.
+     *
+     * @name AcroFormField#fontSize
+     * @default 0 (for auto)
+     * @type {number}
+     */
+    Object.defineProperty(this, "fontSize", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _fontSize;
+      },
+      set: function (value) {
+        _fontSize = value;
+      },
+    });
+
+    var _maxFontSize = undefined;
+    /**
+     * The maximum fontSize of the font to be used.
+     *
+     * @name AcroFormField#maxFontSize
+     * @default 0 (for auto)
+     * @type {number}
+     */
+    Object.defineProperty(this, "maxFontSize", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        if (_maxFontSize === undefined) {
+          // use the old default value here - the value is some kind of random as it depends on the scaleFactor (user unit)
+          // ("50" is transformed to the "user space" but then used in "pdf space")
+          return 50 / scaleFactor;
+        } else {
+          return _maxFontSize;
+        }
+      },
+      set: function (value) {
+        _maxFontSize = value;
+      },
+    });
+
+    var _color = "black";
+    /**
+     * The color of the text
+     *
+     * @name AcroFormField#color
+     * @default 'black'
+     * @type {string|rgba}
+     */
+    Object.defineProperty(this, "color", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _color;
+      },
+      set: function (value) {
+        _color = value;
+      },
+    });
+
+    var _DA = "/F1 0 Tf 0 g";
+    // Defines the default appearance (Needed for variable Text)
+    Object.defineProperty(this, "DA", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        if (
+          !_DA ||
+          this instanceof AcroFormChildClass ||
+          this instanceof AcroFormTextField
+        ) {
+          return undefined;
+        }
+        return toPdfString(_DA);
+      },
+      set: function (value) {
+        value = value.toString();
+        _DA = value;
+      },
+    });
+
+    var _DV = null;
+    Object.defineProperty(this, "DV", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        if (!_DV) {
+          return undefined;
+        }
+        if (this instanceof AcroFormButton === false) {
+          return toPdfString(_DV);
+        }
         return _DV;
-      }
-    },
-    set: function(value) {
-      value = value.toString();
-      if (this instanceof AcroFormButton === true) {
-        _DV = "/" + pdfEscapeName(value);
-      } else {
-        _DV = value;
-      }
-    }
-  });
-
-  var _V = null;
-  Object.defineProperty(this, "_V", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      if (!_V) {
-        return undefined;
-      }
-      return _V;
-    },
-    set: function(value) {
-      this.V = value;
-    }
-  });
-  Object.defineProperty(this, "V", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      if (!_V) {
-        return undefined;
-      }
-      if (this instanceof AcroFormButton === false) {
-        return toPdfString(_V);
-      }
-      return _V;
-    },
-    set: function(value) {
-      value = value.toString();
-      if (this instanceof AcroFormButton === false) {
-        if (value.slice(0, 1) === "(") {
-          _V = pdfUnescape(value.slice(1, -1));
+      },
+      set: function (value) {
+        value = value.toString();
+        if (this instanceof AcroFormButton === false) {
+          if (value.slice(0, 1) === "(") {
+            _DV = pdfUnescape(value.slice(1, -1));
+          } else {
+            _DV = pdfUnescape(value);
+          }
         } else {
-          _V = pdfUnescape(value);
+          _DV = value;
         }
-      } else {
-        _V = value;
-      }
-    }
-  });
+      },
+    });
 
-  /**
-   * (Optional; inheritable) The field’s value, whose format varies depending on the field type. See the descriptions of individual field types for further information.
-   *
-   * @name AcroFormField#value
-   * @default null
-   * @type {any}
-   */
-  Object.defineProperty(this, "value", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      if (this instanceof AcroFormButton === true) {
-        return pdfUnescape(_V.slice(1));
-      } else {
+    /**
+     * (Optional; inheritable) The default value to which the field reverts when a reset-form action is executed (see 12.7.5.3, “Reset-Form Action”). The format of this value is the same as that of value.
+     *
+     * @name AcroFormField#defaultValue
+     * @default null
+     * @type {any}
+     */
+    Object.defineProperty(this, "defaultValue", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        if (this instanceof AcroFormButton === true) {
+          return pdfUnescape(_DV.slice(1));
+        } else {
+          return _DV;
+        }
+      },
+      set: function (value) {
+        value = value.toString();
+        if (this instanceof AcroFormButton === true) {
+          _DV = "/" + pdfEscapeName(value);
+        } else {
+          _DV = value;
+        }
+      },
+    });
+
+    var _V = null;
+    Object.defineProperty(this, "_V", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        if (!_V) {
+          return undefined;
+        }
         return _V;
-      }
-    },
-    set: function(value) {
-      value = value.toString();
-      if (this instanceof AcroFormButton === true) {
-        _V = "/" + pdfEscapeName(value);
-      } else {
-        _V = value;
-      }
-    }
-  });
+      },
+      set: function (value) {
+        this.V = value;
+      },
+    });
+    Object.defineProperty(this, "V", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        if (!_V) {
+          return undefined;
+        }
+        if (this instanceof AcroFormButton === false) {
+          return toPdfString(_V);
+        }
+        return _V;
+      },
+      set: function (value) {
+        value = value.toString();
+        if (this instanceof AcroFormButton === false) {
+          if (value.slice(0, 1) === "(") {
+            _V = pdfUnescape(value.slice(1, -1));
+          } else {
+            _V = pdfUnescape(value);
+          }
+        } else {
+          _V = value;
+        }
+      },
+    });
 
-  /**
-   * Check if field has annotations
-   *
-   * @name AcroFormField#hasAnnotation
-   * @readonly
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "hasAnnotation", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return this.Rect;
-    }
-  });
+    /**
+     * (Optional; inheritable) The field’s value, whose format varies depending on the field type. See the descriptions of individual field types for further information.
+     *
+     * @name AcroFormField#value
+     * @default null
+     * @type {any}
+     */
+    Object.defineProperty(this, "value", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        if (this instanceof AcroFormButton === true) {
+          return pdfUnescape(_V.slice(1));
+        } else {
+          return _V;
+        }
+      },
+      set: function (value) {
+        value = value.toString();
+        if (this instanceof AcroFormButton === true) {
+          _V = "/" + pdfEscapeName(value);
+        } else {
+          _V = value;
+        }
+      },
+    });
 
-  Object.defineProperty(this, "Type", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      return this.hasAnnotation ? "/Annot" : null;
-    }
-  });
+    /**
+     * Check if field has annotations
+     *
+     * @name AcroFormField#hasAnnotation
+     * @readonly
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "hasAnnotation", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return this.Rect;
+      },
+    });
 
-  Object.defineProperty(this, "Subtype", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      return this.hasAnnotation ? "/Widget" : null;
-    }
-  });
+    Object.defineProperty(this, "Type", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        return this.hasAnnotation ? "/Annot" : null;
+      },
+    });
 
-  var _hasAppearanceStream = false;
-  /**
-   * true if field has an appearanceStream
-   *
-   * @name AcroFormField#hasAppearanceStream
-   * @readonly
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "hasAppearanceStream", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _hasAppearanceStream;
-    },
-    set: function(value) {
-      value = Boolean(value);
-      _hasAppearanceStream = value;
-    }
-  });
+    Object.defineProperty(this, "Subtype", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        return this.hasAnnotation ? "/Widget" : null;
+      },
+    });
 
-  /**
-   * The page on which the AcroFormField is placed
-   *
-   * @name AcroFormField#page
-   * @type {number}
-   */
-  var _page;
-  Object.defineProperty(this, "page", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      if (!_page) {
-        return undefined;
-      }
-      return _page;
-    },
-    set: function(value) {
-      _page = value;
-    }
-  });
+    var _hasAppearanceStream = false;
+    /**
+     * true if field has an appearanceStream
+     *
+     * @name AcroFormField#hasAppearanceStream
+     * @readonly
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "hasAppearanceStream", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _hasAppearanceStream;
+      },
+      set: function (value) {
+        value = Boolean(value);
+        _hasAppearanceStream = value;
+      },
+    });
 
-  /**
-   * If set, the user may not change the value of the field. Any associated widget annotations will not interact with the user; that is, they will not respond to mouse clicks or change their appearance in response to mouse motions. This flag is useful for fields whose values are computed or imported from a database.
-   *
-   * @name AcroFormField#readOnly
-   * @default false
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "readOnly", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 1));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 1);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 1);
-      }
-    }
-  });
+    /**
+     * The page on which the AcroFormField is placed
+     *
+     * @name AcroFormField#page
+     * @type {number}
+     */
+    var _page;
+    Object.defineProperty(this, "page", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        if (!_page) {
+          return undefined;
+        }
+        return _page;
+      },
+      set: function (value) {
+        _page = value;
+      },
+    });
 
-  /**
-   * If set, the field shall have a value at the time it is exported by a submitform action (see 12.7.5.2, “Submit-Form Action”).
-   *
-   * @name AcroFormField#required
-   * @default false
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "required", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 2));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 2);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 2);
-      }
-    }
-  });
+    /**
+     * If set, the user may not change the value of the field. Any associated widget annotations will not interact with the user; that is, they will not respond to mouse clicks or change their appearance in response to mouse motions. This flag is useful for fields whose values are computed or imported from a database.
+     *
+     * @name AcroFormField#readOnly
+     * @default false
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "readOnly", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 1));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 1);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 1);
+        }
+      },
+    });
 
-  /**
-   * If set, the field shall not be exported by a submit-form action (see 12.7.5.2, “Submit-Form Action”)
-   *
-   * @name AcroFormField#noExport
-   * @default false
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "noExport", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 3));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 3);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 3);
-      }
-    }
-  });
+    /**
+     * If set, the field shall have a value at the time it is exported by a submitform action (see 12.7.5.2, “Submit-Form Action”).
+     *
+     * @name AcroFormField#required
+     * @default false
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "required", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 2));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 2);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 2);
+        }
+      },
+    });
 
-  var _Q = null;
-  Object.defineProperty(this, "Q", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      if (_Q === null) {
-        return undefined;
-      }
-      return _Q;
-    },
-    set: function(value) {
-      if ([0, 1, 2].indexOf(value) !== -1) {
-        _Q = value;
-      } else {
-        throw new Error(
-          'Invalid value "' + value + '" for attribute Q supplied.'
-        );
-      }
-    }
-  });
+    /**
+     * If set, the field shall not be exported by a submit-form action (see 12.7.5.2, “Submit-Form Action”)
+     *
+     * @name AcroFormField#noExport
+     * @default false
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "noExport", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 3));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 3);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 3);
+        }
+      },
+    });
 
-  /**
-   * (Optional; inheritable) A code specifying the form of quadding (justification) that shall be used in displaying the text:
-   * 'left', 'center', 'right'
-   *
-   * @name AcroFormField#textAlign
-   * @default 'left'
-   * @type {string}
-   */
-  Object.defineProperty(this, "textAlign", {
-    get: function() {
-      var result;
-      switch (_Q) {
-        case 0:
-        default:
-          result = "left";
-          break;
-        case 1:
-          result = "center";
-          break;
-        case 2:
-          result = "right";
-          break;
-      }
-      return result;
-    },
-    configurable: true,
-    enumerable: true,
-    set: function(value) {
-      switch (value) {
-        case "right":
-        case 2:
-          _Q = 2;
-          break;
-        case "center":
-        case 1:
-          _Q = 1;
-          break;
-        case "left":
-        case 0:
-        default:
-          _Q = 0;
-      }
-    }
-  });
-} as { (): void; new (): FormObject & { page: number }; FieldNum?: number };
+    var _Q = null;
+    Object.defineProperty(this, "Q", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        if (_Q === null) {
+          return undefined;
+        }
+        return _Q;
+      },
+      set: function (value) {
+        if ([0, 1, 2].indexOf(value) !== -1) {
+          _Q = value;
+        } else {
+          throw new Error(
+            'Invalid value "' + value + '" for attribute Q supplied.',
+          );
+        }
+      },
+    });
 
-inherit(AcroFormField, AcroFormPDFObject);
+    /**
+     * (Optional; inheritable) A code specifying the form of quadding (justification) that shall be used in displaying the text:
+     * 'left', 'center', 'right'
+     *
+     * @name AcroFormField#textAlign
+     * @default 'left'
+     * @type {string}
+     */
+    Object.defineProperty(this, "textAlign", {
+      get: function () {
+        var result;
+        switch (_Q) {
+          case 0:
+          default:
+            result = "left";
+            break;
+          case 1:
+            result = "center";
+            break;
+          case 2:
+            result = "right";
+            break;
+        }
+        return result;
+      },
+      configurable: true,
+      enumerable: true,
+      set: function (value) {
+        switch (value) {
+          case "right":
+          case 2:
+            _Q = 2;
+            break;
+          case "center":
+          case 1:
+            _Q = 1;
+            break;
+          case "left":
+          case 0:
+          default:
+            _Q = 0;
+        }
+      },
+    });
+  }
+}
 
 /**
  * @class AcroFormChoiceField
  * @extends AcroFormField
  */
-var AcroFormChoiceField = function() {
-  AcroFormField.call(this);
-  // Field Type = Choice Field
-  this.FT = "/Ch";
-  // options
-  this.V = "()";
+class AcroFormChoiceField extends AcroFormField {
+  constructor() {
+    super();
+    // Field Type = Choice Field
+    this.FT = "/Ch";
+    // options
+    this.V = "()";
 
-  this.fontName = "zapfdingbats";
-  // Top Index
-  var _TI = 0;
+    this.fontName = "zapfdingbats";
+    // Top Index
+    var _TI = 0;
 
-  Object.defineProperty(this, "TI", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      return _TI;
-    },
-    set: function(value) {
-      _TI = value;
-    }
-  });
+    Object.defineProperty(this, "TI", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        return _TI;
+      },
+      set: function (value) {
+        _TI = value;
+      },
+    });
 
-  /**
-   * (Optional) For scrollable list boxes, the top index (the index in the Opt array of the first option visible in the list). Default value: 0.
-   *
-   * @name AcroFormChoiceField#topIndex
-   * @default 0
-   * @type {number}
-   */
-  Object.defineProperty(this, "topIndex", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _TI;
-    },
-    set: function(value) {
-      _TI = value;
-    }
-  });
+    /**
+     * (Optional) For scrollable list boxes, the top index (the index in the Opt array of the first option visible in the list). Default value: 0.
+     *
+     * @name AcroFormChoiceField#topIndex
+     * @default 0
+     * @type {number}
+     */
+    Object.defineProperty(this, "topIndex", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _TI;
+      },
+      set: function (value) {
+        _TI = value;
+      },
+    });
 
-  var _Opt = [];
-  Object.defineProperty(this, "Opt", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      return arrayToPdfArray(_Opt);
-    },
-    set: function(value) {
-      _Opt = pdfArrayToStringArray(value);
-    }
-  });
+    var _Opt = [];
+    Object.defineProperty(this, "Opt", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        return arrayToPdfArray(_Opt);
+      },
+      set: function (value) {
+        _Opt = pdfArrayToStringArray(value);
+      },
+    });
 
-  /**
-   * @memberof AcroFormChoiceField
-   * @name getOptions
-   * @function
-   * @instance
-   * @returns {array} array of Options
-   */
-  this.getOptions = function() {
-    return _Opt;
-  };
+    /**
+     * @memberof AcroFormChoiceField
+     * @name getOptions
+     * @function
+     * @instance
+     * @returns {array} array of Options
+     */
+    this.getOptions = function () {
+      return _Opt;
+    };
 
-  /**
-   * @memberof AcroFormChoiceField
-   * @name setOptions
-   * @function
-   * @instance
-   * @param {array} value
-   */
-  this.setOptions = function(value) {
-    _Opt = value;
-    if (this.sort) {
-      _Opt.sort();
-    }
-  };
-
-  /**
-   * @memberof AcroFormChoiceField
-   * @name addOption
-   * @function
-   * @instance
-   * @param {string} value
-   */
-  this.addOption = function(value) {
-    value = value || "";
-    value = value.toString();
-    _Opt.push(value);
-    if (this.sort) {
-      _Opt.sort();
-    }
-  };
-
-  /**
-   * @memberof AcroFormChoiceField
-   * @name removeOption
-   * @function
-   * @instance
-   * @param {string} value
-   * @param {boolean} allEntries (default: false)
-   */
-  this.removeOption = function(value, allEntries) {
-    allEntries = allEntries || false;
-    value = value || "";
-    value = value.toString();
-
-    while (_Opt.indexOf(value) !== -1) {
-      _Opt.splice(_Opt.indexOf(value), 1);
-      if (allEntries === false) {
-        break;
+    /**
+     * @memberof AcroFormChoiceField
+     * @name setOptions
+     * @function
+     * @instance
+     * @param {array} value
+     */
+    this.setOptions = function (value) {
+      _Opt = value;
+      if (this.sort) {
+        _Opt.sort();
       }
-    }
-  };
+    };
 
-  /**
-   * If set, the field is a combo box; if clear, the field is a list box.
-   *
-   * @name AcroFormChoiceField#combo
-   * @default false
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "combo", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 18));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 18);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 18);
+    /**
+     * @memberof AcroFormChoiceField
+     * @name addOption
+     * @function
+     * @instance
+     * @param {string} value
+     */
+    this.addOption = function (value) {
+      value = value || "";
+      value = value.toString();
+      _Opt.push(value);
+      if (this.sort) {
+        _Opt.sort();
       }
-    }
-  });
+    };
 
-  /**
-   * If set, the combo box shall include an editable text box as well as a drop-down list; if clear, it shall include only a drop-down list. This flag shall be used only if the Combo flag is set.
-   *
-   * @name AcroFormChoiceField#edit
-   * @default false
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "edit", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 19));
-    },
-    set: function(value) {
-      //PDF 32000-1:2008, page 444
-      if (this.combo === true) {
-        if (Boolean(value) === true) {
-          this.Ff = setBitForPdf(this.Ff, 19);
-        } else {
-          this.Ff = clearBitForPdf(this.Ff, 19);
+    /**
+     * @memberof AcroFormChoiceField
+     * @name removeOption
+     * @function
+     * @instance
+     * @param {string} value
+     * @param {boolean} allEntries (default: false)
+     */
+    this.removeOption = function (value, allEntries) {
+      allEntries = allEntries || false;
+      value = value || "";
+      value = value.toString();
+
+      while (_Opt.indexOf(value) !== -1) {
+        _Opt.splice(_Opt.indexOf(value), 1);
+        if (allEntries === false) {
+          break;
         }
       }
-    }
-  });
+    };
 
-  /**
-   * If set, the field’s option items shall be sorted alphabetically. This flag is intended for use by writers, not by readers. Conforming readers shall display the options in the order in which they occur in the Opt array (see Table 231).
-   *
-   * @name AcroFormChoiceField#sort
-   * @default false
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "sort", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 20));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 20);
-        _Opt.sort();
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 20);
-      }
-    }
-  });
+    /**
+     * If set, the field is a combo box; if clear, the field is a list box.
+     *
+     * @name AcroFormChoiceField#combo
+     * @default false
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "combo", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 18));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 18);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 18);
+        }
+      },
+    });
 
-  /**
-   * (PDF 1.4) If set, more than one of the field’s option items may be selected simultaneously; if clear, at most one item shall be selected
-   *
-   * @name AcroFormChoiceField#multiSelect
-   * @default false
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "multiSelect", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 22));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 22);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 22);
-      }
-    }
-  });
+    /**
+     * If set, the combo box shall include an editable text box as well as a drop-down list; if clear, it shall include only a drop-down list. This flag shall be used only if the Combo flag is set.
+     *
+     * @name AcroFormChoiceField#edit
+     * @default false
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "edit", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 19));
+      },
+      set: function (value) {
+        //PDF 32000-1:2008, page 444
+        if (this.combo === true) {
+          if (Boolean(value) === true) {
+            this.Ff = setBitForPdf(this.Ff, 19);
+          } else {
+            this.Ff = clearBitForPdf(this.Ff, 19);
+          }
+        }
+      },
+    });
 
-  /**
-   * (PDF 1.4) If set, text entered in the field shall not be spellchecked. This flag shall not be used unless the Combo and Edit flags are both set.
-   *
-   * @name AcroFormChoiceField#doNotSpellCheck
-   * @default false
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "doNotSpellCheck", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 23));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 23);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 23);
-      }
-    }
-  });
+    /**
+     * If set, the field’s option items shall be sorted alphabetically. This flag is intended for use by writers, not by readers. Conforming readers shall display the options in the order in which they occur in the Opt array (see Table 231).
+     *
+     * @name AcroFormChoiceField#sort
+     * @default false
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "sort", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 20));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 20);
+          _Opt.sort();
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 20);
+        }
+      },
+    });
 
-  /**
-   * (PDF 1.5) If set, the new value shall be committed as soon as a selection is made (commonly with the pointing device). In this case, supplying a value for a field involves three actions: selecting the field for fill-in, selecting a choice for the fill-in value, and leaving that field, which finalizes or “commits” the data choice and triggers any actions associated with the entry or changing of this data. If this flag is on, then processing does not wait for leaving the field action to occur, but immediately proceeds to the third step.
-   * This option enables applications to perform an action once a selection is made, without requiring the user to exit the field. If clear, the new value is not committed until the user exits the field.
-   *
-   * @name AcroFormChoiceField#commitOnSelChange
-   * @default false
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "commitOnSelChange", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 27));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 27);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 27);
-      }
-    }
-  });
+    /**
+     * (PDF 1.4) If set, more than one of the field’s option items may be selected simultaneously; if clear, at most one item shall be selected
+     *
+     * @name AcroFormChoiceField#multiSelect
+     * @default false
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "multiSelect", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 22));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 22);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 22);
+        }
+      },
+    });
 
-  this.hasAppearanceStream = false;
-} as FieldConstructor<import("jspdf").AcroFormChoiceField>;
-inherit(AcroFormChoiceField, AcroFormField);
+    /**
+     * (PDF 1.4) If set, text entered in the field shall not be spellchecked. This flag shall not be used unless the Combo and Edit flags are both set.
+     *
+     * @name AcroFormChoiceField#doNotSpellCheck
+     * @default false
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "doNotSpellCheck", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 23));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 23);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 23);
+        }
+      },
+    });
+
+    /**
+     * (PDF 1.5) If set, the new value shall be committed as soon as a selection is made (commonly with the pointing device). In this case, supplying a value for a field involves three actions: selecting the field for fill-in, selecting a choice for the fill-in value, and leaving that field, which finalizes or “commits” the data choice and triggers any actions associated with the entry or changing of this data. If this flag is on, then processing does not wait for leaving the field action to occur, but immediately proceeds to the third step.
+     * This option enables applications to perform an action once a selection is made, without requiring the user to exit the field. If clear, the new value is not committed until the user exits the field.
+     *
+     * @name AcroFormChoiceField#commitOnSelChange
+     * @default false
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "commitOnSelChange", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 27));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 27);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 27);
+        }
+      },
+    });
+
+    this.hasAppearanceStream = false;
+  }
+}
 
 /**
  * @class AcroFormListBox
  * @extends AcroFormChoiceField
  * @extends AcroFormField
  */
-var AcroFormListBox = function() {
-  AcroFormChoiceField.call(this);
-  this.fontName = "helvetica";
+class AcroFormListBox extends AcroFormChoiceField {
+  constructor() {
+    super();
+    this.fontName = "helvetica";
 
-  //PDF 32000-1:2008, page 444
-  this.combo = false;
-} as FieldConstructor<import("jspdf").AcroFormListBox>;
-inherit(AcroFormListBox, AcroFormChoiceField);
+    //PDF 32000-1:2008, page 444
+    this.combo = false;
+  }
+}
 
 /**
  * @class AcroFormComboBox
@@ -1950,11 +1941,12 @@ inherit(AcroFormListBox, AcroFormChoiceField);
  * @extends AcroFormChoiceField
  * @extends AcroFormField
  */
-var AcroFormComboBox = function() {
-  AcroFormListBox.call(this);
-  this.combo = true;
-} as FieldConstructor<import("jspdf").AcroFormComboBox>;
-inherit(AcroFormComboBox, AcroFormListBox);
+class AcroFormComboBox extends AcroFormListBox {
+  constructor() {
+    super();
+    this.combo = true;
+  }
+}
 
 /**
  * @class AcroFormEditBox
@@ -1963,225 +1955,259 @@ inherit(AcroFormComboBox, AcroFormListBox);
  * @extends AcroFormChoiceField
  * @extends AcroFormField
  */
-var AcroFormEditBox = function() {
-  AcroFormComboBox.call(this);
-  this.edit = true;
-} as FieldConstructor<import("jspdf").AcroFormEditBox>;
-inherit(AcroFormEditBox, AcroFormComboBox);
+class AcroFormEditBox extends AcroFormComboBox {
+  constructor() {
+    super();
+    this.edit = true;
+  }
+}
 
 /**
  * @class AcroFormButton
  * @extends AcroFormField
  */
-var AcroFormButton = function() {
-  AcroFormField.call(this);
-  this.FT = "/Btn";
+class AcroFormButton extends AcroFormField {
+  constructor() {
+    super();
+    this.FT = "/Btn";
 
-  /**
-   * (Radio buttons only) If set, exactly one radio button shall be selected at all times; selecting the currently selected button has no effect. If clear, clicking the selected button deselects it, leaving no button selected.
-   *
-   * @name AcroFormButton#noToggleToOff
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "noToggleToOff", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 15));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 15);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 15);
-      }
-    }
-  });
-
-  /**
-   * If set, the field is a set of radio buttons; if clear, the field is a checkbox. This flag may be set only if the Pushbutton flag is clear.
-   *
-   * @name AcroFormButton#radio
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "radio", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 16));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 16);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 16);
-      }
-    }
-  });
-
-  /**
-   * If set, the field is a pushbutton that does not retain a permanent value.
-   *
-   * @name AcroFormButton#pushButton
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "pushButton", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 17));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 17);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 17);
-      }
-    }
-  });
-
-  /**
-   * (PDF 1.5) If set, a group of radio buttons within a radio button field that use the same value for the on state will turn on and off in unison; that is if one is checked, they are all checked. If clear, the buttons are mutually exclusive (the same behavior as HTML radio buttons).
-   *
-   * @name AcroFormButton#radioIsUnison
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "radioIsUnison", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 26));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 26);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 26);
-      }
-    }
-  });
-
-  var _MK: { CA?: string } = {};
-  Object.defineProperty(this, "MK", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      if (Object.keys(_MK).length !== 0) {
-        var result = [];
-        result.push("<<");
-        var key;
-        for (key in _MK) {
-          result.push("/" + key + " (" + pdfEscape(_MK[key]) + ")");
+    /**
+     * (Radio buttons only) If set, exactly one radio button shall be selected at all times; selecting the currently selected button has no effect. If clear, clicking the selected button deselects it, leaving no button selected.
+     *
+     * @name AcroFormButton#noToggleToOff
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "noToggleToOff", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 15));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 15);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 15);
         }
-        result.push(">>");
-        return result.join("\n");
-      }
-      return undefined;
-    },
-    set: function(value) {
-      if (typeof value === "object") {
-        _MK = value;
-      }
-    }
-  });
+      },
+    });
 
-  /**
-   * From the PDF reference:
-   * (Optional, button fields only) The widget annotation's normal caption which shall be displayed when it is not interacting with the user.
-   * Unlike the remaining entries listed in this Table which apply only to widget annotations associated with pushbutton fields (see Pushbuttons in 12.7.4.2, "Button Fields"), the CA entry may be used with any type of button field, including check boxes (see Check Boxes in 12.7.4.2, "Button Fields") and radio buttons (Radio Buttons in 12.7.4.2, "Button Fields").
-   *
-   * - '8' = Cross,
-   * - 'l' =  Circle,
-   * - '' = nothing
-   * @name AcroFormButton#caption
-   * @type {string}
-   */
-  Object.defineProperty(this, "caption", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _MK.CA || "";
-    },
-    set: function(value) {
-      if (typeof value === "string") {
-        _MK.CA = value;
-      }
-    }
-  });
+    /**
+     * If set, the field is a set of radio buttons; if clear, the field is a checkbox. This flag may be set only if the Pushbutton flag is clear.
+     *
+     * @name AcroFormButton#radio
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "radio", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 16));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 16);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 16);
+        }
+      },
+    });
 
-  var _AS;
-  Object.defineProperty(this, "AS", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      return _AS;
-    },
-    set: function(value) {
-      var name = value === undefined || value === null ? "" : value.toString();
-      if (name.slice(0, 1) === "/") {
-        name = name.slice(1);
-      }
-      _AS = "/" + pdfEscapeName(name);
-    }
-  });
+    /**
+     * If set, the field is a pushbutton that does not retain a permanent value.
+     *
+     * @name AcroFormButton#pushButton
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "pushButton", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 17));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 17);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 17);
+        }
+      },
+    });
 
-  /**
-   * (Required if the appearance dictionary AP contains one or more subdictionaries; PDF 1.2) The annotation's appearance state, which selects the applicable appearance stream from an appearance subdictionary (see Section 12.5.5, "Appearance Streams")
-   *
-   * @name AcroFormButton#appearanceState
-   * @type {any}
-   */
-  Object.defineProperty(this, "appearanceState", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _AS.slice(1);
-    },
-    set: function(value) {
-      _AS = "/" + pdfEscapeName(value);
-    }
-  });
-} as FieldConstructor<import("jspdf").AcroFormButton>;
-inherit(AcroFormButton, AcroFormField);
+    /**
+     * (PDF 1.5) If set, a group of radio buttons within a radio button field that use the same value for the on state will turn on and off in unison; that is if one is checked, they are all checked. If clear, the buttons are mutually exclusive (the same behavior as HTML radio buttons).
+     *
+     * @name AcroFormButton#radioIsUnison
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "radioIsUnison", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 26));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 26);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 26);
+        }
+      },
+    });
+
+    var _MK: { CA?: string } = {};
+    Object.defineProperty(this, "MK", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        if (Object.keys(_MK).length !== 0) {
+          var result = [];
+          result.push("<<");
+          var key;
+          for (key in _MK) {
+            result.push("/" + key + " (" + pdfEscape(_MK[key]) + ")");
+          }
+          result.push(">>");
+          return result.join("\n");
+        }
+        return undefined;
+      },
+      set: function (value) {
+        if (typeof value === "object") {
+          _MK = value;
+        }
+      },
+    });
+
+    /**
+     * From the PDF reference:
+     * (Optional, button fields only) The widget annotation's normal caption which shall be displayed when it is not interacting with the user.
+     * Unlike the remaining entries listed in this Table which apply only to widget annotations associated with pushbutton fields (see Pushbuttons in 12.7.4.2, "Button Fields"), the CA entry may be used with any type of button field, including check boxes (see Check Boxes in 12.7.4.2, "Button Fields") and radio buttons (Radio Buttons in 12.7.4.2, "Button Fields").
+     *
+     * - '8' = Cross,
+     * - 'l' =  Circle,
+     * - '' = nothing
+     * @name AcroFormButton#caption
+     * @type {string}
+     */
+    Object.defineProperty(this, "caption", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _MK.CA || "";
+      },
+      set: function (value) {
+        if (typeof value === "string") {
+          _MK.CA = value;
+        }
+      },
+    });
+
+    var _AS;
+    Object.defineProperty(this, "AS", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        return _AS;
+      },
+      set: function (value) {
+        var name =
+          value === undefined || value === null ? "" : value.toString();
+        if (name.slice(0, 1) === "/") {
+          name = name.slice(1);
+        }
+        _AS = "/" + pdfEscapeName(name);
+      },
+    });
+
+    /**
+     * (Required if the appearance dictionary AP contains one or more subdictionaries; PDF 1.2) The annotation's appearance state, which selects the applicable appearance stream from an appearance subdictionary (see Section 12.5.5, "Appearance Streams")
+     *
+     * @name AcroFormButton#appearanceState
+     * @type {any}
+     */
+    Object.defineProperty(this, "appearanceState", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _AS.slice(1);
+      },
+      set: function (value) {
+        _AS = "/" + pdfEscapeName(value);
+      },
+    });
+  }
+}
 
 /**
  * @class AcroFormPushButton
  * @extends AcroFormButton
  * @extends AcroFormField
  */
-var AcroFormPushButton = function() {
-  AcroFormButton.call(this);
-  this.pushButton = true;
-} as FieldConstructor<import("jspdf").AcroFormPushButton>;
-inherit(AcroFormPushButton, AcroFormButton);
+class AcroFormPushButton extends AcroFormButton {
+  constructor() {
+    super();
+    this.pushButton = true;
+  }
+}
 
 /**
  * @class AcroFormRadioButton
  * @extends AcroFormButton
  * @extends AcroFormField
  */
-var AcroFormRadioButton = function() {
-  AcroFormButton.call(this);
-  this.radio = true;
-  this.pushButton = false;
+class AcroFormRadioButton extends AcroFormButton {
+  constructor() {
+    super();
+    this.radio = true;
+    this.pushButton = false;
 
-  var _Kids = [];
-  Object.defineProperty(this, "Kids", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      return _Kids;
-    },
-    set: function(value) {
-      if (typeof value !== "undefined") {
-        _Kids = value;
-      } else {
-        _Kids = [];
+    var _Kids = [];
+    Object.defineProperty(this, "Kids", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        return _Kids;
+      },
+      set: function (value) {
+        if (typeof value !== "undefined") {
+          _Kids = value;
+        } else {
+          _Kids = [];
+        }
+      },
+    });
+  }
+  setAppearance(appearance) {
+    if (!("createAppearanceStream" in appearance && "getCA" in appearance)) {
+      throw new Error(
+        "Couldn't assign Appearance to RadioButton. Appearance was Invalid!",
+      );
+    }
+    for (var objId in this.Kids) {
+      if (this.Kids.hasOwnProperty(objId)) {
+        var child = this.Kids[objId];
+        child.appearanceStreamContent = appearance.createAppearanceStream(
+          child.optionName,
+        );
+        child.caption = appearance.getCA();
       }
     }
-  });
-} as FieldConstructor<import("jspdf").AcroFormRadioButton>;
-inherit(AcroFormRadioButton, AcroFormButton);
+  }
+
+  createOption(name) {
+    // Create new Child for RadioGroup
+    var child = new AcroFormChildClass();
+    child.Parent = this;
+    child.optionName = name;
+    // Add to Parent
+    this.Kids.push(child);
+
+    addField.call(this.scope, child);
+
+    return child;
+  }
+}
 
 /**
  * The Child class of a RadioButton (the radioGroup) -> The single Buttons
@@ -2190,399 +2216,378 @@ inherit(AcroFormRadioButton, AcroFormButton);
  * @extends AcroFormField
  * @ignore
  */
-var AcroFormChildClass = function() {
-  AcroFormField.call(this);
+class AcroFormChildClass extends AcroFormField {
+  constructor() {
+    super();
 
-  var _parent;
-  Object.defineProperty(this, "Parent", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      return _parent;
-    },
-    set: function(value) {
-      _parent = value;
-    }
-  });
+    var _parent;
+    Object.defineProperty(this, "Parent", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        return _parent;
+      },
+      set: function (value) {
+        _parent = value;
+      },
+    });
 
-  var _optionName;
-  Object.defineProperty(this, "optionName", {
-    enumerable: false,
-    configurable: true,
-    get: function() {
-      return _optionName;
-    },
-    set: function(value) {
-      _optionName = value;
-    }
-  });
+    var _optionName;
+    Object.defineProperty(this, "optionName", {
+      enumerable: false,
+      configurable: true,
+      get: function () {
+        return _optionName;
+      },
+      set: function (value) {
+        _optionName = value;
+      },
+    });
 
-  var _MK: { CA?: string } = {};
-  Object.defineProperty(this, "MK", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      var result = [];
-      result.push("<<");
-      var key;
-      for (key in _MK) {
-        result.push("/" + key + " (" + pdfEscape(_MK[key]) + ")");
-      }
-      result.push(">>");
-      return result.join("\n");
-    },
-    set: function(value) {
-      if (typeof value === "object") {
-        _MK = value;
-      }
-    }
-  });
+    var _MK: { CA?: string } = {};
+    Object.defineProperty(this, "MK", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        var result = [];
+        result.push("<<");
+        var key;
+        for (key in _MK) {
+          result.push("/" + key + " (" + pdfEscape(_MK[key]) + ")");
+        }
+        result.push(">>");
+        return result.join("\n");
+      },
+      set: function (value) {
+        if (typeof value === "object") {
+          _MK = value;
+        }
+      },
+    });
 
-  /**
-   * From the PDF reference:
-   * (Optional, button fields only) The widget annotation's normal caption which shall be displayed when it is not interacting with the user.
-   * Unlike the remaining entries listed in this Table which apply only to widget annotations associated with pushbutton fields (see Pushbuttons in 12.7.4.2, "Button Fields"), the CA entry may be used with any type of button field, including check boxes (see Check Boxes in 12.7.4.2, "Button Fields") and radio buttons (Radio Buttons in 12.7.4.2, "Button Fields").
-   *
-   * - '8' = Cross,
-   * - 'l' =  Circle,
-   * - '' = nothing
-   * @name AcroFormButton#caption
-   * @type {string}
-   */
-  Object.defineProperty(this, "caption", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _MK.CA || "";
-    },
-    set: function(value) {
-      if (typeof value === "string") {
-        _MK.CA = value;
-      }
-    }
-  });
+    /**
+     * From the PDF reference:
+     * (Optional, button fields only) The widget annotation's normal caption which shall be displayed when it is not interacting with the user.
+     * Unlike the remaining entries listed in this Table which apply only to widget annotations associated with pushbutton fields (see Pushbuttons in 12.7.4.2, "Button Fields"), the CA entry may be used with any type of button field, including check boxes (see Check Boxes in 12.7.4.2, "Button Fields") and radio buttons (Radio Buttons in 12.7.4.2, "Button Fields").
+     *
+     * - '8' = Cross,
+     * - 'l' =  Circle,
+     * - '' = nothing
+     * @name AcroFormButton#caption
+     * @type {string}
+     */
+    Object.defineProperty(this, "caption", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _MK.CA || "";
+      },
+      set: function (value) {
+        if (typeof value === "string") {
+          _MK.CA = value;
+        }
+      },
+    });
 
-  var _AS;
-  Object.defineProperty(this, "AS", {
-    enumerable: false,
-    configurable: false,
-    get: function() {
-      return _AS;
-    },
-    set: function(value) {
-      var name = value === undefined || value === null ? "" : value.toString();
-      if (name.slice(0, 1) === "/") {
-        name = name.slice(1);
-      }
-      _AS = "/" + pdfEscapeName(name);
-    }
-  });
+    var _AS;
+    Object.defineProperty(this, "AS", {
+      enumerable: false,
+      configurable: false,
+      get: function () {
+        return _AS;
+      },
+      set: function (value) {
+        var name =
+          value === undefined || value === null ? "" : value.toString();
+        if (name.slice(0, 1) === "/") {
+          name = name.slice(1);
+        }
+        _AS = "/" + pdfEscapeName(name);
+      },
+    });
 
-  /**
-   * (Required if the appearance dictionary AP contains one or more subdictionaries; PDF 1.2) The annotation's appearance state, which selects the applicable appearance stream from an appearance subdictionary (see Section 12.5.5, "Appearance Streams")
-   *
-   * @name AcroFormButton#appearanceState
-   * @type {any}
-   */
-  Object.defineProperty(this, "appearanceState", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _AS.slice(1);
-    },
-    set: function(value) {
-      var name = value === undefined || value === null ? "" : value.toString();
-      if (name.slice(0, 1) === "/") {
-        name = name.slice(1);
-      }
-      _AS = "/" + pdfEscapeName(name);
-    }
-  });
-  this.caption = "l";
-  this.appearanceState = "Off";
-  // todo: set AppearanceType as variable that can be set from the
-  // outside...
-  this._AppearanceType = AcroFormAppearance.RadioButton.Circle;
-  // The Default appearanceType is the Circle
-  this.appearanceStreamContent = this._AppearanceType.createAppearanceStream(
-    this.optionName
-  );
-};
-inherit(AcroFormChildClass, AcroFormField);
-
-AcroFormRadioButton.prototype.setAppearance = function(appearance) {
-  if (!("createAppearanceStream" in appearance && "getCA" in appearance)) {
-    throw new Error(
-      "Couldn't assign Appearance to RadioButton. Appearance was Invalid!"
+    /**
+     * (Required if the appearance dictionary AP contains one or more subdictionaries; PDF 1.2) The annotation's appearance state, which selects the applicable appearance stream from an appearance subdictionary (see Section 12.5.5, "Appearance Streams")
+     *
+     * @name AcroFormButton#appearanceState
+     * @type {any}
+     */
+    Object.defineProperty(this, "appearanceState", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _AS.slice(1);
+      },
+      set: function (value) {
+        var name =
+          value === undefined || value === null ? "" : value.toString();
+        if (name.slice(0, 1) === "/") {
+          name = name.slice(1);
+        }
+        _AS = "/" + pdfEscapeName(name);
+      },
+    });
+    this.caption = "l";
+    this.appearanceState = "Off";
+    // todo: set AppearanceType as variable that can be set from the
+    // outside...
+    this._AppearanceType = AcroFormAppearance.RadioButton.Circle;
+    // The Default appearanceType is the Circle
+    this.appearanceStreamContent = this._AppearanceType.createAppearanceStream(
+      this.optionName,
     );
   }
-  for (var objId in this.Kids) {
-    if (this.Kids.hasOwnProperty(objId)) {
-      var child = this.Kids[objId];
-      child.appearanceStreamContent = appearance.createAppearanceStream(
-        child.optionName
-      );
-      child.caption = appearance.getCA();
-    }
-  }
-};
-
-AcroFormRadioButton.prototype.createOption = function(name) {
-  // Create new Child for RadioGroup
-  var child = new AcroFormChildClass();
-  child.Parent = this;
-  child.optionName = name;
-  // Add to Parent
-  this.Kids.push(child);
-
-  addField.call(this.scope, child);
-
-  return child;
-};
+}
 
 /**
  * @class AcroFormCheckBox
  * @extends AcroFormButton
  * @extends AcroFormField
  */
-var AcroFormCheckBox = function() {
-  AcroFormButton.call(this);
+class AcroFormCheckBox extends AcroFormButton {
+  constructor() {
+    super();
 
-  this.fontName = "zapfdingbats";
-  this.caption = "3";
-  this.appearanceState = "On";
-  this.value = "On";
-  this.textAlign = "center";
-  this.appearanceStreamContent = AcroFormAppearance.CheckBox.createAppearanceStream();
-} as FieldConstructor<import("jspdf").AcroFormCheckBox>;
-inherit(AcroFormCheckBox, AcroFormButton);
+    this.fontName = "zapfdingbats";
+    this.caption = "3";
+    this.appearanceState = "On";
+    this.value = "On";
+    this.textAlign = "center";
+    this.appearanceStreamContent =
+      AcroFormAppearance.CheckBox.createAppearanceStream();
+  }
+}
 
 /**
  * @class AcroFormTextField
  * @extends AcroFormField
  */
-var AcroFormTextField = function() {
-  AcroFormField.call(this);
-  this.FT = "/Tx";
+class AcroFormTextField extends AcroFormField {
+  constructor() {
+    super();
+    this.FT = "/Tx";
 
-  /**
-   * If set, the field may contain multiple lines of text; if clear, the field’s text shall be restricted to a single line.
-   *
-   * @name AcroFormTextField#multiline
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "multiline", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 13));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 13);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 13);
-      }
-    }
-  });
+    /**
+     * If set, the field may contain multiple lines of text; if clear, the field’s text shall be restricted to a single line.
+     *
+     * @name AcroFormTextField#multiline
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "multiline", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 13));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 13);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 13);
+        }
+      },
+    });
 
-  /**
-   * (PDF 1.4) If set, the text entered in the field represents the pathname of a file whose contents shall be submitted as the value of the field.
-   *
-   * @name AcroFormTextField#fileSelect
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "fileSelect", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 21));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 21);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 21);
-      }
-    }
-  });
+    /**
+     * (PDF 1.4) If set, the text entered in the field represents the pathname of a file whose contents shall be submitted as the value of the field.
+     *
+     * @name AcroFormTextField#fileSelect
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "fileSelect", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 21));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 21);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 21);
+        }
+      },
+    });
 
-  /**
-   * (PDF 1.4) If set, text entered in the field shall not be spell-checked.
-   *
-   * @name AcroFormTextField#doNotSpellCheck
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "doNotSpellCheck", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 23));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 23);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 23);
-      }
-    }
-  });
+    /**
+     * (PDF 1.4) If set, text entered in the field shall not be spell-checked.
+     *
+     * @name AcroFormTextField#doNotSpellCheck
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "doNotSpellCheck", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 23));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 23);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 23);
+        }
+      },
+    });
 
-  /**
-   * (PDF 1.4) If set, the field shall not scroll (horizontally for single-line fields, vertically for multiple-line fields) to accommodate more text than fits within its annotation rectangle. Once the field is full, no further text shall be accepted for interactive form filling; for noninteractive form filling, the filler should take care not to add more character than will visibly fit in the defined area.
-   *
-   * @name AcroFormTextField#doNotScroll
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "doNotScroll", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 24));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 24);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 24);
-      }
-    }
-  });
+    /**
+     * (PDF 1.4) If set, the field shall not scroll (horizontally for single-line fields, vertically for multiple-line fields) to accommodate more text than fits within its annotation rectangle. Once the field is full, no further text shall be accepted for interactive form filling; for noninteractive form filling, the filler should take care not to add more character than will visibly fit in the defined area.
+     *
+     * @name AcroFormTextField#doNotScroll
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "doNotScroll", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 24));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 24);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 24);
+        }
+      },
+    });
 
-  /**
-   * (PDF 1.5) May be set only if the MaxLen entry is present in the text field dictionary (see Table 229) and if the Multiline, Password, and FileSelect flags are clear. If set, the field shall be automatically divided into as many equally spaced positions, or combs, as the value of MaxLen, and the text is laid out into those combs.
-   *
-   * @name AcroFormTextField#comb
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "comb", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 25));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 25);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 25);
-      }
-    }
-  });
+    /**
+     * (PDF 1.5) May be set only if the MaxLen entry is present in the text field dictionary (see Table 229) and if the Multiline, Password, and FileSelect flags are clear. If set, the field shall be automatically divided into as many equally spaced positions, or combs, as the value of MaxLen, and the text is laid out into those combs.
+     *
+     * @name AcroFormTextField#comb
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "comb", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 25));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 25);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 25);
+        }
+      },
+    });
 
-  /**
-   * (PDF 1.5) If set, the value of this field shall be a rich text string (see 12.7.3.4, “Rich Text Strings”). If the field has a value, the RV entry of the field dictionary (Table 222) shall specify the rich text string.
-   *
-   * @name AcroFormTextField#richText
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "richText", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 26));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 26);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 26);
-      }
-    }
-  });
+    /**
+     * (PDF 1.5) If set, the value of this field shall be a rich text string (see 12.7.3.4, “Rich Text Strings”). If the field has a value, the RV entry of the field dictionary (Table 222) shall specify the rich text string.
+     *
+     * @name AcroFormTextField#richText
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "richText", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 26));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 26);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 26);
+        }
+      },
+    });
 
-  var _MaxLen = null;
-  Object.defineProperty(this, "MaxLen", {
-    enumerable: true,
-    configurable: false,
-    get: function() {
-      return _MaxLen;
-    },
-    set: function(value) {
-      _MaxLen = value;
-    }
-  });
-
-  /**
-   * (Optional; inheritable) The maximum length of the field’s text, in characters.
-   *
-   * @name AcroFormTextField#maxLength
-   * @type {number}
-   */
-  Object.defineProperty(this, "maxLength", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return _MaxLen;
-    },
-    set: function(value) {
-      if (Number.isInteger(value)) {
+    var _MaxLen = null;
+    Object.defineProperty(this, "MaxLen", {
+      enumerable: true,
+      configurable: false,
+      get: function () {
+        return _MaxLen;
+      },
+      set: function (value) {
         _MaxLen = value;
-      }
-    }
-  });
+      },
+    });
 
-  Object.defineProperty(this, "hasAppearanceStream", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return this.V || this.DV;
-    }
-  });
-} as FieldConstructor<import("jspdf").AcroFormTextField>;
-inherit(AcroFormTextField, AcroFormField);
+    /**
+     * (Optional; inheritable) The maximum length of the field’s text, in characters.
+     *
+     * @name AcroFormTextField#maxLength
+     * @type {number}
+     */
+    Object.defineProperty(this, "maxLength", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return _MaxLen;
+      },
+      set: function (value) {
+        if (Number.isInteger(value)) {
+          _MaxLen = value;
+        }
+      },
+    });
+
+    Object.defineProperty(this, "hasAppearanceStream", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return this.V || this.DV;
+      },
+    });
+  }
+}
 
 /**
  * @class AcroFormPasswordField
  * @extends AcroFormTextField
  * @extends AcroFormField
  */
-var AcroFormPasswordField = function() {
-  AcroFormTextField.call(this);
+class AcroFormPasswordField extends AcroFormTextField {
+  constructor() {
+    super();
 
-  /**
-   * If set, the field is intended for entering a secure password that should not be echoed visibly to the screen. Characters typed from the keyboard shall instead be echoed in some unreadable form, such as asterisks or bullet characters.
-   * NOTE To protect password confidentiality, readers should never store the value of the text field in the PDF file if this flag is set.
-   *
-   * @name AcroFormTextField#password
-   * @type {boolean}
-   */
-  Object.defineProperty(this, "password", {
-    enumerable: true,
-    configurable: true,
-    get: function() {
-      return Boolean(getBitForPdf(this.Ff, 14));
-    },
-    set: function(value) {
-      if (Boolean(value) === true) {
-        this.Ff = setBitForPdf(this.Ff, 14);
-      } else {
-        this.Ff = clearBitForPdf(this.Ff, 14);
-      }
-    }
-  });
-  this.password = true;
-} as FieldConstructor<import("jspdf").AcroFormPasswordField>;
-inherit(AcroFormPasswordField, AcroFormTextField);
+    /**
+     * If set, the field is intended for entering a secure password that should not be echoed visibly to the screen. Characters typed from the keyboard shall instead be echoed in some unreadable form, such as asterisks or bullet characters.
+     * NOTE To protect password confidentiality, readers should never store the value of the text field in the PDF file if this flag is set.
+     *
+     * @name AcroFormTextField#password
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "password", {
+      enumerable: true,
+      configurable: true,
+      get: function () {
+        return Boolean(getBitForPdf(this.Ff, 14));
+      },
+      set: function (value) {
+        if (Boolean(value) === true) {
+          this.Ff = setBitForPdf(this.Ff, 14);
+        } else {
+          this.Ff = clearBitForPdf(this.Ff, 14);
+        }
+      },
+    });
+    this.password = true;
+  }
+}
 
 // Contains Methods for creating standard appearances
 var AcroFormAppearance = {
   internal: {
     Bezier_C: 0.551915024494,
     calculateCross,
-    getWidth: formObject => typeof formObject === "object" ? scale(formObject.Rect[2]) : 0,
-    getHeight: formObject => typeof formObject === "object" ? scale(formObject.Rect[3]) : 0
+    getWidth: (formObject) =>
+      typeof formObject === "object" ? scale(formObject.Rect[2]) : 0,
+    getHeight: (formObject) =>
+      typeof formObject === "object" ? scale(formObject.Rect[3]) : 0,
   },
   CheckBox: {
-    createAppearanceStream: function() {
+    createAppearanceStream: function () {
       var appearance = {
         N: {
-          On: AcroFormAppearance.CheckBox.YesNormal
+          On: AcroFormAppearance.CheckBox.YesNormal,
         },
         D: {
           On: AcroFormAppearance.CheckBox.YesPushDown,
-          Off: AcroFormAppearance.CheckBox.OffPushDown
-        }
+          Off: AcroFormAppearance.CheckBox.OffPushDown,
+        },
       };
 
       return appearance;
@@ -2592,16 +2597,16 @@ var AcroFormAppearance = {
      *
      * @returns {AcroFormXObject}
      */
-    YesPushDown: function(formObject) {
+    YesPushDown: function (formObject) {
       var xobj = createFormXObject(formObject);
       xobj.scope = formObject.scope;
       var stream = [];
       var fontKey = formObject.scope.internal.getFont(
         formObject.fontName,
-        formObject.fontStyle
+        formObject.fontStyle,
       ).id;
       var encodedColor = formObject.scope.__private__.encodeColorString(
-        formObject.color
+        formObject.color,
       );
       var calcRes = calculateX(formObject, formObject.caption);
       stream.push("0.749023 g");
@@ -2610,14 +2615,14 @@ var AcroFormAppearance = {
           f2(AcroFormAppearance.internal.getWidth(formObject)) +
           " " +
           f2(AcroFormAppearance.internal.getHeight(formObject)) +
-          " re"
+          " re",
       );
       stream.push("f");
       stream.push("BMC");
       stream.push("q");
       stream.push("0 0 1 rg");
       stream.push(
-        "/" + fontKey + " " + f2(calcRes.fontSize) + " Tf " + encodedColor
+        "/" + fontKey + " " + f2(calcRes.fontSize) + " Tf " + encodedColor,
       );
       stream.push("BT");
       stream.push(calcRes.text);
@@ -2628,15 +2633,15 @@ var AcroFormAppearance = {
       return xobj;
     },
 
-    YesNormal: function(formObject) {
+    YesNormal: function (formObject) {
       var xobj = createFormXObject(formObject);
       xobj.scope = formObject.scope;
       var fontKey = formObject.scope.internal.getFont(
         formObject.fontName,
-        formObject.fontStyle
+        formObject.fontStyle,
       ).id;
       var encodedColor = formObject.scope.__private__.encodeColorString(
-        formObject.color
+        formObject.color,
       );
       var stream = [];
       var height = AcroFormAppearance.internal.getHeight(formObject);
@@ -2653,7 +2658,7 @@ var AcroFormAppearance = {
       stream.push("0 g");
       stream.push("BT");
       stream.push(
-        "/" + fontKey + " " + f2(calcRes.fontSize) + " Tf " + encodedColor
+        "/" + fontKey + " " + f2(calcRes.fontSize) + " Tf " + encodedColor,
       );
       stream.push(calcRes.text);
       stream.push("ET");
@@ -2667,7 +2672,7 @@ var AcroFormAppearance = {
      *
      * @returns {AcroFormXObject}
      */
-    OffPushDown: function(formObject) {
+    OffPushDown: function (formObject) {
       var xobj = createFormXObject(formObject);
       xobj.scope = formObject.scope;
       var stream = [];
@@ -2677,22 +2682,22 @@ var AcroFormAppearance = {
           f2(AcroFormAppearance.internal.getWidth(formObject)) +
           " " +
           f2(AcroFormAppearance.internal.getHeight(formObject)) +
-          " re"
+          " re",
       );
       stream.push("f");
       xobj.stream = streamBytes(stream);
       return xobj;
-    }
+    },
   },
 
   RadioButton: {
     Circle: {
-      createAppearanceStream: function(name) {
+      createAppearanceStream: function (name) {
         var appearanceStreamContent = {
           D: {
-            Off: AcroFormAppearance.RadioButton.Circle.OffPushDown
+            Off: AcroFormAppearance.RadioButton.Circle.OffPushDown,
           },
-          N: {}
+          N: {},
         };
         appearanceStreamContent.N[name] =
           AcroFormAppearance.RadioButton.Circle.YesNormal;
@@ -2700,11 +2705,11 @@ var AcroFormAppearance = {
           AcroFormAppearance.RadioButton.Circle.YesPushDown;
         return appearanceStreamContent;
       },
-      getCA: function() {
+      getCA: function () {
         return "l";
       },
 
-      YesNormal: function(formObject) {
+      YesNormal: function (formObject) {
         var xobj = createFormXObject(formObject);
         xobj.scope = formObject.scope;
         var stream = [];
@@ -2727,7 +2732,7 @@ var AcroFormAppearance = {
             f5(AcroFormAppearance.internal.getWidth(formObject) / 2) +
             " " +
             f5(AcroFormAppearance.internal.getHeight(formObject) / 2) +
-            " cm"
+            " cm",
         );
         stream.push(DotRadius + " 0 m");
         stream.push(
@@ -2740,7 +2745,7 @@ var AcroFormAppearance = {
             DotRadius +
             " 0 " +
             DotRadius +
-            " c"
+            " c",
         );
         stream.push(
           "-" +
@@ -2753,7 +2758,7 @@ var AcroFormAppearance = {
             DotRadiusBezier +
             " -" +
             DotRadius +
-            " 0 c"
+            " 0 c",
         );
         stream.push(
           "-" +
@@ -2766,7 +2771,7 @@ var AcroFormAppearance = {
             DotRadius +
             " 0 -" +
             DotRadius +
-            " c"
+            " c",
         );
         stream.push(
           DotRadiusBezier +
@@ -2778,14 +2783,14 @@ var AcroFormAppearance = {
             DotRadiusBezier +
             " " +
             DotRadius +
-            " 0 c"
+            " 0 c",
         );
         stream.push("f");
         stream.push("Q");
         xobj.stream = streamBytes(stream);
         return xobj;
       },
-      YesPushDown: function(formObject) {
+      YesPushDown: function (formObject) {
         var xobj = createFormXObject(formObject);
         xobj.scope = formObject.scope;
         var stream = [];
@@ -2801,7 +2806,7 @@ var AcroFormAppearance = {
         var k = Number((DotRadius * 2).toFixed(5));
         var kc = Number((k * AcroFormAppearance.internal.Bezier_C).toFixed(5));
         var dc = Number(
-          (DotRadius * AcroFormAppearance.internal.Bezier_C).toFixed(5)
+          (DotRadius * AcroFormAppearance.internal.Bezier_C).toFixed(5),
         );
 
         stream.push("0.749023 g");
@@ -2811,15 +2816,15 @@ var AcroFormAppearance = {
             f5(AcroFormAppearance.internal.getWidth(formObject) / 2) +
             " " +
             f5(AcroFormAppearance.internal.getHeight(formObject) / 2) +
-            " cm"
+            " cm",
         );
         stream.push(k + " 0 m");
         stream.push(k + " " + kc + " " + kc + " " + k + " 0 " + k + " c");
         stream.push(
-          "-" + kc + " " + k + " -" + k + " " + kc + " -" + k + " 0 c"
+          "-" + kc + " " + k + " -" + k + " " + kc + " -" + k + " 0 c",
         );
         stream.push(
-          "-" + k + " -" + kc + " -" + kc + " -" + k + " 0 -" + k + " c"
+          "-" + k + " -" + kc + " -" + kc + " -" + k + " 0 -" + k + " c",
         );
         stream.push(kc + " -" + k + " " + k + " -" + kc + " " + k + " 0 c");
         stream.push("f");
@@ -2831,7 +2836,7 @@ var AcroFormAppearance = {
             f5(AcroFormAppearance.internal.getWidth(formObject) / 2) +
             " " +
             f5(AcroFormAppearance.internal.getHeight(formObject) / 2) +
-            " cm"
+            " cm",
         );
         stream.push(DotRadius + " 0 m");
         stream.push(
@@ -2845,7 +2850,7 @@ var AcroFormAppearance = {
             DotRadius +
             " 0 " +
             DotRadius +
-            " c"
+            " c",
         );
         stream.push(
           "-" +
@@ -2858,7 +2863,7 @@ var AcroFormAppearance = {
             dc +
             " -" +
             DotRadius +
-            " 0 c"
+            " 0 c",
         );
         stream.push(
           "-" +
@@ -2871,7 +2876,7 @@ var AcroFormAppearance = {
             DotRadius +
             " 0 -" +
             DotRadius +
-            " c"
+            " c",
         );
         stream.push(
           dc +
@@ -2883,14 +2888,14 @@ var AcroFormAppearance = {
             dc +
             " " +
             DotRadius +
-            " 0 c"
+            " 0 c",
         );
         stream.push("f");
         stream.push("Q");
         xobj.stream = streamBytes(stream);
         return xobj;
       },
-      OffPushDown: function(formObject) {
+      OffPushDown: function (formObject) {
         var xobj = createFormXObject(formObject);
         xobj.scope = formObject.scope;
         var stream = [];
@@ -2913,22 +2918,22 @@ var AcroFormAppearance = {
             f5(AcroFormAppearance.internal.getWidth(formObject) / 2) +
             " " +
             f5(AcroFormAppearance.internal.getHeight(formObject) / 2) +
-            " cm"
+            " cm",
         );
         stream.push(k + " 0 m");
         stream.push(k + " " + kc + " " + kc + " " + k + " 0 " + k + " c");
         stream.push(
-          "-" + kc + " " + k + " -" + k + " " + kc + " -" + k + " 0 c"
+          "-" + kc + " " + k + " -" + k + " " + kc + " -" + k + " 0 c",
         );
         stream.push(
-          "-" + k + " -" + kc + " -" + kc + " -" + k + " 0 -" + k + " c"
+          "-" + k + " -" + kc + " -" + kc + " -" + k + " 0 -" + k + " c",
         );
         stream.push(kc + " -" + k + " " + k + " -" + kc + " " + k + " 0 c");
         stream.push("f");
         stream.push("Q");
         xobj.stream = streamBytes(stream);
         return xobj;
-      }
+      },
     },
 
     Cross: {
@@ -2939,12 +2944,12 @@ var AcroFormAppearance = {
        * @returns {Object}
        * @ignore
        */
-      createAppearanceStream: function(name) {
+      createAppearanceStream: function (name) {
         var appearanceStreamContent = {
           D: {
-            Off: AcroFormAppearance.RadioButton.Cross.OffPushDown
+            Off: AcroFormAppearance.RadioButton.Cross.OffPushDown,
           },
-          N: {}
+          N: {},
         };
         appearanceStreamContent.N[name] =
           AcroFormAppearance.RadioButton.Cross.YesNormal;
@@ -2952,11 +2957,11 @@ var AcroFormAppearance = {
           AcroFormAppearance.RadioButton.Cross.YesPushDown;
         return appearanceStreamContent;
       },
-      getCA: function() {
+      getCA: function () {
         return "8";
       },
 
-      YesNormal: function(formObject) {
+      YesNormal: function (formObject) {
         var xobj = createFormXObject(formObject);
         xobj.scope = formObject.scope;
         var stream = [];
@@ -2967,7 +2972,7 @@ var AcroFormAppearance = {
             f2(AcroFormAppearance.internal.getWidth(formObject) - 2) +
             " " +
             f2(AcroFormAppearance.internal.getHeight(formObject) - 2) +
-            " re"
+            " re",
         );
         stream.push("W");
         stream.push("n");
@@ -2980,7 +2985,7 @@ var AcroFormAppearance = {
         xobj.stream = streamBytes(stream);
         return xobj;
       },
-      YesPushDown: function(formObject) {
+      YesPushDown: function (formObject) {
         var xobj = createFormXObject(formObject);
         xobj.scope = formObject.scope;
         var cross = AcroFormAppearance.internal.calculateCross(formObject);
@@ -2991,7 +2996,7 @@ var AcroFormAppearance = {
             f2(AcroFormAppearance.internal.getWidth(formObject)) +
             " " +
             f2(AcroFormAppearance.internal.getHeight(formObject)) +
-            " re"
+            " re",
         );
         stream.push("f");
         stream.push("q");
@@ -3000,7 +3005,7 @@ var AcroFormAppearance = {
             f2(AcroFormAppearance.internal.getWidth(formObject) - 2) +
             " " +
             f2(AcroFormAppearance.internal.getHeight(formObject) - 2) +
-            " re"
+            " re",
         );
         stream.push("W");
         stream.push("n");
@@ -3013,7 +3018,7 @@ var AcroFormAppearance = {
         xobj.stream = streamBytes(stream);
         return xobj;
       },
-      OffPushDown: function(formObject) {
+      OffPushDown: function (formObject) {
         var xobj = createFormXObject(formObject);
         xobj.scope = formObject.scope;
         var stream = [];
@@ -3023,13 +3028,13 @@ var AcroFormAppearance = {
             f2(AcroFormAppearance.internal.getWidth(formObject)) +
             " " +
             f2(AcroFormAppearance.internal.getHeight(formObject)) +
-            " re"
+            " re",
         );
         stream.push("f");
         xobj.stream = streamBytes(stream);
         return xobj;
-      }
-    }
+      },
+    },
   },
 
   /**
@@ -3037,51 +3042,51 @@ var AcroFormAppearance = {
    *
    * @returns {AcroFormXObject}
    */
-  createDefaultAppearanceStream: function(formObject) {
+  createDefaultAppearanceStream: function (formObject) {
     // Set Helvetica to Standard Font (size: auto)
     // Color: Black
     var fontKey = formObject.scope.internal.getFont(
       formObject.fontName,
-      formObject.fontStyle
+      formObject.fontStyle,
     ).id;
     var encodedColor = formObject.scope.__private__.encodeColorString(
-      formObject.color
+      formObject.color,
     );
     var fontSize = formObject.fontSize;
     var result = "/" + fontKey + " " + fontSize + " Tf " + encodedColor;
     return result;
-  }
+  },
 };
 
 function calculateCross(formObject) {
-    var width = AcroFormAppearance.internal.getWidth(formObject);
-    var height = AcroFormAppearance.internal.getHeight(formObject);
-    var a = Math.min(width, height);
+  var width = AcroFormAppearance.internal.getWidth(formObject);
+  var height = AcroFormAppearance.internal.getHeight(formObject);
+  var a = Math.min(width, height);
 
-    var cross = {
-      x1: {
-        // upperLeft
-        x: (width - a) / 2,
-        y: (height - a) / 2 + a // height - borderPadding
-      },
-      x2: {
-        // lowerRight
-        x: (width - a) / 2 + a,
-        y: (height - a) / 2 // borderPadding
-      },
-      x3: {
-        // lowerLeft
-        x: (width - a) / 2,
-        y: (height - a) / 2 // borderPadding
-      },
-      x4: {
-        // upperRight
-        x: (width - a) / 2 + a,
-        y: (height - a) / 2 + a // height - borderPadding
-      }
-    };
+  var cross = {
+    x1: {
+      // upperLeft
+      x: (width - a) / 2,
+      y: (height - a) / 2 + a, // height - borderPadding
+    },
+    x2: {
+      // lowerRight
+      x: (width - a) / 2 + a,
+      y: (height - a) / 2, // borderPadding
+    },
+    x3: {
+      // lowerLeft
+      x: (width - a) / 2,
+      y: (height - a) / 2, // borderPadding
+    },
+    x4: {
+      // upperRight
+      x: (width - a) / 2 + a,
+      y: (height - a) / 2 + a, // height - borderPadding
+    },
+  };
 
-    return cross;
+  return cross;
 }
 
 // Public:
@@ -3095,7 +3100,7 @@ function calculateCross(formObject) {
  * @param {Object} fieldObject
  * @returns {jsPDF}
  */
-var addField = (jsPDFAPI.addField = function(fieldObject) {
+var addField = (jsPDFAPI.addField = function (fieldObject) {
   initializeAcroForm(this, fieldObject);
 
   if (fieldObject instanceof AcroFormField) {
@@ -3130,7 +3135,7 @@ jsPDFAPI.AcroForm = {
   CheckBox: AcroFormCheckBox,
   TextField: AcroFormTextField,
   PasswordField: AcroFormPasswordField,
-  Appearance: AcroFormAppearance
+  Appearance: AcroFormAppearance,
 };
 
 const AcroForm = {
@@ -3144,7 +3149,7 @@ const AcroForm = {
   CheckBox: AcroFormCheckBox,
   TextField: AcroFormTextField,
   PasswordField: AcroFormPasswordField,
-  Appearance: AcroFormAppearance
+  Appearance: AcroFormAppearance,
 };
 
 export default jsPDFAPI;
@@ -3161,5 +3166,5 @@ export {
   AcroFormCheckBox,
   AcroFormTextField,
   AcroFormPasswordField,
-  AcroFormAppearance
+  AcroFormAppearance,
 };

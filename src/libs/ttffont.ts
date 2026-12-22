@@ -9,22 +9,35 @@
  * jsPDF extension API Design *
  * ****************************/
 
-
-
-export const TTFFont = (function() {
+export class TTFFont {
+  rawData: Uint8Array;
+  contents: Data;
+  subset: Subset;
+  directory: Directory;
+  head: HeadTable;
+  name: NameTable;
+  cmap: CmapTable;
+  hhea: HheaTable;
+  maxp: MaxpTable;
+  hmtx: HmtxTable;
+  post: PostTable;
+  os2: OS2Table;
+  loca: LocaTable;
+  glyf: GlyfTable;
+  [field: string]: any;
   /************************************************************************/
   /* function : open                                                       */
   /* comment : Decode the encoded ttf content and create a TTFFont object. */
   /************************************************************************/
-  TTFFont.open = function(file) {
+  static open(file: Uint8Array) {
     return new TTFFont(file);
-  };
+  }
   /***************************************************************/
   /* function : TTFFont gernerator                               */
   /* comment : Decode TTF contents are parsed, Data,             */
   /* Subset object is created, and registerTTF function is called.*/
   /***************************************************************/
-  function TTFFont(rawData) {
+  constructor(rawData: Uint8Array) {
     var data;
     this.rawData = rawData;
     data = this.contents = new Data(rawData);
@@ -44,7 +57,7 @@ export const TTFFont = (function() {
   /* function : parse                                     */
   /* comment : TTF Parses the file contents by each table.*/
   /********************************************************/
-  TTFFont.prototype.parse = function() {
+  parse() {
     this.directory = new Directory(this.contents);
     this.head = new HeadTable(this);
     this.name = new NameTable(this);
@@ -66,17 +79,17 @@ export const TTFFont = (function() {
       this.head.xMin,
       this.head.yMin,
       this.head.xMax,
-      this.head.yMax
+      this.head.yMax,
     ]);
-  };
+  }
   /***************************************************************/
   /* function : registerTTF                                      */
   /* comment : Get the value to assign pdf font descriptors.     */
   /***************************************************************/
-  TTFFont.prototype.registerTTF = function() {
+  registerTTF() {
     var e, raw, _ref;
     this.scaleFactor = 1000.0 / this.head.unitsPerEm;
-    this.bbox = function() {
+    this.bbox = function () {
       var _i, _len, _ref, _results;
       _ref = this.bbox;
       _results = [];
@@ -133,20 +146,20 @@ export const TTFFont = (function() {
     if (!this.cmap.unicode) {
       throw new Error("No unicode cmap for font");
     }
-  };
-  TTFFont.prototype.characterToGlyph = function(character) {
+  }
+  characterToGlyph(character) {
     var _ref;
     return (
       ((_ref = this.cmap.unicode) != null ? _ref.codeMap[character] : void 0) ||
       0
     );
-  };
-  TTFFont.prototype.widthOfGlyph = function(glyph) {
+  }
+  widthOfGlyph(glyph) {
     var scale;
     scale = 1000.0 / this.head.unitsPerEm;
     return this.hmtx.forGlyph(glyph).advance * scale;
-  };
-  TTFFont.prototype.widthOfString = function(string, size, charSpace) {
+  }
+  widthOfString(string, size, charSpace) {
     var charCode, i, scale, width, _ref;
     string = "" + string;
     width = 0;
@@ -162,49 +175,51 @@ export const TTFFont = (function() {
     }
     scale = size / 1000;
     return width * scale;
-  };
-  TTFFont.prototype.lineHeight = function(size, includeGap) {
+  }
+  lineHeight(size, includeGap) {
     var gap;
     if (includeGap == null) {
       includeGap = false;
     }
     gap = includeGap ? this.lineGap : 0;
     return ((this.ascender + gap - this.decender) / 1000) * size;
-  };
-  return TTFFont;
-})();
+  }
+}
 
 /************************************************************************************************/
 /* function : Data                                                                              */
 /* comment : The ttf data decoded and stored in an array is read and written to the Data object.*/
 /************************************************************************************************/
-var Data = (function() {
-  function Data(data?) {
+class Data {
+  data: Uint8Array | number[];
+  pos: number;
+  length: number;
+  constructor(data?) {
     this.data = data != null ? data : [];
     this.pos = 0;
     this.length = this.data.length;
   }
-  Data.prototype.readByte = function() {
+  readByte() {
     return this.data[this.pos++];
-  };
-  Data.prototype.writeByte = function(byte) {
+  }
+  writeByte(byte) {
     return (this.data[this.pos++] = byte);
-  };
-  Data.prototype.readUInt32 = function() {
+  }
+  readUInt32() {
     var b1, b2, b3, b4;
     b1 = this.readByte() * 0x1000000;
     b2 = this.readByte() << 16;
     b3 = this.readByte() << 8;
     b4 = this.readByte();
     return b1 + b2 + b3 + b4;
-  };
-  Data.prototype.writeUInt32 = function(val) {
+  }
+  writeUInt32(val) {
     this.writeByte((val >>> 24) & 0xff);
     this.writeByte((val >> 16) & 0xff);
     this.writeByte((val >> 8) & 0xff);
     return this.writeByte(val & 0xff);
-  };
-  Data.prototype.readInt32 = function() {
+  }
+  readInt32() {
     var int;
     int = this.readUInt32();
     if (int >= 0x80000000) {
@@ -212,24 +227,24 @@ var Data = (function() {
     } else {
       return int;
     }
-  };
-  Data.prototype.writeInt32 = function(val) {
+  }
+  writeInt32(val) {
     if (val < 0) {
       val += 0x100000000;
     }
     return this.writeUInt32(val);
-  };
-  Data.prototype.readUInt16 = function() {
+  }
+  readUInt16() {
     var b1, b2;
     b1 = this.readByte() << 8;
     b2 = this.readByte();
     return b1 | b2;
-  };
-  Data.prototype.writeUInt16 = function(val) {
+  }
+  writeUInt16(val) {
     this.writeByte((val >> 8) & 0xff);
     return this.writeByte(val & 0xff);
-  };
-  Data.prototype.readInt16 = function() {
+  }
+  readInt16() {
     var int;
     int = this.readUInt16();
     if (int >= 0x8000) {
@@ -237,14 +252,14 @@ var Data = (function() {
     } else {
       return int;
     }
-  };
-  Data.prototype.writeInt16 = function(val) {
+  }
+  writeInt16(val) {
     if (val < 0) {
       val += 0x10000;
     }
     return this.writeUInt16(val);
-  };
-  Data.prototype.readString = function(length) {
+  }
+  readString(length) {
     var i, ret;
     ret = [];
     for (
@@ -255,8 +270,8 @@ var Data = (function() {
       ret[i] = String.fromCharCode(this.readByte());
     }
     return ret.join("");
-  };
-  Data.prototype.writeString = function(val) {
+  }
+  writeString(val) {
     var i, _ref, _results;
     _results = [];
     for (
@@ -267,18 +282,15 @@ var Data = (function() {
       _results.push(this.writeByte(val.charCodeAt(i)));
     }
     return _results;
-  };
-  /*Data.prototype.stringAt = function (pos, length) {
-            this.pos = pos;
-            return this.readString(length);
-        };*/
-  Data.prototype.readShort = function() {
+  }
+
+  readShort() {
     return this.readInt16();
-  };
-  Data.prototype.writeShort = function(val) {
+  }
+  writeShort(val) {
     return this.writeInt16(val);
-  };
-  Data.prototype.readLongLong = function() {
+  }
+  readLongLong() {
     var b1, b2, b3, b4, b5, b6, b7, b8;
     b1 = this.readByte();
     b2 = this.readByte();
@@ -312,8 +324,8 @@ var Data = (function() {
       b7 * 0x100 +
       b8
     );
-  };
-  Data.prototype.writeLongLong = function(val) {
+  }
+  writeLongLong(val) {
     var high, low;
     high = Math.floor(val / 0x100000000);
     low = val & 0xffffffff;
@@ -325,17 +337,15 @@ var Data = (function() {
     this.writeByte((low >> 16) & 0xff);
     this.writeByte((low >> 8) & 0xff);
     return this.writeByte(low & 0xff);
-  };
-  Data.prototype.readInt = function() {
+  }
+  readInt() {
     return this.readInt32();
-  };
-  Data.prototype.writeInt = function(val) {
+  }
+  writeInt(val) {
     return this.writeInt32(val);
-  };
-  /*Data.prototype.slice = function (start, end) {
-            return this.data.slice(start, end);
-        };*/
-  Data.prototype.read = function(bytes) {
+  }
+
+  read(bytes) {
     var buf, i;
     buf = [];
     for (
@@ -346,8 +356,8 @@ var Data = (function() {
       buf.push(this.readByte());
     }
     return buf;
-  };
-  Data.prototype.write = function(bytes) {
+  }
+  write(bytes) {
     var byte, i, _len, _results;
     _results = [];
     for (i = 0, _len = bytes.length; i < _len; i++) {
@@ -355,18 +365,17 @@ var Data = (function() {
       _results.push(this.writeByte(byte));
     }
     return _results;
-  };
-  return Data;
-})();
+  }
+}
 
-var Directory = (function() {
-  var checksum;
+class Directory {
+  [field: string]: any;
 
   /*****************************************************************************************************/
   /* function : Directory generator                                                                    */
   /* comment : Initialize the offset, tag, length, and checksum for each table for the font to be used.*/
   /*****************************************************************************************************/
-  function Directory(data) {
+  constructor(data) {
     var entry, i, _ref;
     this.scalarType = data.readInt();
     this.tableCount = data.readShort();
@@ -383,7 +392,7 @@ var Directory = (function() {
         tag: data.readString(4),
         checksum: data.readInt(),
         offset: data.readInt(),
-        length: data.readInt()
+        length: data.readInt(),
       };
       this.tables[entry.tag] = entry;
     }
@@ -392,7 +401,7 @@ var Directory = (function() {
   /* function : encode                                                                                    */
   /* comment : It encodes and stores the font table object and information used for the directory object. */
   /********************************************************************************************************/
-  Directory.prototype.encode = function(tables) {
+  encode(tables) {
     var adjustment,
       directory,
       directoryLength,
@@ -425,7 +434,7 @@ var Directory = (function() {
     for (tag in tables) {
       table = tables[tag];
       directory.writeString(tag);
-      directory.writeInt(checksum(table));
+      directory.writeInt(Directory.checksum(table));
       directory.writeInt(offset);
       directory.writeInt(table.length);
       tableData = tableData.concat(table);
@@ -439,17 +448,17 @@ var Directory = (function() {
       }
     }
     directory.write(tableData);
-    sum = checksum(directory.data);
+    sum = Directory.checksum(directory.data);
     adjustment = 0xb1b0afba - sum;
     directory.pos = headOffset + 8;
     directory.writeUInt32(adjustment);
     return directory.data;
-  };
+  }
   /***************************************************************/
   /* function : checksum                                         */
   /* comment : Duplicate the table for the tag.                  */
   /***************************************************************/
-  checksum = function(data) {
+  static checksum(data) {
     var i, sum, tmp, _ref;
     data = __slice.call(data);
     while (data.length % 4) {
@@ -461,32 +470,20 @@ var Directory = (function() {
       sum += tmp.readUInt32();
     }
     return sum & 0xffffffff;
-  };
-  return Directory;
-})();
-
-var Table,
-  __hasProp = {}.hasOwnProperty,
-  __extends = function(child, parent) {
-    for (var key in parent) {
-      if (__hasProp.call(parent, key)) child[key] = parent[key];
-    }
-
-    function ctor() {
-      this.constructor = child;
-    }
-    ctor.prototype = parent.prototype;
-    child.prototype = new ctor();
-    child.__super__ = parent.prototype;
-    return child;
-  };
+  }
+}
 
 /***************************************************************/
 /* function : Table                                            */
 /* comment : Save info for each table, and parse the table.    */
 /***************************************************************/
-Table = (function() {
-  function Table(file) {
+class Table {
+  [field: string]: any;
+  file: TTFFont;
+  exists: boolean;
+  offset: number;
+  length: number;
+  constructor(file: TTFFont) {
     var info;
     this.file = file;
     info = this.file.directory.tables[this.tag];
@@ -496,26 +493,21 @@ Table = (function() {
       this.parse(this.file.contents);
     }
   }
-  Table.prototype.parse = function() {};
-  Table.prototype.encode = function() {};
-  Table.prototype.raw = function() {
+  parse(data: Data) {}
+  raw() {
     if (!this.exists) {
       return null;
     }
     this.file.contents.pos = this.offset;
     return this.file.contents.read(this.length);
-  };
-  return Table;
-})();
-
-var HeadTable = (function(_super) {
-  __extends(HeadTable, _super);
-
-  function HeadTable(file) {
-    _super.call(this, file);
   }
-  HeadTable.prototype.tag = "head";
-  HeadTable.prototype.parse = function(data) {
+}
+
+class HeadTable extends Table {
+  get tag() {
+    return "head";
+  }
+  parse(data) {
     data.pos = this.offset;
     this.version = data.readInt();
     this.revision = data.readInt();
@@ -534,8 +526,8 @@ var HeadTable = (function(_super) {
     this.fontDirectionHint = data.readShort();
     this.indexToLocFormat = data.readShort();
     return (this.glyphDataFormat = data.readShort());
-  };
-  HeadTable.prototype.encode = function(indexToLocFormat) {
+  }
+  encode(indexToLocFormat) {
     var table;
     table = new Data();
     table.writeInt(this.version);
@@ -556,16 +548,16 @@ var HeadTable = (function(_super) {
     table.writeShort(indexToLocFormat);
     table.writeShort(this.glyphDataFormat);
     return table.data;
-  };
-  return HeadTable;
-})(Table);
+  }
+}
 
 /************************************************************************************/
 /* function : CmapEntry                                                             */
 /* comment : Cmap Initializes and encodes object information (required by pdf spec).*/
 /************************************************************************************/
-var CmapEntry = (function() {
-  function CmapEntry(data, offset) {
+class CmapEntry {
+  [field: string]: any;
+  constructor(data, offset) {
     var code,
       count,
       endCode,
@@ -606,7 +598,7 @@ var CmapEntry = (function() {
         segCountX2 = data.readUInt16();
         segCount = segCountX2 / 2;
         data.pos += 6;
-        endCode = (function() {
+        endCode = (function () {
           var _j, _results;
           _results = [];
           for (
@@ -619,7 +611,7 @@ var CmapEntry = (function() {
           return _results;
         })();
         data.pos += 2;
-        startCode = (function() {
+        startCode = (function () {
           var _j, _results;
           _results = [];
           for (
@@ -631,7 +623,7 @@ var CmapEntry = (function() {
           }
           return _results;
         })();
-        idDelta = (function() {
+        idDelta = (function () {
           var _j, _results;
           _results = [];
           for (
@@ -643,7 +635,7 @@ var CmapEntry = (function() {
           }
           return _results;
         })();
-        idRangeOffset = (function() {
+        idRangeOffset = (function () {
           var _j, _results;
           _results = [];
           for (
@@ -656,7 +648,7 @@ var CmapEntry = (function() {
           return _results;
         })();
         count = (this.length - data.pos + this.offset) / 2;
-        glyphIds = (function() {
+        glyphIds = (function () {
           var _j, _results;
           _results = [];
           for (
@@ -691,7 +683,7 @@ var CmapEntry = (function() {
     }
     data.pos = saveOffset;
   }
-  CmapEntry.encode = function(charmap, encoding) {
+  static encode(charmap, encoding) {
     var charMap,
       code,
       codeMap,
@@ -739,13 +731,13 @@ var CmapEntry = (function() {
       _p,
       _q;
     subtable = new Data();
-    codes = Object.keys(charmap).sort(function(a, b) {
+    codes = Object.keys(charmap).sort(function (a, b) {
       return Number(a) - Number(b);
     });
     switch (encoding) {
       case "macroman":
         id = 0;
-        indexes = (function() {
+        indexes = (function () {
           var _results = [];
           for (i = 0; i < 256; ++i) {
             _results.push(0);
@@ -753,7 +745,7 @@ var CmapEntry = (function() {
           return _results;
         })();
         map = {
-          0: 0
+          0: 0,
         };
         codeMap = {};
         for (_i = 0, _len = codes.length; _i < _len; _i++) {
@@ -763,7 +755,7 @@ var CmapEntry = (function() {
           }
           codeMap[code] = {
             old: charmap[code],
-            new: map[charmap[code]]
+            new: map[charmap[code]],
           };
           indexes[code] = map[charmap[code]];
         }
@@ -777,7 +769,7 @@ var CmapEntry = (function() {
         return {
           charMap: codeMap,
           subtable: subtable.data,
-          maxGlyphID: id + 1
+          maxGlyphID: id + 1,
         };
       case "unicode":
         startCodes = [];
@@ -794,7 +786,7 @@ var CmapEntry = (function() {
           }
           charMap[code] = {
             old: old,
-            new: map[old]
+            new: map[old],
           };
           delta = map[old] - code;
           if (last == null || delta !== diff) {
@@ -877,21 +869,17 @@ var CmapEntry = (function() {
         return {
           charMap: charMap,
           subtable: subtable.data,
-          maxGlyphID: nextID + 1
+          maxGlyphID: nextID + 1,
         };
     }
-  };
-  return CmapEntry;
-})();
-
-var CmapTable = (function(_super) {
-  __extends(CmapTable, _super);
-
-  function CmapTable(file) {
-    _super.call(this, file);
   }
-  CmapTable.prototype.tag = "cmap";
-  CmapTable.prototype.parse = function(data) {
+}
+
+class CmapTable extends Table {
+  get tag() {
+    return "cmap";
+  }
+  parse(data) {
     var entry, i, tableCount;
     data.pos = this.offset;
     this.version = data.readUInt16();
@@ -912,12 +900,12 @@ var CmapTable = (function(_super) {
       }
     }
     return true;
-  };
+  }
   /*************************************************************************/
   /* function : encode                                                     */
   /* comment : Encode the cmap table corresponding to the input character. */
   /*************************************************************************/
-  CmapTable.encode = function(charmap, encoding) {
+  static encode(charmap, encoding) {
     var result, table;
     if (encoding == null) {
       encoding = "macroman";
@@ -928,18 +916,14 @@ var CmapTable = (function(_super) {
     table.writeUInt16(1);
     result.table = table.data.concat(result.subtable);
     return result;
-  };
-  return CmapTable;
-})(Table);
-
-var HheaTable = (function(_super) {
-  __extends(HheaTable, _super);
-
-  function HheaTable(file) {
-    _super.call(this, file);
   }
-  HheaTable.prototype.tag = "hhea";
-  HheaTable.prototype.parse = function(data) {
+}
+
+class HheaTable extends Table {
+  get tag() {
+    return "hhea";
+  }
+  parse(data) {
     data.pos = this.offset;
     this.version = data.readInt();
     this.ascender = data.readShort();
@@ -955,39 +939,14 @@ var HheaTable = (function(_super) {
     data.pos += 4 * 2;
     this.metricDataFormat = data.readShort();
     return (this.numberOfMetrics = data.readUInt16());
-  };
-  /*HheaTable.prototype.encode = function (ids) {
-            var i, table, _i, _ref;
-            table = new Data;
-            table.writeInt(this.version);
-            table.writeShort(this.ascender);
-            table.writeShort(this.decender);
-            table.writeShort(this.lineGap);
-            table.writeShort(this.advanceWidthMax);
-            table.writeShort(this.minLeftSideBearing);
-            table.writeShort(this.minRightSideBearing);
-            table.writeShort(this.xMaxExtent);
-            table.writeShort(this.caretSlopeRise);
-            table.writeShort(this.caretSlopeRun);
-            table.writeShort(this.caretOffset);
-            for (i = _i = 0, _ref = 4 * 2; 0 <= _ref ? _i < _ref : _i > _ref; i = 0 <= _ref ? ++_i : --_i) {
-                table.writeByte(0);
-            }
-            table.writeShort(this.metricDataFormat);
-            table.writeUInt16(ids.length);
-            return table.data;
-        };*/
-  return HheaTable;
-})(Table);
-
-var OS2Table = (function(_super) {
-  __extends(OS2Table, _super);
-
-  function OS2Table(file) {
-    _super.call(this, file);
   }
-  OS2Table.prototype.tag = "OS/2";
-  OS2Table.prototype.parse = function(data) {
+}
+
+class OS2Table extends Table {
+  get tag() {
+    return "OS/2";
+  }
+  parse(data) {
     data.pos = this.offset;
     this.version = data.readUInt16();
     this.averageCharWidth = data.readShort();
@@ -1005,7 +964,7 @@ var OS2Table = (function(_super) {
     this.yStrikeoutSize = data.readShort();
     this.yStrikeoutPosition = data.readShort();
     this.familyClass = data.readShort();
-    this.panose = (function() {
+    this.panose = (function () {
       var i, _results;
       _results = [];
       for (i = 0; i < 10; ++i) {
@@ -1013,7 +972,7 @@ var OS2Table = (function(_super) {
       }
       return _results;
     })();
-    this.charRange = (function() {
+    this.charRange = (function () {
       var i, _results;
       _results = [];
       for (i = 0; i < 4; ++i) {
@@ -1031,7 +990,7 @@ var OS2Table = (function(_super) {
       this.lineGap = data.readShort();
       this.winAscent = data.readShort();
       this.winDescent = data.readShort();
-      this.codePageRange = (function() {
+      this.codePageRange = (function () {
         var i, _results;
         _results = [];
         for (i = 0; i < 2; i = ++i) {
@@ -1047,22 +1006,19 @@ var OS2Table = (function(_super) {
         return (this.maxContext = data.readShort());
       }
     }
-  };
-  /*OS2Table.prototype.encode = function () {
-            return this.raw();
-        };*/
-  return OS2Table;
-})(Table);
-
-var PostTable = (function(_super) {
-  var POSTSCRIPT_GLYPHS;
-  __extends(PostTable, _super);
-
-  function PostTable(file) {
-    _super.call(this, file);
   }
-  PostTable.prototype.tag = "post";
-  PostTable.prototype.parse = function(data) {
+}
+
+const POSTSCRIPT_GLYPHS =
+  ".notdef .null nonmarkingreturn space exclam quotedbl numbersign dollar percent\nampersand quotesingle parenleft parenright asterisk plus comma hyphen period slash\nzero one two three four five six seven eight nine colon semicolon less equal greater\nquestion at A B C D E F G H I J K L M N O P Q R S T U V W X Y Z\nbracketleft backslash bracketright asciicircum underscore grave\na b c d e f g h i j k l m n o p q r s t u v w x y z\nbraceleft bar braceright asciitilde Adieresis Aring Ccedilla Eacute Ntilde Odieresis\nUdieresis aacute agrave acircumflex adieresis atilde aring ccedilla eacute egrave\necircumflex edieresis iacute igrave icircumflex idieresis ntilde oacute ograve\nocircumflex odieresis otilde uacute ugrave ucircumflex udieresis dagger degree cent\nsterling section bullet paragraph germandbls registered copyright trademark acute\ndieresis notequal AE Oslash infinity plusminus lessequal greaterequal yen mu\npartialdiff summation product pi integral ordfeminine ordmasculine Omega ae oslash\nquestiondown exclamdown logicalnot radical florin approxequal Delta guillemotleft\nguillemotright ellipsis nonbreakingspace Agrave Atilde Otilde OE oe endash emdash\nquotedblleft quotedblright quoteleft quoteright divide lozenge ydieresis Ydieresis\nfraction currency guilsinglleft guilsinglright fi fl daggerdbl periodcentered\nquotesinglbase quotedblbase perthousand Acircumflex Ecircumflex Aacute Edieresis\nEgrave Iacute Icircumflex Idieresis Igrave Oacute Ocircumflex apple Ograve Uacute\nUcircumflex Ugrave dotlessi circumflex tilde macron breve dotaccent ring cedilla\nhungarumlaut ogonek caron Lslash lslash Scaron scaron Zcaron zcaron brokenbar Eth\neth Yacute yacute Thorn thorn minus multiply onesuperior twosuperior threesuperior\nonehalf onequarter threequarters franc Gbreve gbreve Idotaccent Scedilla scedilla\nCacute cacute Ccaron ccaron dcroat".split(
+    /\s+/g,
+  );
+
+class PostTable extends Table {
+  get tag() {
+    return "post";
+  }
+  parse(data) {
     var length, numberOfGlyphs, _results;
     data.pos = this.offset;
     this.format = data.readInt();
@@ -1101,7 +1057,7 @@ var PostTable = (function(_super) {
       case 0x00030000:
         break;
       case 0x00040000:
-        return (this.map = function() {
+        return (this.map = function () {
           var _j, _ref, _results1;
           _results1 = [];
           for (
@@ -1114,97 +1070,29 @@ var PostTable = (function(_super) {
           return _results1;
         }.call(this));
     }
-  };
-  /*PostTable.prototype.glyphFor = function (code) {
-            var index;
-            switch (this.format) {
-            case 0x00010000:
-                return POSTSCRIPT_GLYPHS[code] || '.notdef';
-            case 0x00020000:
-                index = this.glyphNameIndex[code];
-                if (index <= 257) {
-                    return POSTSCRIPT_GLYPHS[index];
-                }
-                else {
-                    return this.names[index - 258] || '.notdef';
-                }
-                break;
-            case 0x00025000:
-                return POSTSCRIPT_GLYPHS[code + this.offsets[code]] || '.notdef';
-            case 0x00030000:
-                return '.notdef';
-            case 0x00040000:
-                return this.map[code] || 0xFFFF;
-            }
-        };*/
-  /*PostTable.prototype.encode = function (mapping) {
-            var id, index, indexes, position, post, raw, string, strings, table, _i, _j, _k, _len, _len1, _len2;
-            if (!this.exists) {
-                return null;
-            }
-            raw = this.raw();
-            if (this.format === 0x00030000) {
-                return raw;
-            }
-            table = new Data(raw.slice(0, 32));
-            table.writeUInt32(0x00020000);
-            table.pos = 32;
-            indexes = [];
-            strings = [];
-            for (_i = 0, _len = mapping.length; _i < _len; _i++) {
-                id = mapping[_i];
-                post = this.glyphFor(id);
-                position = POSTSCRIPT_GLYPHS.indexOf(post);
-                if (position !== -1) {
-                    indexes.push(position);
-                }
-                else {
-                    indexes.push(257 + strings.length);
-                    strings.push(post);
-                }
-            }
-            table.writeUInt16(Object.keys(mapping).length);
-            for (_j = 0, _len1 = indexes.length; _j < _len1; _j++) {
-                index = indexes[_j];
-                table.writeUInt16(index);
-            }
-            for (_k = 0, _len2 = strings.length; _k < _len2; _k++) {
-                string = strings[_k];
-                table.writeByte(string.length);
-                table.writeString(string);
-            }
-            return table.data;
-        };*/
-  POSTSCRIPT_GLYPHS = ".notdef .null nonmarkingreturn space exclam quotedbl numbersign dollar percent\nampersand quotesingle parenleft parenright asterisk plus comma hyphen period slash\nzero one two three four five six seven eight nine colon semicolon less equal greater\nquestion at A B C D E F G H I J K L M N O P Q R S T U V W X Y Z\nbracketleft backslash bracketright asciicircum underscore grave\na b c d e f g h i j k l m n o p q r s t u v w x y z\nbraceleft bar braceright asciitilde Adieresis Aring Ccedilla Eacute Ntilde Odieresis\nUdieresis aacute agrave acircumflex adieresis atilde aring ccedilla eacute egrave\necircumflex edieresis iacute igrave icircumflex idieresis ntilde oacute ograve\nocircumflex odieresis otilde uacute ugrave ucircumflex udieresis dagger degree cent\nsterling section bullet paragraph germandbls registered copyright trademark acute\ndieresis notequal AE Oslash infinity plusminus lessequal greaterequal yen mu\npartialdiff summation product pi integral ordfeminine ordmasculine Omega ae oslash\nquestiondown exclamdown logicalnot radical florin approxequal Delta guillemotleft\nguillemotright ellipsis nonbreakingspace Agrave Atilde Otilde OE oe endash emdash\nquotedblleft quotedblright quoteleft quoteright divide lozenge ydieresis Ydieresis\nfraction currency guilsinglleft guilsinglright fi fl daggerdbl periodcentered\nquotesinglbase quotedblbase perthousand Acircumflex Ecircumflex Aacute Edieresis\nEgrave Iacute Icircumflex Idieresis Igrave Oacute Ocircumflex apple Ograve Uacute\nUcircumflex Ugrave dotlessi circumflex tilde macron breve dotaccent ring cedilla\nhungarumlaut ogonek caron Lslash lslash Scaron scaron Zcaron zcaron brokenbar Eth\neth Yacute yacute Thorn thorn minus multiply onesuperior twosuperior threesuperior\nonehalf onequarter threequarters franc Gbreve gbreve Idotaccent Scedilla scedilla\nCacute cacute Ccaron ccaron dcroat".split(
-    /\s+/g
-  );
-  return PostTable;
-})(Table);
+  }
+}
 
 /*********************************************************************************************************/
 /* function : NameEntry                                                                                  */
 /* comment : Store copyright information, platformID, encodingID, and languageID in the NameEntry object.*/
 /*********************************************************************************************************/
-var NameEntry = (function() {
-  function NameEntry(raw, entry) {
+class NameEntry {
+  [field: string]: any;
+  constructor(raw, entry) {
     this.raw = raw;
     this.length = raw.length;
     this.platformID = entry.platformID;
     this.encodingID = entry.encodingID;
     this.languageID = entry.languageID;
   }
-  return NameEntry;
-})();
+}
 
-var NameTable = (function(_super) {
-  var subsetTag;
-  __extends(NameTable, _super);
-
-  function NameTable(file) {
-    _super.call(this, file);
+class NameTable extends Table {
+  get tag() {
+    return "name";
   }
-  NameTable.prototype.tag = "name";
-  NameTable.prototype.parse = function(data) {
+  parse(data) {
     var count,
       entries,
       entry,
@@ -1232,7 +1120,7 @@ var NameTable = (function(_super) {
         languageID: data.readShort(),
         nameID: data.readShort(),
         length: data.readShort(),
-        offset: this.offset + stringOffset + data.readShort()
+        offset: this.offset + stringOffset + data.readShort(),
       });
     }
     strings = {};
@@ -1256,12 +1144,12 @@ var NameTable = (function(_super) {
     try {
       this.postscriptName = strings[6][0].raw.replace(
         /[\x00-\x19\x80-\xff]/g,
-        ""
+        "",
       );
     } catch (e) {
       this.postscriptName = strings[4][0].raw.replace(
         /[\x00-\x19\x80-\xff]/g,
-        ""
+        "",
       );
     }
     this.trademark = strings[7];
@@ -1276,66 +1164,14 @@ var NameTable = (function(_super) {
     this.preferredSubfamily = strings[17];
     this.compatibleFull = strings[18];
     return (this.sampleText = strings[19]);
-  };
-  subsetTag = "AAAAAA";
-  /*NameTable.prototype.encode = function () {
-            var id, list, nameID, nameTable, postscriptName, strCount, strTable, string, strings, table, val, _i, _len, _ref;
-            strings = {};
-            _ref = this.strings;
-            for (id in _ref) {
-                val = _ref[id];
-                strings[id] = val;
-            }
-            postscriptName = new NameEntry("" + subsetTag + "+" + this.postscriptName, {
-                platformID: 1
-                , encodingID: 0
-                , languageID: 0
-            });
-            strings[6] = [postscriptName];
-            subsetTag = successorOf(subsetTag);
-            strCount = 0;
-            for (id in strings) {
-                list = strings[id];
-                if (list != null) {
-                    strCount += list.length;
-                }
-            }
-            table = new Data;
-            strTable = new Data;
-            table.writeShort(0);
-            table.writeShort(strCount);
-            table.writeShort(6 + 12 * strCount);
-            for (nameID in strings) {
-                list = strings[nameID];
-                if (list != null) {
-                    for (_i = 0, _len = list.length; _i < _len; _i++) {
-                        string = list[_i];
-                        table.writeShort(string.platformID);
-                        table.writeShort(string.encodingID);
-                        table.writeShort(string.languageID);
-                        table.writeShort(nameID);
-                        table.writeShort(string.length);
-                        table.writeShort(strTable.pos);
-                        strTable.writeString(string.raw);
-                    }
-                }
-            }
-            return nameTable = {
-                postscriptName: postscriptName.raw
-                , table: table.data.concat(strTable.data)
-            };
-        };*/
-  return NameTable;
-})(Table);
-
-var MaxpTable = (function(_super) {
-  __extends(MaxpTable, _super);
-
-  function MaxpTable(file) {
-    _super.call(this, file);
   }
-  MaxpTable.prototype.tag = "maxp";
-  MaxpTable.prototype.parse = function(data) {
+}
+
+class MaxpTable extends Table {
+  get tag() {
+    return "maxp";
+  }
+  parse(data) {
     data.pos = this.offset;
     this.version = data.readInt();
     this.numGlyphs = data.readUInt16();
@@ -1352,38 +1188,14 @@ var MaxpTable = (function(_super) {
     this.maxSizeOfInstructions = data.readUInt16();
     this.maxComponentElements = data.readUInt16();
     return (this.maxComponentDepth = data.readUInt16());
-  };
-  /*MaxpTable.prototype.encode = function (ids) {
-            var table;
-            table = new Data;
-            table.writeInt(this.version);
-            table.writeUInt16(ids.length);
-            table.writeUInt16(this.maxPoints);
-            table.writeUInt16(this.maxContours);
-            table.writeUInt16(this.maxCompositePoints);
-            table.writeUInt16(this.maxComponentContours);
-            table.writeUInt16(this.maxZones);
-            table.writeUInt16(this.maxTwilightPoints);
-            table.writeUInt16(this.maxStorage);
-            table.writeUInt16(this.maxFunctionDefs);
-            table.writeUInt16(this.maxInstructionDefs);
-            table.writeUInt16(this.maxStackElements);
-            table.writeUInt16(this.maxSizeOfInstructions);
-            table.writeUInt16(this.maxComponentElements);
-            table.writeUInt16(this.maxComponentDepth);
-            return table.data;
-        };*/
-  return MaxpTable;
-})(Table);
-
-var HmtxTable = (function(_super) {
-  __extends(HmtxTable, _super);
-
-  function HmtxTable(file) {
-    _super.call(this, file);
   }
-  HmtxTable.prototype.tag = "hmtx";
-  HmtxTable.prototype.parse = function(data) {
+}
+
+class HmtxTable extends Table {
+  get tag() {
+    return "hmtx";
+  }
+  parse(data) {
     var i, last, lsbCount, m, _j, _ref, _results;
     data.pos = this.offset;
     this.metrics = [];
@@ -1394,11 +1206,11 @@ var HmtxTable = (function(_super) {
     ) {
       this.metrics.push({
         advance: data.readUInt16(),
-        lsb: data.readInt16()
+        lsb: data.readInt16(),
       });
     }
     lsbCount = this.file.maxp.numGlyphs - this.file.hhea.numberOfMetrics;
-    this.leftSideBearings = (function() {
+    this.leftSideBearings = (function () {
       var _j, _results;
       _results = [];
       for (
@@ -1410,7 +1222,7 @@ var HmtxTable = (function(_super) {
       }
       return _results;
     })();
-    this.widths = function() {
+    this.widths = function () {
       var _j, _len, _ref1, _results;
       _ref1 = this.metrics;
       _results = [];
@@ -1430,47 +1242,32 @@ var HmtxTable = (function(_super) {
       _results.push(this.widths.push(last));
     }
     return _results;
-  };
+  }
   /***************************************************************/
   /* function : forGlyph                                         */
   /* comment : Returns the advance width and lsb for this glyph. */
   /***************************************************************/
-  HmtxTable.prototype.forGlyph = function(id) {
+  forGlyph(id) {
     if (id in this.metrics) {
       return this.metrics[id];
     }
     return {
       advance: this.metrics[this.metrics.length - 1].advance,
-      lsb: this.leftSideBearings[id - this.metrics.length]
+      lsb: this.leftSideBearings[id - this.metrics.length],
     };
-  };
-  /*HmtxTable.prototype.encode = function (mapping) {
-            var id, metric, table, _i, _len;
-            table = new Data;
-            for (_i = 0, _len = mapping.length; _i < _len; _i++) {
-                id = mapping[_i];
-                metric = this.forGlyph(id);
-                table.writeUInt16(metric.advance);
-                table.writeUInt16(metric.lsb);
-            }
-            return table.data;
-        };*/
-  return HmtxTable;
-})(Table);
+  }
+}
 
 var __slice = [].slice;
 
-var GlyfTable = (function(_super) {
-  __extends(GlyfTable, _super);
-
-  function GlyfTable(file) {
-    _super.call(this, file);
+class GlyfTable extends Table {
+  get tag() {
+    return "glyf";
   }
-  GlyfTable.prototype.tag = "glyf";
-  GlyfTable.prototype.parse = function() {
+  parse() {
     return (this.cache = {});
-  };
-  GlyfTable.prototype.glyphFor = function(id) {
+  }
+  glyphFor(id) {
     var data,
       index,
       length,
@@ -1507,12 +1304,12 @@ var GlyfTable = (function(_super) {
         xMin,
         yMin,
         xMax,
-        yMax
+        yMax,
       );
     }
     return this.cache[id];
-  };
-  GlyfTable.prototype.encode = function(glyphs, mapping, old2new) {
+  }
+  encode(glyphs, mapping, old2new) {
     var glyph, id, offsets, table, _i, _len;
     table = [];
     offsets = [];
@@ -1527,18 +1324,18 @@ var GlyfTable = (function(_super) {
     offsets.push(table.length);
     return {
       table: table,
-      offsets: offsets
+      offsets: offsets,
     };
-  };
-  return GlyfTable;
-})(Table);
+  }
+}
 
-var SimpleGlyph = (function() {
+class SimpleGlyph {
+  [field: string]: any;
   /**************************************************************************/
   /* function : SimpleGlyph                                                 */
   /* comment : Stores raw, xMin, yMin, xMax, and yMax values for this glyph.*/
   /**************************************************************************/
-  function SimpleGlyph(raw, numberOfContours, xMin, yMin, xMax, yMax) {
+  constructor(raw, numberOfContours, xMin, yMin, xMax, yMax) {
     this.raw = raw;
     this.numberOfContours = numberOfContours;
     this.xMin = xMin;
@@ -1547,31 +1344,26 @@ var SimpleGlyph = (function() {
     this.yMax = yMax;
     this.compound = false;
   }
-  SimpleGlyph.prototype.encode = function() {
+  encode() {
     return this.raw.data;
-  };
-  return SimpleGlyph;
-})();
+  }
+}
 
-var CompoundGlyph = (function() {
-  var ARG_1_AND_2_ARE_WORDS,
-    MORE_COMPONENTS,
-    WE_HAVE_AN_X_AND_Y_SCALE,
-    WE_HAVE_A_SCALE,
-    WE_HAVE_A_TWO_BY_TWO,
-    WE_HAVE_INSTRUCTIONS;
-  ARG_1_AND_2_ARE_WORDS = 0x0001;
-  WE_HAVE_A_SCALE = 0x0008;
-  MORE_COMPONENTS = 0x0020;
-  WE_HAVE_AN_X_AND_Y_SCALE = 0x0040;
-  WE_HAVE_A_TWO_BY_TWO = 0x0080;
-  WE_HAVE_INSTRUCTIONS = 0x0100;
+const ARG_1_AND_2_ARE_WORDS = 0x0001;
+const WE_HAVE_A_SCALE = 0x0008;
+const MORE_COMPONENTS = 0x0020;
+const WE_HAVE_AN_X_AND_Y_SCALE = 0x0040;
+const WE_HAVE_A_TWO_BY_TWO = 0x0080;
+const WE_HAVE_INSTRUCTIONS = 0x0100;
+
+class CompoundGlyph {
+  [field: string]: any;
 
   /********************************************************************************************************************/
   /* function : CompoundGlypg generator                                                                               */
   /* comment : It stores raw, xMin, yMin, xMax, yMax, glyph id, and glyph offset for the corresponding compound glyph.*/
   /********************************************************************************************************************/
-  function CompoundGlyph(raw, xMin, yMin, xMax, yMax) {
+  constructor(raw, xMin, yMin, xMax, yMax) {
     var data, flags;
     this.raw = raw;
     this.xMin = xMin;
@@ -1607,7 +1399,7 @@ var CompoundGlyph = (function() {
   /* function : CompoundGlypg encode                                                                              */
   /* comment : After creating a table for the characters you typed, you call directory.encode to encode the table.*/
   /****************************************************************************************************************/
-  CompoundGlyph.prototype.encode = function() {
+  encode() {
     var i, result, _len, _ref;
     result = new Data(__slice.call(this.raw.data));
     _ref = this.glyphIDs;
@@ -1615,23 +1407,19 @@ var CompoundGlyph = (function() {
       result.pos = this.glyphOffsets[i];
     }
     return result.data;
-  };
-  return CompoundGlyph;
-})();
-
-var LocaTable = (function(_super) {
-  __extends(LocaTable, _super);
-
-  function LocaTable(file) {
-    _super.call(this, file);
   }
-  LocaTable.prototype.tag = "loca";
-  LocaTable.prototype.parse = function(data) {
+}
+
+class LocaTable extends Table {
+  get tag() {
+    return "loca";
+  }
+  parse(data) {
     var format, i;
     data.pos = this.offset;
     format = this.file.head.indexToLocFormat;
     if (format === 0) {
-      return (this.offsets = function() {
+      return (this.offsets = function () {
         var _ref, _results;
         _results = [];
         for (i = 0, _ref = this.length; i < _ref; i += 2) {
@@ -1640,7 +1428,7 @@ var LocaTable = (function(_super) {
         return _results;
       }.call(this));
     } else {
-      return (this.offsets = function() {
+      return (this.offsets = function () {
         var _ref, _results;
         _results = [];
         for (i = 0, _ref = this.length; i < _ref; i += 4) {
@@ -1649,14 +1437,14 @@ var LocaTable = (function(_super) {
         return _results;
       }.call(this));
     }
-  };
-  LocaTable.prototype.indexOf = function(id) {
+  }
+  indexOf(id) {
     return this.offsets[id];
-  };
-  LocaTable.prototype.lengthOf = function(id) {
+  }
+  lengthOf(id) {
     return this.offsets[id + 1] - this.offsets[id];
-  };
-  LocaTable.prototype.encode = function(offsets, activeGlyphs) {
+  }
+  encode(offsets, activeGlyphs) {
     var LocaTable = new Uint32Array(this.offsets.length);
     var glyfPtr = 0;
     var listGlyf = 0;
@@ -1680,15 +1468,14 @@ var LocaTable = (function(_super) {
       newLocaTable[4 * j] = (LocaTable[j] & 0xff000000) >> 24;
     }
     return newLocaTable;
-  };
-  return LocaTable;
-})(Table);
+  }
+}
 
 /************************************************************************************/
 /* function : invert                                                                */
 /* comment : Change the object's (key: value) to create an object with (value: key).*/
 /************************************************************************************/
-var invert = function(object) {
+var invert = function (object) {
   var key, ret, val;
   ret = {};
   for (key in object) {
@@ -1698,87 +1485,20 @@ var invert = function(object) {
   return ret;
 };
 
-/*var successorOf = function (input) {
-        var added, alphabet, carry, i, index, isUpperCase, last, length, next, result;
-        alphabet = 'abcdefghijklmnopqrstuvwxyz';
-        length = alphabet.length;
-        result = input;
-        i = input.length;
-        while (i >= 0) {
-            last = input.charAt(--i);
-            if (isNaN(last)) {
-                index = alphabet.indexOf(last.toLowerCase());
-                if (index === -1) {
-                    next = last;
-                    carry = true;
-                }
-                else {
-                    next = alphabet.charAt((index + 1) % length);
-                    isUpperCase = last === last.toUpperCase();
-                    if (isUpperCase) {
-                        next = next.toUpperCase();
-                    }
-                    carry = index + 1 >= length;
-                    if (carry && i === 0) {
-                        added = isUpperCase ? 'A' : 'a';
-                        result = added + next + result.slice(1);
-                        break;
-                    }
-                }
-            }
-            else {
-                next = +last + 1;
-                carry = next > 9;
-                if (carry) {
-                    next = 0;
-                }
-                if (carry && i === 0) {
-                    result = '1' + next + result.slice(1);
-                    break;
-                }
-            }
-            result = result.slice(0, i) + next + result.slice(i + 1);
-            if (!carry) {
-                break;
-            }
-        }
-        return result;
-    };*/
-
-var Subset = (function() {
-  function Subset(font) {
+class Subset {
+  [field: string]: any;
+  constructor(font: TTFFont) {
     this.font = font;
     this.subset = {};
     this.unicodes = {};
     this.next = 33;
   }
-  /*Subset.prototype.use = function (character) {
-            var i, _i, _ref;
-            if (typeof character === 'string') {
-                for (i = _i = 0, _ref = character.length; 0 <= _ref ? _i < _ref : _i > _ref; i = 0 <= _ref ? ++_i : --_i) {
-                    this.use(character.charCodeAt(i));
-                }
-                return;
-            }
-            if (!this.unicodes[character]) {
-                this.subset[this.next] = character;
-                return this.unicodes[character] = this.next++;
-            }
-        };*/
-  /*Subset.prototype.encodeText = function (text) {
-            var char, i, string, _i, _ref;
-            string = '';
-            for (i = _i = 0, _ref = text.length; 0 <= _ref ? _i < _ref : _i > _ref; i = 0 <= _ref ? ++_i : --_i) {
-                char = this.unicodes[text.charCodeAt(i)];
-                string += String.fromCharCode(char);
-            }
-            return string;
-        };*/
+
   /***************************************************************/
   /* function : generateCmap                                     */
   /* comment : Returns the unicode cmap for this font.         */
   /***************************************************************/
-  Subset.prototype.generateCmap = function() {
+  generateCmap() {
     var mapping, roman, unicode, unicodeCmap, _ref;
     unicodeCmap = this.font.cmap.tables[0].codeMap;
     mapping = {};
@@ -1788,26 +1508,13 @@ var Subset = (function() {
       mapping[roman] = unicodeCmap[unicode];
     }
     return mapping;
-  };
-  /*Subset.prototype.glyphIDs = function () {
-            var ret, roman, unicode, unicodeCmap, val, _ref;
-            unicodeCmap = this.font.cmap.tables[0].codeMap;
-            ret = [0];
-            _ref = this.subset;
-            for (roman in _ref) {
-                unicode = _ref[roman];
-                val = unicodeCmap[unicode];
-                if ((val != null) && __indexOf.call(ret, val) < 0) {
-                    ret.push(val);
-                }
-            }
-            return ret.sort();
-        };*/
+  }
+
   /******************************************************************/
   /* function : glyphsFor                                           */
   /* comment : Returns simple glyph objects for the input character.*/
   /******************************************************************/
-  Subset.prototype.glyphsFor = function(glyphIDs) {
+  glyphsFor(glyphIDs) {
     var additionalIDs, glyph, glyphs, id, _i, _len, _ref;
     glyphs = {};
     for (_i = 0, _len = glyphIDs.length; _i < _len; _i++) {
@@ -1829,12 +1536,12 @@ var Subset = (function() {
       }
     }
     return glyphs;
-  };
+  }
   /***************************************************************/
   /* function : encode                                           */
   /* comment : Encode various tables for the characters you use. */
   /***************************************************************/
-  Subset.prototype.encode = function(glyID, indexToLocFormat) {
+  encode(glyID, indexToLocFormat) {
     var cmap,
       code,
       glyf,
@@ -1853,7 +1560,7 @@ var Subset = (function() {
     cmap = CmapTable.encode(this.generateCmap(), "unicode");
     glyphs = this.glyphsFor(glyID);
     old2new = {
-      0: 0
+      0: 0,
     };
     _ref = cmap.charMap;
     for (code in _ref) {
@@ -1867,10 +1574,10 @@ var Subset = (function() {
       }
     }
     new2old = invert(old2new);
-    newIDs = Object.keys(new2old).sort(function(a, b) {
+    newIDs = Object.keys(new2old).sort(function (a, b) {
       return Number(a) - Number(b);
     });
-    oldIDs = (function() {
+    oldIDs = (function () {
       var _i, _len, _results;
       _results = [];
       for (_i = 0, _len = newIDs.length; _i < _len; _i++) {
@@ -1890,31 +1597,27 @@ var Subset = (function() {
       maxp: this.font.maxp.raw(),
       post: this.font.post.raw(),
       name: this.font.name.raw(),
-      head: this.font.head.encode(indexToLocFormat)
+      head: this.font.head.encode(indexToLocFormat),
     };
     if (this.font.os2.exists) {
       tables["OS/2"] = this.font.os2.raw();
     }
     return this.font.directory.encode(tables);
-  };
-  return Subset;
-})();
+  }
+}
 
-export const PDFObject = (function() {
-  var pad;
-
-  function PDFObject() {}
-  pad = function(str, length) {
+export class PDFObject {
+  static pad(str, length) {
     return (Array(length + 1).join("0") + str).slice(-length);
-  };
+  }
   /*****************************************************************************/
   /* function : convert                                                        */
   /* comment :Converts pdf tag's / FontBBox and array values in / W to strings */
   /*****************************************************************************/
-  PDFObject.convert = function(object) {
+  static convert(object) {
     var e, items, key, out, val;
     if (Array.isArray(object)) {
-      items = (function() {
+      items = (function () {
         var _i, _len, _results;
         _results = [];
         for (_i = 0, _len = object.length; _i < _len; _i++) {
@@ -1931,12 +1634,12 @@ export const PDFObject = (function() {
     } else if (object instanceof Date) {
       return (
         "(D:" +
-        pad(object.getUTCFullYear(), 4) +
-        pad(object.getUTCMonth(), 2) +
-        pad(object.getUTCDate(), 2) +
-        pad(object.getUTCHours(), 2) +
-        pad(object.getUTCMinutes(), 2) +
-        pad(object.getUTCSeconds(), 2) +
+        PDFObject.pad(object.getUTCFullYear(), 4) +
+        PDFObject.pad(object.getUTCMonth(), 2) +
+        PDFObject.pad(object.getUTCDate(), 2) +
+        PDFObject.pad(object.getUTCHours(), 2) +
+        PDFObject.pad(object.getUTCMinutes(), 2) +
+        PDFObject.pad(object.getUTCSeconds(), 2) +
         "Z)"
       );
     } else if ({}.toString.call(object) === "[object Object]") {
@@ -1950,6 +1653,5 @@ export const PDFObject = (function() {
     } else {
       return "" + object;
     }
-  };
-  return PDFObject;
-})();
+  }
+}
