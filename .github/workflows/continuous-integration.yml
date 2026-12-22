@@ -23,6 +23,7 @@ jobs:
       - run: npm ci --prefix examples/vite
       - run: npm run build --prefix examples/vite
       - run: npm run generate-docs
+      - run: npx vite build --outDir generated/gallery
       - run: npm pack --ignore-scripts
       - name: Install the tested tarball outside the workspace without peers
         run: |

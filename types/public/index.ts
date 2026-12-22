@@ -231,6 +231,7 @@ export interface ImageCodec {
 }
 
 export interface jsPDFOptions {
+  lineHeight?: number;
   imageCodecs?: readonly ImageCodec[];
   compression?: (bytes: Uint8Array) => Uint8Array;
   orientation?: "p" | "portrait" | "l" | "landscape";

@@ -1,8 +1,14 @@
-var doc = new jsPDF();
+import { jsPDF } from "jspdf";
 
-doc.triangle(60, 100, 60, 120, 80, 110, "FD");
+export default function example() {
+  let doc = new jsPDF();
 
-doc.setLineWidth(1);
-doc.setDrawColor(255, 0, 0);
-doc.setFillColor(0, 0, 255);
-doc.triangle(100, 100, 110, 100, 120, 130, "FD");
+  doc.triangle(60, 100, 60, 120, 80, 110, "FD");
+
+  doc.setLineWidth(1);
+  doc.setDrawColor(255, 0, 0);
+  doc.setFillColor(0, 0, 255);
+  doc.triangle(100, 100, 110, 100, 120, 130, "FD");
+
+  return doc;
+}

@@ -1,26 +1,12 @@
 # jsPDF
 
-[![Continous Integration](https://github.com/MrRio/jsPDF/actions/workflows/continuous-integration.yml/badge.svg)](https://github.com/MrRio/jsPDF/actions/workflows/continuous-integration.yml?query=branch%3Amaster)
-[![GitHub license](https://img.shields.io/github/license/MrRio/jsPDF.svg)](https://github.com/MrRio/jsPDF/blob/master/LICENSE)
-[![Gitpod ready-to-code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/from-referrer/)
+This fork generates PDF bytes in Node 26+, modern browsers and workers. It has breaking changes and has not been published to npm. The public `jspdf` package still refers to upstream.
 
-**A library to generate PDFs in JavaScript.**
+## Build and try the fork
 
-You can [catch me on twitter](http://twitter.com/MrRio): [@MrRio](http://twitter.com/MrRio) or head over to [my company's website](http://parall.ax) for consultancy.
+Run `npm ci` and `npm run build` in the repository. `npm start` opens the Vite example gallery. Choose a TypeScript example to see the source and download the rendered PDF. Edit its module in `examples/js` to experiment. `npm run generate-docs` generates the API reference in `docs/`.
 
-jsPDF is now co-maintained by [yWorks - the diagramming experts](https://www.yworks.com/).
-
-## [Live Demo](https://parallax.github.io/jsPDF/) | [Documentation](https://parallax.github.io/jsPDF/docs/)
-
-## Install
-
-Recommended: get jsPDF from npm:
-
-```sh
-npm install jspdf --save
-# or
-yarn add jspdf
-```
+Run `npm pack` and install the resulting `.tgz` in a consumer. For a custom build, import the features you need in your application's entry module and let Vite bundle them. No concatenation or global plugin registry is needed. PDF JavaScript and automatic printing have been removed.
 
 For a classic browser script, load the IIFE build from your installed package:
 
@@ -121,7 +107,7 @@ For original image fidelity, prefer the encoded bytes over a decoded DOM image, 
 and requires same-origin or CORS permission. SVG rendering can still load external resources.
 
 Pass TrueType bytes directly to `doc.addFont(bytes, { family, style })`. The virtual file system has been removed.
-Regenerate old font converter scripts or decode their base64 before calling `addFont`.
+For legacy Base64 data use `Uint8Array.fromBase64(data)` before calling `addFont`.
 
 ### Optional codecs and compression
 
@@ -145,7 +131,7 @@ const doc = new jsPDF({ imageCodecs: [png], compression: flate, compress: true }
 
 `compression` supplies the encoder for PDF streams and non-PNG pixels. `compress: true` enables it for the document. PNG has its own encoder. To enable all codecs, install every peer in the table and import `jsPDF` from `jspdf/full`. Browser script tags already include them.
 
-Extensions now take a document argument instead of mutating `jsPDF.API`. For example, import the font converter's default function and call `registerFont(doc)` for each document.
+Forms, tables and canvas emulation are opt-in, with no extra peers. Use `withForms(doc)` from `jspdf/forms`, `withTables(doc)` from `jspdf/tables`, or `withCanvas(doc)` from `jspdf/canvas`. Each returns the same document with the additional methods. `jspdf/full` and the classic script include all three. `getTextDimensions` stays in core.
 
 ### Optional browser features
 

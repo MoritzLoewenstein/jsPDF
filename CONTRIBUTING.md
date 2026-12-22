@@ -52,7 +52,7 @@ preparing a pull request please follow these guidelines:
 - Write TypeScript. Vite 8 builds ES modules for Node and browsers and a classic browser script.
 - Use native ES2022 APIs and keep DOM access out of shared PDF generation paths.
 - Run `npm run lint` before committing. Use Biome to format new files.
-- Don't update the files in `dist` in regular pull requests. These are usually only updated when creating a new release.
+- Do not commit generated `dist` or `docs` files.
 - For the commit message, follow these guidelines:
   - Use the present tense ("Add feature" not "Added feature")
   - Use the imperative mood ("Move cursor to..." not "Moves cursor to...")
@@ -63,7 +63,7 @@ preparing a pull request please follow these guidelines:
 ### Building and Testing jsPDF
 
 Use Node 26 or newer. Build with `npm ci && npm run build`. This will fetch all dependencies and then compile the `dist`
-files and prepare the static examples in `generated/`. Run `npm start` to view them at `localhost:8000`.
+files. Run `npm start` to view the TypeScript examples and PDF previews.
 Run `npm run test-typings` to check the source and public declarations. `npm run generate-docs` strips types before JSDoc reads the comments.
 
 To test locally, run

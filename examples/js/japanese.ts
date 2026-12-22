@@ -1,10 +1,19 @@
-declare const demoAsset: Uint8Array;
-// The editor preloads the font bytes into demoAsset.
-var doc = new jsPDF();
+import { jsPDF } from "jspdf";
 
-doc.addFont(demoAsset, "Mouhitsu", "bold");
+export default async function example() {
+  const response = await fetch(
+    new URL("../../test/reference/MouhitsuBold.ttf", import.meta.url),
+  );
+  if (!response.ok) throw Error(response.statusText);
+  const demoAsset = new Uint8Array(await response.arrayBuffer());
+  let doc = new jsPDF();
 
-doc.setFont("Mouhitsu", "bold"); // set font
-doc.setFontSize(20);
+  doc.addFont(demoAsset, "Mouhitsu", "bold");
 
-doc.text("なに", 20, 20);
+  doc.setFont("Mouhitsu", "bold"); // set font
+  doc.setFontSize(20);
+
+  doc.text("なに", 20, 20);
+
+  return doc;
+}

@@ -1,28 +1,27 @@
-var name = prompt("What is your name?");
-var multiplier = parseInt(prompt("Enter a number:"), 10);
+import { jsPDF } from "jspdf";
 
-var doc = new jsPDF();
-doc.setFontSize(22);
-doc.text(20, 20, "Questions");
-doc.setFontSize(16);
-doc.text(20, 30, "This belongs to: " + name);
+export default function example() {
+  let name = prompt("What is your name?");
+  const multiplier = Number.parseInt(prompt("Enter a number:") ?? "", 10) || 1;
 
-for (var i = 1; i <= 12; i++) {
-  doc.text(20, 30 + i * 10, i + " x " + multiplier + " = ___");
-}
+  let doc = new jsPDF();
+  doc.setFontSize(22);
+  doc.text("Questions", 20, 20);
+  doc.setFontSize(16);
+  doc.text("This belongs to: " + name, 20, 30);
 
-doc.addPage();
-doc.setFontSize(22);
-doc.text(20, 20, "Answers");
-doc.setFontSize(16);
+  for (let i = 1; i <= 12; i++) {
+    doc.text(i + " x " + multiplier + " = ___", 20, 30 + i * 10);
+  }
 
-for (var i = 1; i <= 12; i++) {
-  doc.text(20, 30 + i * 10, i + " x " + multiplier + " = " + i * multiplier);
-}
+  doc.addPage();
+  doc.setFontSize(22);
+  doc.text("Answers", 20, 20);
+  doc.setFontSize(16);
 
-// You wouldn't normally call this - this is just to make the
-// demo not look broken as we've disabled auto update.
-declare const jsPDFEditor: { update(skipEval: boolean): void };
-if (typeof jsPDFEditor !== "undefined") {
-  jsPDFEditor.update(true);
+  for (let i = 1; i <= 12; i++) {
+    doc.text(i + " x " + multiplier + " = " + i * multiplier, 20, 30 + i * 10);
+  }
+
+  return doc;
 }

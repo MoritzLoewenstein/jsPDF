@@ -1,11 +1,20 @@
-declare const demoAsset: Uint8Array;
-// The editor preloads the font bytes into demoAsset.
-var doc = new jsPDF();
-doc.addFont(demoAsset, "Amiri", "normal");
+import { jsPDF } from "jspdf";
 
-doc.setFont("Amiri"); // set font
-doc.setFontSize(50);
+export default async function example() {
+  const response = await fetch(
+    new URL("../../test/reference/Amiri-Regular.ttf", import.meta.url),
+  );
+  if (!response.ok) throw Error(response.statusText);
+  const demoAsset = new Uint8Array(await response.arrayBuffer());
+  let doc = new jsPDF();
+  doc.addFont(demoAsset, "Amiri", "normal");
 
-var arabicText = "إذا لم تستح فاصنع ما شئت";
+  doc.setFont("Amiri"); // set font
+  doc.setFontSize(50);
 
-doc.text(arabicText, 10, 60);
+  let arabicText = "إذا لم تستح فاصنع ما شئت";
+
+  doc.text(arabicText, 10, 60);
+
+  return doc;
+}

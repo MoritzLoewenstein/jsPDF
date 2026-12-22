@@ -119,4 +119,10 @@ export interface Forms {
   AcroForm: typeof AcroForm;
 }
 export declare function withForms<T extends jsPDF>(doc: T): T & Forms;
-export declare const AcroFormAppearance: Readonly<Record<string, unknown>>;
+interface RadioAppearance {
+  createAppearanceStream(name: string): object;
+  getCA(): string;
+}
+export declare const AcroFormAppearance: {
+  RadioButton: { Cross: RadioAppearance; Circle: RadioAppearance };
+};
