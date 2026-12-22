@@ -1,5 +1,5 @@
 name: Continuous Integration
-on: [push, pull_request, workflow_dispatch, workflow_call]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 
@@ -39,3 +39,46 @@ jobs:
           name: tested-package
           path: '*.tgz'
           if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.repository == 'MoritzLoewenstein/jsPDF' && github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: npm
+    concurrency: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-package
+      - name: Check the tested package version on npm
+        id: registry
+        run: |
+          tar -xOf ./*.tgz package/package.json > manifest.json
+          test "$(jq -r .name manifest.json)" = '@moritzloewenstein/jspdf'
+          version=$(jq -r .version manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          status=$(curl -sS --max-time 30 --retry 2 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@moritzloewenstein%2Fjspdf/$version")
+          case "$status" in
+            200) echo "Version $version is already published; skipping." ;;
+            404) echo "unpublished=$version" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::npm registry returned HTTP $status"; exit 1 ;;
+          esac
+      - name: Bootstrap the first release with a granular npm token
+        if: steps.registry.outputs.unpublished == '5.0.0'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/bootstrap.npmrc
+        run: |
+          : "${NODE_AUTH_TOKEN:?Set NPM_TOKEN in the npm environment for the first release}"
+          echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          npm publish ./*.tgz --access public --ignore-scripts --provenance
+      - name: Publish subsequent releases with npm trusted publishing
+        if: steps.registry.outputs.unpublished != '' && steps.registry.outputs.unpublished != '5.0.0'
+        run: npm publish ./*.tgz --access public --ignore-scripts --provenance
