@@ -363,8 +363,8 @@ export default function install(jsPDFAPI: ModuleMethods) {
     return null;
   };
 
-  var isImageTypeSupported = function(type) {
-    return typeof jsPDFAPI["process" + type.toUpperCase()] === "function";
+  var isImageTypeSupported = function(doc, type) {
+    return typeof doc["process" + type.toUpperCase()] === "function";
   };
 
   var checkImagesForAlias = function(alias) {
@@ -893,7 +893,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
     var result;
     imageData = normalizeImageData(imageData);
     format = getImageFileTypeByImageData(imageData, format);
-    if (!isImageTypeSupported(format)) {
+    if (!isImageTypeSupported(this, format)) {
       throw new Error(
         "addImage does not support files of type '" +
           format +
@@ -952,7 +952,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
 
     imageData = normalizeImageData(imageData);
     format = getImageFileTypeByImageData(imageData);
-    if (!isImageTypeSupported(format)) {
+    if (!isImageTypeSupported(this, format)) {
       throw new Error(
         "addImage does not support files of type '" +
           format +

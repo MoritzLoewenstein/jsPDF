@@ -10,10 +10,6 @@ import filters from "./modules/filters.js";
 import javascript from "./modules/javascript.js";
 import outline from "./modules/outline.js";
 import jpeg from "./modules/jpeg_support.js";
-import { processPNG } from "./modules/png_support.js";
-import gif from "./modules/gif_support.js";
-import bmp from "./modules/bmp_support.js";
-import webp from "./modules/webp_support.js";
 import rgba from "./modules/rgba_support.js";
 import language from "./modules/setlanguage.js";
 import splitText from "./modules/split_text_to_size.js";
@@ -30,10 +26,10 @@ export type ModuleMethods = {
 };
 
 // Build the method table once, including the standard font metrics.
-const builtins: ModuleMethods = { ...forms, processPNG, addMetadata, events: [] };
+const builtins: ModuleMethods = { ...forms, addMetadata, events: [] };
 for (const install of [
   images, annotations, arabic, autoPrint, canvas, cell, context2d, filters,
-  javascript, outline, jpeg, gif, bmp, webp, rgba, language, splitText,
+  javascript, outline, jpeg, rgba, language, splitText,
   metrics, totalPages, preferences, utf8
 ]) install(builtins);
 

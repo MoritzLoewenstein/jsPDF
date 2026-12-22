@@ -14,7 +14,7 @@ if (mode !== "webworker" && mode !== "typescript") {
   else
     window.jspdf =
       mode === "esm"
-        ? await import("../dist/jspdf.es.js")
-        : await import("../src/index.js");
+        ? await import("../dist/jspdf.full.js")
+        : await import("../src/full.js");
   await import("./deployment/globals/loadGlobals.js");
 }

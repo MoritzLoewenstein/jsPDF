@@ -477,7 +477,14 @@ declare module "jspdf" {
     width: number;
   }
 
+  export interface ImageCodec {
+    readonly formats: readonly string[];
+    process(this: jsPDF, data: Uint8Array, index?: number, alias?: string | number, compression?: ImageCompression): Omit<ImageProperties, "fileType" | "alias" | "filter"> & { filter?: string; alias?: string | number };
+  }
+
   export interface jsPDFOptions {
+    imageCodecs?: readonly ImageCodec[];
+    compression?: (bytes: Uint8Array) => Uint8Array;
     orientation?: "p" | "portrait" | "l" | "landscape";
     unit?: "pt" | "px" | "in" | "mm" | "cm" | "ex" | "em" | "pc";
     format?: string | number[];
@@ -810,7 +817,7 @@ declare module "jspdf" {
     getImageProperties(
       imageData: string | Uint8Array | RGBAData
     ): ImageProperties;
-    processPNG(
+    processPNG?(
       imageData: Uint8Array | ArrayBuffer,
       index: number,
       alias: string | number,

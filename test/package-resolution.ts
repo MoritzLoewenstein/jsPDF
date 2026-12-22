@@ -8,9 +8,9 @@ import pkg from "jspdf/package.json" with { type: "json" };
 Reflect.deleteProperty(globalThis, "atob");
 Reflect.deleteProperty(globalThis, "btoa");
 const { default: PDF, jsPDF } = await import("jspdf");
-const doc = new PDF().text("No Base64 needed", 10, 10);
-assert.match(Buffer.from(doc.toUint8Array()).toString("latin1"), /^%PDF-/);
-assert.equal("output" in doc, false);
+const plain = new PDF().text("No Base64 needed", 10, 10);
+assert.match(Buffer.from(plain.toUint8Array()).toString("latin1"), /^%PDF-/);
+assert.equal("output" in plain, false);
 
 assert.equal(PDF, jsPDF);
 assert.throws(() => createRequire(import.meta.url)("jspdf"), {
@@ -24,9 +24,27 @@ const foreign = runInNewContext(
   "new Uint8Array([9, ...png, 8]).subarray(1, -1)",
   { png },
 );
-assert.equal(new PDF().getImageProperties(foreign).fileType, "PNG");
+const { png: codec } = await import("jspdf/png");
+const { flate } = await import("jspdf/compression");
+const options = { imageCodecs: [codec] };
+const doc = new PDF(options);
+assert.throws(() => plain.getImageProperties(png), /PNG/);
+assert.throws(
+  () => new PDF({ compress: true }).toUint8Array(),
+  /jspdf\/compression/,
+);
 assert.match(
-  Buffer.from(new PDF().addImage(foreign, 0, 0, 1, 1).toUint8Array()).toString("latin1"),
+  Buffer.from(
+    new PDF({ compression: flate, compress: true }).toUint8Array(),
+  ).toString("latin1"),
+  /FlateDecode/,
+);
+assert.equal(new PDF().processPNG, undefined);
+assert.equal(doc.getImageProperties(foreign).fileType, "PNG");
+assert.match(
+  Buffer.from(
+    new PDF(options).addImage(foreign, 0, 0, 1, 1).toUint8Array(),
+  ).toString("latin1"),
   /\/Subtype \/Image/,
 );
 const font = readFileSync(new URL("reference/PTSans.ttf", import.meta.url));
@@ -47,9 +65,16 @@ doc.addImage(
   20,
   20,
 );
-assert.equal(Buffer.from(doc.toUint8Array()).toString("latin1").match(/\/Subtype \/Image/g)?.length, 1);
+assert.equal(
+  Buffer.from(doc.toUint8Array())
+    .toString("latin1")
+    .match(/\/Subtype \/Image/g)?.length,
+  1,
+);
 assert.match(
-  Buffer.from(new PDF().addImage(png, "PNG", 0, 0, 20, 20).toUint8Array()).toString("latin1"),
+  Buffer.from(
+    new PDF(options).addImage(png, "PNG", 0, 0, 20, 20).toUint8Array(),
+  ).toString("latin1"),
   /\/Subtype \/Image/,
 );
 for (const format of ["es", "iife"]) {

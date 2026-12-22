@@ -5582,6 +5582,10 @@ function jsPDF(options) {
     return buildDocument();
   };
   Object.assign(API, methods);
+  for (const codec of options.imageCodecs ?? []) {
+    for (const format of codec.formats) API["process" + format] = codec.process;
+  }
+  API.deflate = options.compression ?? missingCompression;
   for (const [topic, handler] of hooks) events.subscribe(topic, handler);
 
   function getUnscaledPageWidth(pageNumber) {
@@ -5717,6 +5721,10 @@ function jsPDF(options) {
 
   events.publish("initialized");
   return API;
+}
+
+function missingCompression(): never {
+  throw new Error("Flate compression requires { compression: flate } from jspdf/compression.");
 }
 
 jsPDF.AcroForm = AcroForm;

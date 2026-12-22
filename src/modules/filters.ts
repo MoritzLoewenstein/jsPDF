@@ -9,7 +9,6 @@
 
 import { pdfBytes } from "../libs/pdfWriter.js";
 import type { ModuleMethods } from "../modules.js";
-import { zlibSync } from "../libs/fflate.js";
 
 export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
@@ -96,7 +95,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
           break;
         case "FlateEncode":
         case "/FlateEncode":
-          data = zlibSync(data);
+          data = this.deflate(data);
           reverseChain.push("/FlateDecode");
           break;
         default:

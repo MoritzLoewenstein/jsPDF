@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import { jsPDF } from "jspdf";
+import { flate } from "jspdf/compression";
 
 var AmiriRegular = fs.readFileSync("../../test/reference/Amiri-Regular.ttf");
 
-var doc = new jsPDF({ compress: true });
+var doc = new jsPDF({ compress: true, compression: flate });
 doc.addFont(AmiriRegular, "Amiri", "normal");
 
 doc.setFont("Amiri"); // set font

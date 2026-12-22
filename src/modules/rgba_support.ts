@@ -25,7 +25,6 @@
  */
 
 import type { ModuleMethods } from "../modules.js";
-import { zlibSync } from "../libs/fflate.js";
 
 /**
  * jsPDF RGBA array PlugIn
@@ -68,7 +67,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
     }
 
     const compress = compression && compression !== this.image_compression.NONE;
-    const encode = (bytes: Uint8Array) => compress ? zlibSync(bytes) : bytes;
+    const encode = (bytes: Uint8Array) => compress ? this.deflate(bytes) : bytes;
 
     return {
       sMask: needsMask ? encode(alphaOut) : undefined,

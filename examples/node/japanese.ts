@@ -2,10 +2,11 @@
 
 import fs from "node:fs";
 import { jsPDF } from "jspdf";
+import { flate } from "jspdf/compression";
 
 var MouhitsuBold = fs.readFileSync("../../test/reference/MouhitsuBold.ttf");
 
-var doc = new jsPDF({ compress: true });
+var doc = new jsPDF({ compress: true, compression: flate });
 
 doc.addFont(MouhitsuBold, "Mouhitsu", "bold");
 

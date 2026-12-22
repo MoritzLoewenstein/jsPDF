@@ -25,8 +25,8 @@
  */
 
 
-import { zlibSync } from "../libs/fflate.js";
-import { decode as decodePng } from "../libs/fast-png.js";
+import { zlibSync } from "fflate";
+import { decode as decodePng } from "fast-png";
 
 /*
  * @see http://www.w3.org/TR/PNG-Chunks.html
@@ -52,7 +52,7 @@ import { decode as decodePng } from "../libs/fast-png.js";
  * @name processPNG
  * Entry point: process a PNG and return image dict and metadata for jsPDF
  */
-export const processPNG = function(imageData, index, alias, compression) {
+const processPNG = function(imageData, index, alias, compression) {
   if (this.__addimage__.isArrayBuffer(imageData)) {
     imageData = new Uint8Array(imageData);
   }
@@ -192,12 +192,9 @@ function idatStream(bytes) {
 }
 
 function canCompress(value) {
-  return value !== "NONE" && hasCompressionJS();
+  return value !== "NONE";
 }
 
-function hasCompressionJS() {
-  return typeof zlibSync === "function";
-}
 function compressBytes(
   bytes,
   lineByteLength,
@@ -520,3 +517,5 @@ function convertUint16ArrayToUint8Array(data) {
   }
   return out;
 }
+
+export const png = { formats: ["PNG"], process: processPNG };

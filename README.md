@@ -70,9 +70,10 @@ The package is ESM-only. Replace `require("jspdf")` with an ES import, or use `a
 
 ```javascript
 import { jsPDF } from "jspdf";
+import { png } from "jspdf/png";
 import { readFile, writeFile } from "node:fs/promises";
 
-const doc = new jsPDF();
+const doc = new jsPDF({ imageCodecs: [png] }); // npm install fast-png fflate
 doc.text("Hello world!", 10, 10);
 doc.addImage(await readFile("logo.png"), "PNG", 10, 20, 30, 30);
 await writeFile("a4.pdf", doc.toUint8Array());
@@ -122,14 +123,36 @@ and requires same-origin or CORS permission. SVG rendering can still load extern
 Pass TrueType bytes directly to `doc.addFont(bytes, family, style)`. The virtual file system has been removed.
 Regenerate old font converter scripts or decode their base64 before calling `addFont`.
 
+### Optional codecs and compression
+
+`jspdf` has no runtime dependencies. It supports text, fonts, drawing, JPEG and raw RGBA in Node, browsers and workers. Install only the peers you use:
+
+| Import | Install |
+| --- | --- |
+| `png` from `jspdf/png` | `fast-png fflate` |
+| `gif` from `jspdf/gif` | `modern-gif` |
+| `bmp` from `jspdf/bmp` | `@stacksjs/ts-bmp` |
+| `webp` from `jspdf/webp` | `@nktkas/webp @stacksjs/ts-webp` |
+| `flate` from `jspdf/compression` | `fflate` |
+
+```js
+import { jsPDF } from "jspdf";
+import { png } from "jspdf/png";
+import { flate } from "jspdf/compression";
+
+const doc = new jsPDF({ imageCodecs: [png], compression: flate, compress: true });
+```
+
+`compression` supplies the encoder for PDF streams and non-PNG pixels. `compress: true` enables it for the document. PNG has its own encoder. To enable all codecs, install every peer in the table and import `jsPDF` from `jspdf/full`. Browser script tags already include them.
+
+Extensions now take a document argument instead of mutating `jsPDF.API`. For example, import the font converter's default function and call `registerFont(doc)` for each document.
+
 ### Optional browser features
 
 For a 2D canvas, pass `context.getImageData(0, 0, canvas.width, canvas.height)` directly to `doc.addImage`.
 Decode DOM images in the application or supply the original encoded bytes.
 
-The `jspdf` entry point works in Node, browsers and workers. It includes PNG (`fast-png`), GIF (`modern-gif`),
-BMP (`@stacksjs/ts-bmp`), WebP (`@nktkas/webp` for VP8L, `@stacksjs/ts-webp` for VP8)
-and synchronous compression (`fflate`). HTML layout belongs in the calling application.
+HTML layout belongs in the calling application.
 SVG rendering is a separate module with an optional peer.
 
 ```sh

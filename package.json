@@ -17,7 +17,31 @@
       "import": "./dist/jspdf.svg.js"
     },
     "./dist/*": "./dist/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./png": {
+      "types": "./types/png.d.ts",
+      "import": "./dist/jspdf.png.js"
+    },
+    "./gif": {
+      "types": "./types/gif.d.ts",
+      "import": "./dist/jspdf.gif.js"
+    },
+    "./bmp": {
+      "types": "./types/bmp.d.ts",
+      "import": "./dist/jspdf.bmp.js"
+    },
+    "./webp": {
+      "types": "./types/webp.d.ts",
+      "import": "./dist/jspdf.webp.js"
+    },
+    "./compression": {
+      "types": "./types/compression.d.ts",
+      "import": "./dist/jspdf.compression.js"
+    },
+    "./full": {
+      "types": "./types/full.d.ts",
+      "import": "./dist/jspdf.full.js"
+    }
   },
   "files": [
     "dist",
@@ -47,7 +71,8 @@
     "and_chr >= 140",
     "and_ff >= 133"
   ],
-  "dependencies": {
+  "peerDependencies": {
+    "canvg": "^4.0.3",
     "@nktkas/webp": "^1.0.0",
     "@stacksjs/ts-bmp": "^0.1.1",
     "@stacksjs/ts-webp": "^0.1.7",
@@ -55,11 +80,26 @@
     "fflate": "^0.8.4",
     "modern-gif": "^2.1.0"
   },
-  "peerDependencies": {
-    "canvg": "^4.0.3"
-  },
   "peerDependenciesMeta": {
     "canvg": {
+      "optional": true
+    },
+    "@nktkas/webp": {
+      "optional": true
+    },
+    "@stacksjs/ts-bmp": {
+      "optional": true
+    },
+    "@stacksjs/ts-webp": {
+      "optional": true
+    },
+    "fast-png": {
+      "optional": true
+    },
+    "fflate": {
+      "optional": true
+    },
+    "modern-gif": {
       "optional": true
     }
   },
@@ -74,7 +114,13 @@
     "playwright": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@nktkas/webp": "^1.0.0",
+    "@stacksjs/ts-bmp": "^0.1.1",
+    "@stacksjs/ts-webp": "^0.1.7",
+    "fast-png": "^8.0.0",
+    "fflate": "^0.8.4",
+    "modern-gif": "^2.1.0"
   },
   "scripts": {
     "start": "vite --port 8000",

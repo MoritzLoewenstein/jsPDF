@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 
-import * as jsPDF from "../../../dist/jspdf.es.js";
+import * as jsPDF from "../../../dist/jspdf.full.js";
 
 global.loadGlobals = function() {
   global.jsPDF = jsPDF.jsPDF;

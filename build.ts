@@ -15,7 +15,7 @@ writeFileSync("generated/src/license.js", banner);
 
 for (const target of ["es", "iife"]) {
   const script = target === "iife";
-  const external = script ? [] : Object.keys(pkg.dependencies);
+  const external = script ? [] : Object.keys(pkg.peerDependencies);
   for (const min of [false, true]) {
     await build({
       configFile: false,
@@ -29,7 +29,7 @@ for (const target of ["es", "iife"]) {
         sourcemap: true,
         minify: min ? "oxc" : false,
         lib: {
-          entry: "src/index.ts",
+          entry: script ? "src/full.ts" : "src/index.ts",
           name: "jspdf",
           formats: [script ? "iife" : "es"],
           fileName: () => `jspdf.${target}${min ? ".min" : ""}.js`,
@@ -50,6 +50,15 @@ for (const target of ["es", "iife"]) {
 }
 
 await build({
+  plugins: [
+    {
+      name: "reuse-core",
+      enforce: "pre",
+      resolveId(id) {
+        if (id === "./index.js") return { id: "jspdf", external: true };
+      },
+    },
+  ],
   configFile: false,
   build: {
     target: "es2022",
@@ -57,7 +66,15 @@ await build({
     sourcemap: true,
     minify: false,
     lib: {
-      entry: { svg: "src/modules/svg.ts" },
+      entry: {
+        svg: "src/modules/svg.ts",
+        png: "src/modules/png_support.ts",
+        bmp: "src/modules/bmp_support.ts",
+        webp: "src/modules/webp_support.ts",
+        gif: "src/modules/gif_support.ts",
+        compression: "src/compression.ts",
+        full: "src/full.ts",
+      },
       formats: ["es"],
       fileName: (_, name) => `jspdf.${name}.js`,
     },
