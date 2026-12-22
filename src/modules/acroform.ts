@@ -3100,19 +3100,6 @@ jsPDFAPI.AcroFormTextField = AcroFormTextField;
 jsPDFAPI.AcroFormPasswordField = AcroFormPasswordField;
 jsPDFAPI.AcroFormAppearance = AcroFormAppearance;
 
-jsPDFAPI.AcroForm = {
-  ChoiceField: AcroFormChoiceField,
-  ListBox: AcroFormListBox,
-  ComboBox: AcroFormComboBox,
-  EditBox: AcroFormEditBox,
-  Button: AcroFormButton,
-  PushButton: AcroFormPushButton,
-  RadioButton: AcroFormRadioButton,
-  CheckBox: AcroFormCheckBox,
-  TextField: AcroFormTextField,
-  PasswordField: AcroFormPasswordField,
-  Appearance: AcroFormAppearance,
-};
 
 const AcroForm = {
   ChoiceField: AcroFormChoiceField,
@@ -3128,9 +3115,13 @@ const AcroForm = {
   Appearance: AcroFormAppearance,
 };
 
+jsPDFAPI.AcroForm = AcroForm;
+
 export default jsPDFAPI;
 
 export {
+  AcroFormField,
+  AcroFormChildClass,
   AcroForm,
   AcroFormChoiceField,
   AcroFormListBox,

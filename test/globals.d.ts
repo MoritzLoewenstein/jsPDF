@@ -5,10 +5,10 @@ type PluginConstructor = {
   new (...args: unknown[]): PluginObject;
   (...args: unknown[]): PluginObject;
 };
-type TestLibrary = typeof import("../src/index.ts");
+type TestLibrary = typeof import("../src/full.ts");
 
 declare global {
-  var jsPDF: PluginConstructor & typeof import("../src/jspdf.ts").jsPDF;
+  var jsPDF: PluginConstructor & TestLibrary["jsPDF"];
   var jspdf: TestLibrary;
   var AcroForm: TestLibrary["AcroForm"];
   var ChoiceField: typeof AcroForm.ChoiceField;

@@ -4,7 +4,6 @@ import { PDFWriter, pdfBytes, streamBytes } from "./libs/pdfWriter.js";
 import { parseRGB } from "./libs/rgbcolor.js";
 import { toPDFName } from "./libs/pdfname.js";
 import { methods, hooks } from "./modules.js";
-import { AcroForm } from "./modules/acroform.js";
 import { TTFFont } from "./libs/ttffont.js";
 import { BidiEngine } from "./libs/bidiEngine.js";
 import type * as PDF from "jspdf";
@@ -192,7 +191,6 @@ class TilingPattern extends Pattern {
 interface jsPDF extends PDF.jsPDF {}
 class jsPDF {
   static version = import.meta.env.JSPDF_VERSION || "0.0.0";
-  static AcroForm = AcroForm;
   static __bidiEngine__ = BidiEngine;
   internal = {} as PDF.jsPDF["internal"];
   #privateMethods?: Record<string, Function>;

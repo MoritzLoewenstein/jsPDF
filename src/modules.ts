@@ -1,10 +1,6 @@
-import forms from "./modules/acroform.js";
 import images from "./modules/addimage.js";
 import annotations from "./modules/annotations.js";
 import arabic from "./modules/arabic.js";
-import canvas from "./modules/canvas.js";
-import cell from "./modules/cell.js";
-import context2d from "./modules/context2d.js";
 import filters from "./modules/filters.js";
 import outline from "./modules/outline.js";
 import jpeg from "./modules/jpeg_support.js";
@@ -21,14 +17,11 @@ import { bidiEngineFunction } from "./libs/bidiEngine.js";
 import type { ModuleMethods } from "./moduleMethods.js";
 
 // Build the method table once, including the standard font metrics.
-const builtins: ModuleMethods = { ...forms, addMetadata, events: [] };
+const builtins: ModuleMethods = { addMetadata, events: [] };
 for (const install of [
   images,
   annotations,
   arabic,
-  canvas,
-  cell,
-  context2d,
   filters,
   outline,
   jpeg,

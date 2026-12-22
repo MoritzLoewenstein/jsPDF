@@ -11,6 +11,25 @@ const { default: PDF, jsPDF } = await import("jspdf");
 const plain = new PDF().text("No Base64 needed", 10, 10);
 assert.match(Buffer.from(plain.toUint8Array()).toString("latin1"), /^%PDF-/);
 assert.equal("output" in plain, false);
+assert.equal(typeof plain.getTextDimensions("Text").w, "number");
+const { withForms, AcroFormTextField } = await import("jspdf/forms");
+const { withTables } = await import("jspdf/tables");
+const { withCanvas } = await import("jspdf/canvas");
+const extended = withCanvas(withTables(withForms(new PDF())));
+assert.equal(typeof extended.table, "function");
+assert.equal(extended.canvas.getContext("2d"), extended.context2d);
+assert.equal(withCanvas(extended).context2d, extended.context2d);
+const field = new AcroFormTextField();
+field.Rect = [10, 10, 40, 10];
+extended.addField(field);
+assert.match(
+  Buffer.from(extended.toUint8Array()).toString("latin1"),
+  /\/AcroForm /,
+);
+for (const feature of ["addField", "canvas", "context2d", "table"]) {
+  assert.equal(feature in plain, false);
+  assert.equal(feature in new PDF(), false);
+}
 
 assert.equal(PDF, jsPDF);
 assert.throws(() => createRequire(import.meta.url)("jspdf"), {

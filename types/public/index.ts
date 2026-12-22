@@ -49,1208 +49,877 @@
  *    kim3er, mfo, alnorth, Flamenco
  */
 
-  export interface Annotation {
-    type: "text" | "freetext" | "link";
-    title?: string;
-    bounds: {
-      x: number;
-      y: number;
-      w: number;
-      h: number;
-    };
-    contents: string;
-    open?: boolean;
-    color?: string;
-    name?: string;
-    top?: number;
-    pageNumber?: number;
-  }
-
-  export interface TextWithLinkOptions {
-    pageNumber?: number;
-    magFactor?: "Fit" | "FitH" | "FitV" | "XYZ";
-    zoom?: number;
-  }
-
-  //jsPDF plugin: viewerPreferences
-
-  export interface ViewerPreferencesInput {
-    HideToolbar?: boolean;
-    HideMenubar?: boolean;
-    HideWindowUI?: boolean;
-    FitWindow?: boolean;
-    CenterWindow?: boolean;
-    DisplayDocTitle?: boolean;
-    NonFullScreenPageMode?: "UseNone" | "UseOutlines" | "UseThumbs" | "UseOC";
-    Direction?: "L2R" | "R2L";
-    ViewArea?: "MediaBox" | "CropBox" | "TrimBox" | "BleedBox" | "ArtBox";
-    ViewClip?: "MediaBox" | "CropBox" | "TrimBox" | "BleedBox" | "ArtBox";
-    PrintArea?: "MediaBox" | "CropBox" | "TrimBox" | "BleedBox" | "ArtBox";
-    PrintClip?: "MediaBox" | "CropBox" | "TrimBox" | "BleedBox" | "ArtBox";
-    PrintScaling?: "AppDefault" | "None";
-    Duplex?: "Simplex" | "DuplexFlipShortEdge" | "DuplexFlipLongEdge" | "none";
-    PickTrayByPDFSize?: boolean;
-    PrintPageRange?: number[][];
-    NumCopies?: number;
-  }
-
-  //jsPDF plugin: Outline
-
-  export interface Outline {
-    add(parent: any, title: string, options: OutlineOptions): OutlineItem;
-  }
-  export interface OutlineItem {
-    title: string;
-    options: any;
-    children: any[];
-  }
-  export interface OutlineOptions {
-    pageNumber: number;
-  }
-  // jsPDF plugin: AcroForm
-  export declare abstract class AcroFormField {}
-  export interface AcroFormField {
-    constructor(): AcroFormField;
-    showWhenPrinted: boolean;
+export interface Annotation {
+  type: "text" | "freetext" | "link";
+  title?: string;
+  bounds: {
     x: number;
     y: number;
-    width: number;
-    height: number;
-    fieldName: string;
-    fontName: string;
-    fontStyle: string;
-    fontSize: number;
-    maxFontSize: number;
-    color: string;
-    defaultValue: string;
-    value: string;
-    hasAnnotation: boolean;
-    readOnly: boolean;
-    required: boolean;
-    noExport: boolean;
-    get textAlign(): "left" | "center" | "right";
-    set textAlign(value: "left" | "center" | "right" | 0 | 1 | 2);
-  }
-
-  export declare class AcroFormChoiceField {}
-  export interface AcroFormChoiceField extends AcroFormField {
-    topIndex: number;
-    getOptions(): string[];
-    setOptions(value: string[]): void;
-    addOption(value: string): void;
-    removeOption(value: string, allEntries?: boolean): void;
-    combo: boolean;
-    edit: boolean;
-    sort: boolean;
-    multiSelect: boolean;
-    doNotSpellCheck: boolean;
-    commitOnSelChange: boolean;
-  }
-
-  export declare class AcroFormListBox {}
-  export interface AcroFormListBox extends AcroFormChoiceField {}
-
-  export declare class AcroFormComboBox {}
-  export interface AcroFormComboBox extends AcroFormListBox {}
-
-  export declare class AcroFormEditBox {}
-  export interface AcroFormEditBox extends AcroFormComboBox {}
-
-  export declare class AcroFormButton {}
-  export interface AcroFormButton extends AcroFormField {
-    noToggleToOff: boolean;
-    radio: boolean;
-    pushButton: boolean;
-    radioIsUnison: boolean;
-    caption: string;
-    appearanceState: any;
-  }
-
-  export declare class AcroFormPushButton {}
-  export interface AcroFormPushButton extends AcroFormButton {}
-
-  export declare class AcroFormChildClass {}
-  export interface AcroFormChildClass extends AcroFormField {
-    Parent: any;
-    optionName: string;
-    caption: string;
-    Rect: number[];
-    AS: string;
-    appearanceState: string;
-  }
-
-  export declare class AcroFormRadioButton {}
-  export interface AcroFormRadioButton extends AcroFormButton {
-    setAppearance(appearance: {
-      createAppearanceStream(name: string): object;
-      getCA(): string;
-    }): void;
-    setAppearance(appearance: string): void;
-    createOption(name: string): AcroFormChildClass;
-  }
-
-  export declare class AcroFormCheckBox {}
-  export interface AcroFormCheckBox extends AcroFormButton {
-    appearanceState: "On" | "Off";
-  }
-
-  export declare class AcroFormTextField {}
-  export interface AcroFormTextField extends AcroFormField {
-    multiline: boolean;
-    fileSelect: boolean;
-    doNotSpellCheck: boolean;
-    doNotScroll: boolean;
-    comb: boolean;
-    richText: boolean;
-    maxLength: number;
-    hasAppearanceStream: boolean;
-  }
-
-  export declare class AcroFormPasswordField {}
-  export interface AcroFormPasswordField extends AcroFormTextField {}
-  // jsPDF plugin: Context2D
-
-  export interface Gradient {
-    addColorStop(position: number, color: string): void;
-    getColor(): string;
-  }
-
-  export interface Context2d {
-    autoPaging: boolean;
-    margin: number[];
-    direction: "ltr" | "rtl" | "inherit";
-    fillStyle: string | Gradient;
-    filter: string;
-    font: string;
-    globalAlpha: number;
-    globalCompositeOperation: "source-over";
-    imageSmoothingEnabled: boolean;
-    imageSmoothingQuality: "low" | "high";
-    ignoreClearRect: boolean;
-    lastBreak: number;
-    lineCap: "butt" | "round" | "square";
-    lineDashOffset: number;
-    lineJoin: "bevel" | "round" | "miter";
-    lineWidth: number;
-    miterLimit: number;
-    pageBreaks: number[];
-    pageWrapXEnabled: boolean;
-    pageWrapYEnabled: boolean;
-    posX: number;
-    posY: number;
-    shadowBlur: number;
-    shadowColor: string;
-    shadowOffsetX: number;
-    shadowOffsetY: number;
-    strokeStyle: string | Gradient;
-    textAlign: "right" | "end" | "center" | "left" | "start";
-    textBaseline:
-      | "alphabetic"
-      | "bottom"
-      | "top"
-      | "hanging"
-      | "middle"
-      | "ideographic";
-    arc(
-      x: number,
-      y: number,
-      radius: number,
-      startAngle: number,
-      endAngle: number,
-      counterclockwise: boolean
-    ): void;
-    arcTo(x1: number, y1: number, x2: number, y2: number, radius: number): void;
-    beginPath(): void;
-    bezierCurveTo(
-      cp1x: number,
-      cp1y: number,
-      cp2x: number,
-      cp2y: number,
-      x: number,
-      y: number
-    ): void;
-    clearRect(x: number, y: number, w: number, h: number): void;
-    clip(fillRule?: "nonzero" | "evenodd"): jsPDF;
-    clipEvenOdd(): jsPDF;
-    closePath(): void;
-    createLinearGradient(
-      x0: number,
-      y0: number,
-      x1: number,
-      y1: number
-    ): Gradient;
-    createPattern(): Gradient;
-    createRadialGradient(): Gradient;
-    drawImage(
-      img: string,
-      x: number,
-      y: number,
-      width: number,
-      height: number
-    ): void;
-    drawImage(
-      img: string,
-      sx: number,
-      sy: number,
-      swidth: number,
-      sheight: number,
-      x: number,
-      y: number,
-      width: number,
-      height: number
-    ): void;
-    fill(): void;
-    fillRect(x: number, y: number, w: number, h: number): void;
-    fillText(text: string, x: number, y: number, maxWidth?: number): void;
-    lineTo(x: number, y: number): void;
-    measureText(text: string): number;
-    moveTo(x: number, y: number): void;
-    quadraticCurveTo(cpx: number, cpy: number, x: number, y: number): void;
-    rect(x: number, y: number, w: number, h: number): void;
-    restore(): void;
-    rotate(angle: number): void;
-    save(): void;
-    scale(scalewidth: number, scaleheight: number): void;
-    setTransform(
-      a: number,
-      b: number,
-      c: number,
-      d: number,
-      e: number,
-      f: number
-    ): void;
-    stroke(): void;
-    strokeRect(x: number, y: number, w: number, h: number): void;
-    strokeText(text: string, x: number, y: number, maxWidth?: number): void;
-    transform(
-      a: number,
-      b: number,
-      c: number,
-      d: number,
-      e: number,
-      f: number
-    ): void;
-    translate(x: number, y: number): void;
-  }
-
-  export type ImageCompression = "NONE" | "FAST" | "MEDIUM" | "SLOW";
-  export type ColorSpace =
-    | "DeviceRGB"
-    | "DeviceGray"
-    | "DeviceCMYK"
-    | "CalGray"
-    | "CalRGB"
-    | "Lab"
-    | "ICCBased"
-    | "Indexed"
-    | "Pattern"
-    | "Separation"
-    | "DeviceN";
-
-  export type ImageFormat =
-    | "RGBA"
-    | "UNKNOWN"
-    | "PNG"
-    | "TIFF"
-    | "JPG"
-    | "JPEG"
-    | "JPEG2000"
-    | "GIF87a"
-    | "GIF89a"
-    | "WEBP"
-    | "BMP";
-
-  export interface ImageOptions extends ImagePlacement {
-    imageData:
-      | string
-      | Uint8Array
-      | RGBAData;
-  }
-
-  export interface FontOptions {
-    family: string;
-    style?: string;
-    weight?: string | number;
-    encoding?: "StandardEncoding" | "MacRomanEncoding" | "Identity-H" | "WinAnsiEncoding";
-  }
-
-  export interface ImagePlacement {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    alias?: string;
-    compression?: ImageCompression;
-    rotation?: number;
-    format?: ImageFormat;
-  }
-  export interface ImageProperties {
-    alias: number;
-    width: number;
-    height: number;
-    colorSpace: ColorSpace;
-    bitsPerComponent: number;
-    filter: string;
-    decodeParameters?: string;
-    transparency?: any;
-    palette?: any;
-    sMask?: Uint8Array;
-    predictor?: number;
-    index: number;
-    data: Uint8Array;
-    fileType: ImageFormat;
-  }
-
-  export interface TextOptionsLight {
-    align?: "left" | "center" | "right" | "justify";
-    angle?: number | Matrix;
-    baseline?:
-      | "alphabetic"
-      | "ideographic"
-      | "bottom"
-      | "top"
-      | "middle"
-      | "hanging";
-    flags?: {
-      noBOM: boolean;
-      autoencode: boolean;
-    };
-    rotationDirection?: 0 | 1;
-    charSpace?: number;
-    horizontalScale?: number;
-    lineHeightFactor?: number;
-    maxWidth?: number;
-    renderingMode?:
-      | "fill"
-      | "stroke"
-      | "fillThenStroke"
-      | "invisible"
-      | "fillAndAddForClipping"
-      | "strokeAndAddPathForClipping"
-      | "fillThenStrokeAndAddToPathForClipping"
-      | "addToPathForClipping";
-    isInputVisual?: boolean;
-    isOutputVisual?: boolean;
-    isInputRtl?: boolean;
-    isOutputRtl?: boolean;
-    isSymmetricSwapping?: boolean;
-  }
-  export interface TextOptions extends TextOptionsLight {
-    text: string | string[];
-    x: number;
-    y: number;
-  }
-
-  export interface TableRowData {
-    row?: number;
-    data?: any[];
-  }
-
-  export interface TableCellData {
-    row?: number;
-    col?: number;
-    data?: any;
-  }
-
-  export interface TableConfig {
-    printHeaders?: boolean;
-    autoSize?: boolean;
-    margins?: {
-      top: number;
-      bottom: number;
-      left: number;
-      width: number;
-    };
-    fontSize?: number;
-    padding?: number;
-    headerBackgroundColor?: string;
-    headerTextColor?: string;
-    rowStart?: (e: TableRowData, doc: jsPDF) => void;
-    cellStart?: (e: TableCellData, doc: jsPDF) => void;
-    css?: {
-      "font-size": number;
-    };
-  }
-
-  export interface CellConfig {
-    name: string;
-    prompt: string;
-    align: "left" | "center" | "right";
-    padding: number;
-    width: number;
-  }
-
-  export interface ImageCodec {
-    readonly formats: readonly string[];
-    process(this: jsPDF, data: Uint8Array, index?: number, alias?: string | number, compression?: ImageCompression): Omit<ImageProperties, "fileType" | "alias" | "filter"> & { filter?: string; alias?: string | number };
-  }
-
-  export interface jsPDFOptions {
-    imageCodecs?: readonly ImageCodec[];
-    compression?: (bytes: Uint8Array) => Uint8Array;
-    orientation?: "p" | "portrait" | "l" | "landscape";
-    unit?: "pt" | "px" | "in" | "mm" | "cm" | "ex" | "em" | "pc";
-    format?: string | number[];
-    compress?: boolean;
-    precision?: number;
-    filters?: string[];
-    userUnit?: number;
-    putOnlyUsedFonts?: boolean;
-    hotfixes?: string[];
-    floatPrecision?: number | "smart";
-  }
-
-  export interface Point {
-    x: number;
-    y: number;
-  }
-
-  export interface Rectangle extends Point {
     w: number;
     h: number;
-  }
+  };
+  contents: string;
+  open?: boolean;
+  color?: string;
+  name?: string;
+  top?: number;
+  pageNumber?: number;
+}
 
-  export interface PageInfo {
-    objId: number;
-    pageNumber: number;
-    pageContext: any;
-  }
+export interface TextWithLinkOptions {
+  pageNumber?: number;
+  magFactor?: "Fit" | "FitH" | "FitV" | "XYZ";
+  zoom?: number;
+}
 
-  export interface Font {
-    id: string;
-    encoding: string;
-    fontName: string;
-    fontStyle: string;
-    isStandardFont: boolean;
-    metadata: any;
-    objectNumber: number;
-    postScriptName: string;
-  }
+//jsPDF plugin: viewerPreferences
 
-  export interface DocumentProperties {
-    title?: string;
-    subject?: string;
-    author?: string;
-    keywords?: string;
-    creator?: string;
-  }
+export interface ViewerPreferencesInput {
+  HideToolbar?: boolean;
+  HideMenubar?: boolean;
+  HideWindowUI?: boolean;
+  FitWindow?: boolean;
+  CenterWindow?: boolean;
+  DisplayDocTitle?: boolean;
+  NonFullScreenPageMode?: "UseNone" | "UseOutlines" | "UseThumbs" | "UseOC";
+  Direction?: "L2R" | "R2L";
+  ViewArea?: "MediaBox" | "CropBox" | "TrimBox" | "BleedBox" | "ArtBox";
+  ViewClip?: "MediaBox" | "CropBox" | "TrimBox" | "BleedBox" | "ArtBox";
+  PrintArea?: "MediaBox" | "CropBox" | "TrimBox" | "BleedBox" | "ArtBox";
+  PrintClip?: "MediaBox" | "CropBox" | "TrimBox" | "BleedBox" | "ArtBox";
+  PrintScaling?: "AppDefault" | "None";
+  Duplex?: "Simplex" | "DuplexFlipShortEdge" | "DuplexFlipLongEdge" | "none";
+  PickTrayByPDFSize?: boolean;
+  PrintPageRange?: number[][];
+  NumCopies?: number;
+}
 
-  export interface PatternData {
-    key: string;
-    matrix?: Matrix;
-    boundingBox?: number[];
-    xStep?: number;
-    yStep?: number;
-  }
+//jsPDF plugin: Outline
 
-  // Single dimensional array of RGBA values. For example from canvas getImageData.
-  export interface RGBAData {
-    data: Uint8ClampedArray;
-    width: number;
-    height: number;
-  }
+export interface Outline {
+  add(parent: any, title: string, options: OutlineOptions): OutlineItem;
+}
+export interface OutlineItem {
+  title: string;
+  options: any;
+  children: any[];
+}
+export interface OutlineOptions {
+  pageNumber: number;
+}
+export type ImageCompression = "NONE" | "FAST" | "MEDIUM" | "SLOW";
+export type ColorSpace =
+  | "DeviceRGB"
+  | "DeviceGray"
+  | "DeviceCMYK"
+  | "CalGray"
+  | "CalRGB"
+  | "Lab"
+  | "ICCBased"
+  | "Indexed"
+  | "Pattern"
+  | "Separation"
+  | "DeviceN";
 
-  export interface PubSub {
-    subscribe(
-      topic: string,
-      callback: (...args: any[]) => void,
-      once?: boolean
-    ): string;
-    unsubscribe(token: string): boolean;
-    publish(topic: string, ...args: any[]): void;
-    getTopics(): Record<
-      string,
-      Record<string, [(...args: any[]) => void, boolean]>
-    >;
-  }
+export type ImageFormat =
+  | "RGBA"
+  | "UNKNOWN"
+  | "PNG"
+  | "TIFF"
+  | "JPG"
+  | "JPEG"
+  | "JPEG2000"
+  | "GIF87a"
+  | "GIF89a"
+  | "WEBP"
+  | "BMP";
 
-  export declare class jsPDF {
-    constructor(options?: jsPDFOptions);
-    constructor(
-      orientation?: "p" | "portrait" | "l" | "landscape",
-      unit?: "pt" | "px" | "in" | "mm" | "cm" | "ex" | "em" | "pc",
-      format?: string | number[],
-      compressPdf?: boolean
-    );
+export interface ImageOptions extends ImagePlacement {
+  imageData: string | Uint8Array | RGBAData;
+}
 
-    CapJoinStyles: any;
+export interface FontOptions {
+  family: string;
+  style?: string;
+  weight?: string | number;
+  encoding?:
+    | "StandardEncoding"
+    | "MacRomanEncoding"
+    | "Identity-H"
+    | "WinAnsiEncoding";
+}
 
-    compatAPI(body?: (pdf: jsPDF) => void): this;
-    advancedAPI(body?: (pdf: jsPDF) => void): this;
-    isAdvancedAPI(): boolean;
+export interface ImagePlacement {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  alias?: string;
+  compression?: ImageCompression;
+  rotation?: number;
+  format?: ImageFormat;
+}
+export interface ImageProperties {
+  alias: number;
+  width: number;
+  height: number;
+  colorSpace: ColorSpace;
+  bitsPerComponent: number;
+  filter: string;
+  decodeParameters?: string;
+  transparency?: any;
+  palette?: any;
+  sMask?: Uint8Array;
+  predictor?: number;
+  index: number;
+  data: Uint8Array;
+  fileType: ImageFormat;
+}
 
-    addFont(fontData: Uint8Array, options: FontOptions): string;
-    addFont(
-      fontData: Uint8Array,
-      fontName: string,
-      fontStyle: string,
-      fontWeight?: string | number,
-      encoding?: FontOptions["encoding"]
-    ): string;
-    addGState(key: string, gState: GState): jsPDF;
-    addPage(
-      format?: string | number[],
-      orientation?: "p" | "portrait" | "l" | "landscape"
-    ): jsPDF;
-    beginFormObject(
-      x: number,
-      y: number,
-      width: number,
-      height: number,
-      matrix: any
-    ): jsPDF;
-    circle(x: number, y: number, r: number, style?: string | null): jsPDF;
-    clip(rule?: "evenodd"): jsPDF;
-    discardPath(): jsPDF;
-    deletePage(targetPage: number): jsPDF;
-    doFormObject(key: any, matrix: any): jsPDF;
-    ellipse(
-      x: number,
-      y: number,
-      rx: number,
-      ry: number,
-      style?: string | null
-    ): jsPDF;
-    endFormObject(key: any): jsPDF;
-    f2(number: number): string;
-    f3(number: number): string;
-    getCharSpace(): number;
-    getCreationDate(type: "jsDate"): Date;
-    getCreationDate(): string;
-    getCreationDate(type: string): string | Date;
-    getCurrentPageInfo(): PageInfo;
-    getDrawColor(): string;
-    getFileId(): string;
-    getFillColor(): string;
-    getFont(fontName?: string, fontStyle?: string): Font;
-    getFontList(): { [key: string]: string[] };
-    getFontSize(): number;
-    getFormObject(key: any): any;
-    getLineHeight(): number;
-    getLineHeightFactor(): number;
-    getLineWidth(): number;
-    getNumberOfPages(): number;
-    getPageInfo(pageNumberOneBased: number): PageInfo;
-    getR2L(): boolean;
-    getStyle(style: string): string;
-    getTextColor(): string;
-    insertPage(beforePage: number): jsPDF;
-    line(
-      x1: number,
-      y1: number,
-      x2: number,
-      y2: number,
-      style?: string | null
-    ): jsPDF;
-    lines(
-      lines: any[],
-      x: any,
-      y: any,
-      scale?: any,
-      style?: string | null,
-      closed?: boolean
-    ): jsPDF;
-    clipEvenOdd(): jsPDF;
-    close(): jsPDF;
-    stroke(): jsPDF;
-    fill(pattern?: PatternData): jsPDF;
-    fillEvenOdd(pattern?: PatternData): jsPDF;
-    fillStroke(pattern?: PatternData): jsPDF;
-    fillStrokeEvenOdd(pattern?: PatternData): jsPDF;
-    moveTo(x: number, y: number): jsPDF;
-    lineTo(x: number, y: number): jsPDF;
-    curveTo(
-      x1: number,
-      y1: number,
-      x2: number,
-      y2: number,
-      x3: number,
-      y3: number
-    ): jsPDF;
-    movePage(targetPage: number, beforePage: number): jsPDF;
-    pdfEscape(text: string, flags: any): string;
-    path(lines?: any[], style?: string): jsPDF;
-    rect(
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      style?: string | null
-    ): jsPDF;
-    restoreGraphicsState(): jsPDF;
-    roundedRect(
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      rx: number,
-      ry: number,
-      style?: string | null
-    ): jsPDF;
-    toUint8Array(): Uint8Array<ArrayBuffer>;
-    saveGraphicsState(): jsPDF;
-    setCharSpace(charSpace: number): jsPDF;
-    setCreationDate(date?: Date | string): jsPDF;
-    setCurrentTransformationMatrix(matrix: Matrix): jsPDF;
-    setDisplayMode(
-      zoom:
-        | undefined
-        | null
-        | number
-        | "fullheight"
-        | "fullwidth"
-        | "fullpage"
-        | "original"
-        | string,
-      layout?:
-        | undefined
-        | null
-        | "continuous"
-        | "single"
-        | "twoleft"
-        | "tworight"
-        | "two",
-      pmode?: undefined | null | "UseOutlines" | "UseThumbs" | "FullScreen"
-    ): jsPDF;
-    setDocumentProperties(properties: DocumentProperties): jsPDF;
-    setProperties(properties: DocumentProperties): jsPDF;
-    setDrawColor(ch1: string): jsPDF;
-    setDrawColor(ch1: number): jsPDF;
-    setDrawColor(ch1: number, ch2: number, ch3: number, ch4?: number): jsPDF;
-    setFileId(value: string): jsPDF;
-    setFillColor(ch1: string): jsPDF;
-    setFillColor(ch1: number, ch2: number, ch3: number, ch4?: number): jsPDF;
-    setFont(
-      fontName: string,
-      fontStyle?: string,
-      fontWeight?: string | number
-    ): jsPDF;
-    setFontSize(size: number): jsPDF;
-    setGState(gState: any): jsPDF;
-    setLineCap(style: string | number): jsPDF;
-    setLineDashPattern(dashArray: number[], dashPhase: number): jsPDF;
-    setLineHeightFactor(value: number): jsPDF;
-    setLineJoin(style: string | number): jsPDF;
-    setLineMiterLimit(length: number): jsPDF;
-    setLineWidth(width: number): jsPDF;
-    setPage(pageNumber: number): jsPDF;
-    setR2L(value: boolean): jsPDF;
-    setTextColor(ch1: string): jsPDF;
-    setTextColor(ch1: number): jsPDF;
-    setTextColor(ch1: number, ch2: number, ch3: number, ch4?: number): jsPDF;
-    text(
-      text: string | string[],
-      x: number,
-      y: number,
-      options?: TextOptionsLight,
-      transform?: number | any
-    ): jsPDF;
-    triangle(
-      x1: number,
-      y1: number,
-      x2: number,
-      y2: number,
-      x3: number,
-      y3: number,
-      style?: string | null
-    ): jsPDF;
-    getHorizontalCoordinateString(value: number): string;
-    getVerticalCoordinateString(value: number): string;
+export interface TextOptionsLight {
+  align?: "left" | "center" | "right" | "justify";
+  angle?: number | Matrix;
+  baseline?:
+    | "alphabetic"
+    | "ideographic"
+    | "bottom"
+    | "top"
+    | "middle"
+    | "hanging";
+  flags?: {
+    noBOM: boolean;
+    autoencode: boolean;
+  };
+  rotationDirection?: 0 | 1;
+  charSpace?: number;
+  horizontalScale?: number;
+  lineHeightFactor?: number;
+  maxWidth?: number;
+  renderingMode?:
+    | "fill"
+    | "stroke"
+    | "fillThenStroke"
+    | "invisible"
+    | "fillAndAddForClipping"
+    | "strokeAndAddPathForClipping"
+    | "fillThenStrokeAndAddToPathForClipping"
+    | "addToPathForClipping";
+  isInputVisual?: boolean;
+  isOutputVisual?: boolean;
+  isInputRtl?: boolean;
+  isOutputRtl?: boolean;
+  isSymmetricSwapping?: boolean;
+}
+export interface TextOptions extends TextOptionsLight {
+  text: string | string[];
+  x: number;
+  y: number;
+}
 
-    internal: {
-      events: PubSub;
-      scaleFactor: number;
-      pageSize: {
-        width: number;
-        getWidth: () => number;
-        height: number;
-        getHeight: () => number;
-      };
-      pages: number[];
-    };
+export interface ImageCodec {
+  readonly formats: readonly string[];
+  process(
+    this: jsPDF,
+    data: Uint8Array,
+    index?: number,
+    alias?: string | number,
+    compression?: ImageCompression,
+  ): Omit<ImageProperties, "fileType" | "alias" | "filter"> & {
+    filter?: string;
+    alias?: string | number;
+  };
+}
 
-    /**
-     * jsPDF plugins below:
-     *
-     *  - AcroForm
-     *  - AddImage
-     *  - Annotations
-     *  - Canvas
-     *  - Cell
-     *  - Context2D
-     *  - split_text_to_size
-     *  - total_pages
-     *  - utf8
-     *  - xmp_metadata
-     */
+export interface jsPDFOptions {
+  imageCodecs?: readonly ImageCodec[];
+  compression?: (bytes: Uint8Array) => Uint8Array;
+  orientation?: "p" | "portrait" | "l" | "landscape";
+  unit?: "pt" | "px" | "in" | "mm" | "cm" | "ex" | "em" | "pc";
+  format?: string | number[];
+  compress?: boolean;
+  precision?: number;
+  filters?: string[];
+  userUnit?: number;
+  putOnlyUsedFonts?: boolean;
+  hotfixes?: string[];
+  floatPrecision?: number | "smart";
+}
 
-    // jsPDF plugin: addImage
-    addImage(imageData: ImageOptions["imageData"], options: ImagePlacement): jsPDF;
-    addImage(
-      imageData:
-        | string
-        | Uint8Array
-        | RGBAData,
-      format: string,
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      alias?: string,
-      compression?: ImageCompression,
-      rotation?: number
-    ): jsPDF;
-    addImage(
-      imageData:
-        | string
-        | Uint8Array
-        | RGBAData,
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      alias?: string,
-      compression?: ImageCompression,
-      rotation?: number
-    ): jsPDF;
-    addImage(options: ImageOptions): jsPDF;
-    getImageProperties(
-      imageData: string | Uint8Array | RGBAData
-    ): ImageProperties;
-    processPNG?(
-      imageData: Uint8Array | ArrayBuffer,
-      index: number,
-      alias: string | number,
-      compression: ImageCompression
-    ): Omit<ImageProperties, "fileType" | "alias" | "filter"> & {
-      alias: string | number;
-      filter?: string;
-      sMaskBitsPerComponent?: number;
-    };
-    __addimage__: {
-      arrayBufferToBinaryString(bytes: Uint8Array): string;
-    };
+export interface Point {
+  x: number;
+  y: number;
+}
 
-    // jsPDF plugin: arabic
-    processArabic(text: string): string;
+export interface Rectangle extends Point {
+  w: number;
+  h: number;
+}
 
-    // jsPDF plugin: Annotations
-    createAnnotation(options: Annotation): void;
-    link(x: number, y: number, w: number, h: number, options: any): void;
-    textWithLink(text: string, x: number, y: number, options: any): number;
-    getTextWidth(text: string, options?: { exact?: boolean }): number;
+export interface PageInfo {
+  objId: number;
+  pageNumber: number;
+  pageContext: any;
+}
 
-    // jsPDF plugin: AcroForm
-    addField(field: AcroFormField): jsPDF;
+export interface Font {
+  id: string;
+  encoding: string;
+  fontName: string;
+  fontStyle: string;
+  isStandardFont: boolean;
+  metadata: any;
+  objectNumber: number;
+  postScriptName: string;
+}
 
-    AcroForm: {
-      ChoiceField(): AcroFormChoiceField;
-      ListBox(): AcroFormListBox;
-      ComboBox(): AcroFormComboBox;
-      EditBox(): AcroFormEditBox;
-      Button(): AcroFormButton;
-      PushButton(): AcroFormPushButton;
-      RadioButton(): AcroFormRadioButton;
-      CheckBox(): AcroFormCheckBox;
-      TextField(): AcroFormTextField;
-      PasswordField(): AcroFormPasswordField;
-      Appearance(): any;
-    };
+export interface DocumentProperties {
+  title?: string;
+  subject?: string;
+  author?: string;
+  keywords?: string;
+  creator?: string;
+}
 
-    // jsPDF plugin: Canvas
-    canvas: {
-      pdf: jsPDF;
+export interface PatternData {
+  key: string;
+  matrix?: Matrix;
+  boundingBox?: number[];
+  xStep?: number;
+  yStep?: number;
+}
+
+// Single dimensional array of RGBA values. For example from canvas getImageData.
+export interface RGBAData {
+  data: Uint8ClampedArray;
+  width: number;
+  height: number;
+}
+
+export interface PubSub {
+  subscribe(
+    topic: string,
+    callback: (...args: any[]) => void,
+    once?: boolean,
+  ): string;
+  unsubscribe(token: string): boolean;
+  publish(topic: string, ...args: any[]): void;
+  getTopics(): Record<
+    string,
+    Record<string, [(...args: any[]) => void, boolean]>
+  >;
+}
+
+export declare class jsPDF {
+  constructor(options?: jsPDFOptions);
+  constructor(
+    orientation?: "p" | "portrait" | "l" | "landscape",
+    unit?: "pt" | "px" | "in" | "mm" | "cm" | "ex" | "em" | "pc",
+    format?: string | number[],
+    compressPdf?: boolean,
+  );
+
+  CapJoinStyles: any;
+
+  compatAPI(body?: (pdf: jsPDF) => void): this;
+  advancedAPI(body?: (pdf: jsPDF) => void): this;
+  isAdvancedAPI(): boolean;
+
+  addFont(fontData: Uint8Array, options: FontOptions): string;
+  addFont(
+    fontData: Uint8Array,
+    fontName: string,
+    fontStyle: string,
+    fontWeight?: string | number,
+    encoding?: FontOptions["encoding"],
+  ): string;
+  addGState(key: string, gState: GState): this;
+  addPage(
+    format?: string | number[],
+    orientation?: "p" | "portrait" | "l" | "landscape",
+  ): this;
+  beginFormObject(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    matrix: any,
+  ): this;
+  circle(x: number, y: number, r: number, style?: string | null): this;
+  clip(rule?: "evenodd"): this;
+  discardPath(): this;
+  deletePage(targetPage: number): this;
+  doFormObject(key: any, matrix: any): this;
+  ellipse(
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    style?: string | null,
+  ): this;
+  endFormObject(key: any): this;
+  f2(number: number): string;
+  f3(number: number): string;
+  getCharSpace(): number;
+  getCreationDate(type: "jsDate"): Date;
+  getCreationDate(): string;
+  getCreationDate(type: string): string | Date;
+  getCurrentPageInfo(): PageInfo;
+  getDrawColor(): string;
+  getFileId(): string;
+  getFillColor(): string;
+  getFont(fontName?: string, fontStyle?: string): Font;
+  getFontList(): { [key: string]: string[] };
+  getFontSize(): number;
+  getFormObject(key: any): any;
+  getLineHeight(): number;
+  getLineHeightFactor(): number;
+  getLineWidth(): number;
+  getNumberOfPages(): number;
+  getPageInfo(pageNumberOneBased: number): PageInfo;
+  getR2L(): boolean;
+  getStyle(style: string): string;
+  getTextColor(): string;
+  insertPage(beforePage: number): this;
+  line(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    style?: string | null,
+  ): this;
+  lines(
+    lines: any[],
+    x: any,
+    y: any,
+    scale?: any,
+    style?: string | null,
+    closed?: boolean,
+  ): this;
+  clipEvenOdd(): this;
+  close(): this;
+  stroke(): this;
+  fill(pattern?: PatternData): this;
+  fillEvenOdd(pattern?: PatternData): this;
+  fillStroke(pattern?: PatternData): this;
+  fillStrokeEvenOdd(pattern?: PatternData): this;
+  moveTo(x: number, y: number): this;
+  lineTo(x: number, y: number): this;
+  curveTo(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    x3: number,
+    y3: number,
+  ): this;
+  movePage(targetPage: number, beforePage: number): this;
+  pdfEscape(text: string, flags: any): string;
+  path(lines?: any[], style?: string): this;
+  rect(x: number, y: number, w: number, h: number, style?: string | null): this;
+  restoreGraphicsState(): this;
+  roundedRect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    rx: number,
+    ry: number,
+    style?: string | null,
+  ): this;
+  toUint8Array(): Uint8Array<ArrayBuffer>;
+  saveGraphicsState(): this;
+  setCharSpace(charSpace: number): this;
+  setCreationDate(date?: Date | string): this;
+  setCurrentTransformationMatrix(matrix: Matrix): this;
+  setDisplayMode(
+    zoom:
+      | undefined
+      | null
+      | number
+      | "fullheight"
+      | "fullwidth"
+      | "fullpage"
+      | "original"
+      | string,
+    layout?:
+      | undefined
+      | null
+      | "continuous"
+      | "single"
+      | "twoleft"
+      | "tworight"
+      | "two",
+    pmode?: undefined | null | "UseOutlines" | "UseThumbs" | "FullScreen",
+  ): this;
+  setDocumentProperties(properties: DocumentProperties): this;
+  setProperties(properties: DocumentProperties): this;
+  setDrawColor(ch1: string): this;
+  setDrawColor(ch1: number): this;
+  setDrawColor(ch1: number, ch2: number, ch3: number, ch4?: number): this;
+  setFileId(value: string): this;
+  setFillColor(ch1: string): this;
+  setFillColor(ch1: number, ch2: number, ch3: number, ch4?: number): this;
+  setFont(
+    fontName: string,
+    fontStyle?: string,
+    fontWeight?: string | number,
+  ): this;
+  setFontSize(size: number): this;
+  setGState(gState: any): this;
+  setLineCap(style: string | number): this;
+  setLineDashPattern(dashArray: number[], dashPhase: number): this;
+  setLineHeightFactor(value: number): this;
+  setLineJoin(style: string | number): this;
+  setLineMiterLimit(length: number): this;
+  setLineWidth(width: number): this;
+  setPage(pageNumber: number): this;
+  setR2L(value: boolean): this;
+  setTextColor(ch1: string): this;
+  setTextColor(ch1: number): this;
+  setTextColor(ch1: number, ch2: number, ch3: number, ch4?: number): this;
+  text(
+    text: string | string[],
+    x: number,
+    y: number,
+    options?: TextOptionsLight,
+    transform?: number | any,
+  ): this;
+  triangle(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    x3: number,
+    y3: number,
+    style?: string | null,
+  ): this;
+  getHorizontalCoordinateString(value: number): string;
+  getVerticalCoordinateString(value: number): string;
+
+  internal: {
+    events: PubSub;
+    scaleFactor: number;
+    pageSize: {
       width: number;
+      getWidth: () => number;
       height: number;
-      getContext(type?: string): Context2d;
-      style: any;
+      getHeight: () => number;
     };
+    pages: number[];
+  };
 
-    // jsPDF plugin: Cell
-    setHeaderFunction(
-      func: (jsPDFInstance: jsPDF, pages: number) => number[]
-    ): jsPDF;
-    getTextDimensions(
-      text: string | string[] | number,
-      options?: {
-        font?: string;
-        fontSize?: number;
-        maxWidth?: number;
-        scaleFactor?: number;
-      }
-    ): { w: number; h: number };
+  /**
+   * jsPDF plugins below:
+   *
+   *  - AddImage
+   *  - Annotations
+   *  - split_text_to_size
+   *  - total_pages
+   *  - utf8
+   *  - xmp_metadata
+   */
 
-    cellAddPage(): jsPDF;
-    cell(
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      txt: string,
-      ln: number,
-      align: string
-    ): jsPDF;
-    table(
-      x: number,
-      y: number,
-      data: { [key: string]: string }[],
-      headers: string[] | CellConfig[],
-      config: TableConfig
-    ): jsPDF;
-    calculateLineHeight(
-      headerNames: string[],
-      columnWidths: number[],
-      model: any[]
-    ): number;
-    setTableHeaderRow(config: CellConfig[]): void;
-    printHeaderRow(lineNumber: number, new_page?: boolean): void;
+  // jsPDF plugin: addImage
+  addImage(imageData: ImageOptions["imageData"], options: ImagePlacement): this;
+  addImage(
+    imageData: string | Uint8Array | RGBAData,
+    format: string,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    alias?: string,
+    compression?: ImageCompression,
+    rotation?: number,
+  ): this;
+  addImage(
+    imageData: string | Uint8Array | RGBAData,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    alias?: string,
+    compression?: ImageCompression,
+    rotation?: number,
+  ): this;
+  addImage(options: ImageOptions): this;
+  getImageProperties(
+    imageData: string | Uint8Array | RGBAData,
+  ): ImageProperties;
+  processPNG?(
+    imageData: Uint8Array | ArrayBuffer,
+    index: number,
+    alias: string | number,
+    compression: ImageCompression,
+  ): Omit<ImageProperties, "fileType" | "alias" | "filter"> & {
+    alias: string | number;
+    filter?: string;
+    sMaskBitsPerComponent?: number;
+  };
+  __addimage__: {
+    arrayBufferToBinaryString(bytes: Uint8Array): string;
+  };
 
-    context2d: Context2d;
+  // jsPDF plugin: arabic
+  processArabic(text: string): string;
 
-    //jsPDF plugin: Outline
-    outline: Outline;
+  // jsPDF plugin: Annotations
+  createAnnotation(options: Annotation): void;
+  link(x: number, y: number, w: number, h: number, options: any): void;
+  textWithLink(text: string, x: number, y: number, options: any): number;
+  getTextWidth(text: string, options?: { exact?: boolean }): number;
 
-    // jsPDF plugin: split_text_to_size
-    getCharWidthsArray(text: string, options?: any): any[];
-    getStringUnitWidth(text: string, options?: any): number;
-    splitTextToSize(text: string, maxlen: number, options?: any): any;
+  getTextDimensions(
+    text: string | string[] | number,
+    options?: {
+      font?: string;
+      fontSize?: number;
+      maxWidth?: number;
+      scaleFactor?: number;
+    },
+  ): { w: number; h: number };
 
-    // jsPDF plugin: setlanguage
-    setLanguage(
-      langCode:
-        | "af"
-        | "sq"
-        | "ar"
-        | "ar-DZ"
-        | "ar-BH"
-        | "ar-EG"
-        | "ar-IQ"
-        | "ar-JO"
-        | "ar-KW"
-        | "ar-LB"
-        | "ar-LY"
-        | "ar-MA"
-        | "ar-OM"
-        | "ar-QA"
-        | "ar-SA"
-        | "ar-SY"
-        | "ar-TN"
-        | "ar-AE"
-        | "ar-YE"
-        | "an"
-        | "hy"
-        | "as"
-        | "ast"
-        | "az"
-        | "eu"
-        | "be"
-        | "bn"
-        | "bs"
-        | "br"
-        | "bg"
-        | "my"
-        | "ca"
-        | "ch"
-        | "ce"
-        | "zh"
-        | "zh-HK"
-        | "zh-CN"
-        | "zh-SG"
-        | "zh-TW"
-        | "cv"
-        | "co"
-        | "cr"
-        | "hr"
-        | "cs"
-        | "da"
-        | "nl"
-        | "nl-BE"
-        | "en"
-        | "en-AU"
-        | "en-BZ"
-        | "en-CA"
-        | "en-IE"
-        | "en-JM"
-        | "en-NZ"
-        | "en-PH"
-        | "en-ZA"
-        | "en-TT"
-        | "en-GB"
-        | "en-US"
-        | "en-ZW"
-        | "eo"
-        | "et"
-        | "fo"
-        | "fj"
-        | "fi"
-        | "fr"
-        | "fr-BE"
-        | "fr-CA"
-        | "fr-FR"
-        | "fr-LU"
-        | "fr-MC"
-        | "fr-CH"
-        | "fy"
-        | "fur"
-        | "gd"
-        | "gd-IE"
-        | "gl"
-        | "ka"
-        | "de"
-        | "de-AT"
-        | "de-DE"
-        | "de-LI"
-        | "de-LU"
-        | "de-CH"
-        | "el"
-        | "gu"
-        | "ht"
-        | "he"
-        | "hi"
-        | "hu"
-        | "is"
-        | "id"
-        | "iu"
-        | "ga"
-        | "it"
-        | "it-CH"
-        | "ja"
-        | "kn"
-        | "ks"
-        | "kk"
-        | "km"
-        | "ky"
-        | "tlh"
-        | "ko"
-        | "ko-KP"
-        | "ko-KR"
-        | "la"
-        | "lv"
-        | "lt"
-        | "lb"
-        | "mk"
-        | "ms"
-        | "ml"
-        | "mt"
-        | "mi"
-        | "mr"
-        | "mo"
-        | "nv"
-        | "ng"
-        | "ne"
-        | "no"
-        | "nb"
-        | "nn"
-        | "oc"
-        | "or"
-        | "om"
-        | "fa"
-        | "fa-IR"
-        | "pl"
-        | "pt"
-        | "pt-BR"
-        | "pa"
-        | "pa-IN"
-        | "pa-PK"
-        | "qu"
-        | "rm"
-        | "ro"
-        | "ro-MO"
-        | "ru"
-        | "ru-MO"
-        | "sz"
-        | "sg"
-        | "sa"
-        | "sc"
-        | "sd"
-        | "si"
-        | "sr"
-        | "sk"
-        | "sl"
-        | "so"
-        | "sb"
-        | "es"
-        | "es-AR"
-        | "es-BO"
-        | "es-CL"
-        | "es-CO"
-        | "es-CR"
-        | "es-DO"
-        | "es-EC"
-        | "es-SV"
-        | "es-GT"
-        | "es-HN"
-        | "es-MX"
-        | "es-NI"
-        | "es-PA"
-        | "es-PY"
-        | "es-PE"
-        | "es-PR"
-        | "es-ES"
-        | "es-UY"
-        | "es-VE"
-        | "sx"
-        | "sw"
-        | "sv"
-        | "sv-FI"
-        | "sv-SV"
-        | "ta"
-        | "tt"
-        | "te"
-        | "th"
-        | "tig"
-        | "ts"
-        | "tn"
-        | "tr"
-        | "tk"
-        | "uk"
-        | "hsb"
-        | "ur"
-        | "ve"
-        | "vi"
-        | "vo"
-        | "wa"
-        | "cy"
-        | "xh"
-        | "ji"
-        | "zu"
-        | (string & {})
-    ): jsPDF;
+  //jsPDF plugin: Outline
+  outline: Outline;
 
-    // jsPDF plugin: total_pages
-    putTotalPages(pageExpression: string): jsPDF;
+  // jsPDF plugin: split_text_to_size
+  getCharWidthsArray(text: string, options?: any): any[];
+  getStringUnitWidth(text: string, options?: any): number;
+  splitTextToSize(text: string, maxlen: number, options?: any): any;
 
-    // jsPDF plugin: viewerpreferences
-    viewerPreferences(
-      options: ViewerPreferencesInput,
-      doReset?: boolean
-    ): jsPDF;
-    viewerPreferences(arg: "reset"): jsPDF;
+  // jsPDF plugin: setlanguage
+  setLanguage(
+    langCode:
+      | "af"
+      | "sq"
+      | "ar"
+      | "ar-DZ"
+      | "ar-BH"
+      | "ar-EG"
+      | "ar-IQ"
+      | "ar-JO"
+      | "ar-KW"
+      | "ar-LB"
+      | "ar-LY"
+      | "ar-MA"
+      | "ar-OM"
+      | "ar-QA"
+      | "ar-SA"
+      | "ar-SY"
+      | "ar-TN"
+      | "ar-AE"
+      | "ar-YE"
+      | "an"
+      | "hy"
+      | "as"
+      | "ast"
+      | "az"
+      | "eu"
+      | "be"
+      | "bn"
+      | "bs"
+      | "br"
+      | "bg"
+      | "my"
+      | "ca"
+      | "ch"
+      | "ce"
+      | "zh"
+      | "zh-HK"
+      | "zh-CN"
+      | "zh-SG"
+      | "zh-TW"
+      | "cv"
+      | "co"
+      | "cr"
+      | "hr"
+      | "cs"
+      | "da"
+      | "nl"
+      | "nl-BE"
+      | "en"
+      | "en-AU"
+      | "en-BZ"
+      | "en-CA"
+      | "en-IE"
+      | "en-JM"
+      | "en-NZ"
+      | "en-PH"
+      | "en-ZA"
+      | "en-TT"
+      | "en-GB"
+      | "en-US"
+      | "en-ZW"
+      | "eo"
+      | "et"
+      | "fo"
+      | "fj"
+      | "fi"
+      | "fr"
+      | "fr-BE"
+      | "fr-CA"
+      | "fr-FR"
+      | "fr-LU"
+      | "fr-MC"
+      | "fr-CH"
+      | "fy"
+      | "fur"
+      | "gd"
+      | "gd-IE"
+      | "gl"
+      | "ka"
+      | "de"
+      | "de-AT"
+      | "de-DE"
+      | "de-LI"
+      | "de-LU"
+      | "de-CH"
+      | "el"
+      | "gu"
+      | "ht"
+      | "he"
+      | "hi"
+      | "hu"
+      | "is"
+      | "id"
+      | "iu"
+      | "ga"
+      | "it"
+      | "it-CH"
+      | "ja"
+      | "kn"
+      | "ks"
+      | "kk"
+      | "km"
+      | "ky"
+      | "tlh"
+      | "ko"
+      | "ko-KP"
+      | "ko-KR"
+      | "la"
+      | "lv"
+      | "lt"
+      | "lb"
+      | "mk"
+      | "ms"
+      | "ml"
+      | "mt"
+      | "mi"
+      | "mr"
+      | "mo"
+      | "nv"
+      | "ng"
+      | "ne"
+      | "no"
+      | "nb"
+      | "nn"
+      | "oc"
+      | "or"
+      | "om"
+      | "fa"
+      | "fa-IR"
+      | "pl"
+      | "pt"
+      | "pt-BR"
+      | "pa"
+      | "pa-IN"
+      | "pa-PK"
+      | "qu"
+      | "rm"
+      | "ro"
+      | "ro-MO"
+      | "ru"
+      | "ru-MO"
+      | "sz"
+      | "sg"
+      | "sa"
+      | "sc"
+      | "sd"
+      | "si"
+      | "sr"
+      | "sk"
+      | "sl"
+      | "so"
+      | "sb"
+      | "es"
+      | "es-AR"
+      | "es-BO"
+      | "es-CL"
+      | "es-CO"
+      | "es-CR"
+      | "es-DO"
+      | "es-EC"
+      | "es-SV"
+      | "es-GT"
+      | "es-HN"
+      | "es-MX"
+      | "es-NI"
+      | "es-PA"
+      | "es-PY"
+      | "es-PE"
+      | "es-PR"
+      | "es-ES"
+      | "es-UY"
+      | "es-VE"
+      | "sx"
+      | "sw"
+      | "sv"
+      | "sv-FI"
+      | "sv-SV"
+      | "ta"
+      | "tt"
+      | "te"
+      | "th"
+      | "tig"
+      | "ts"
+      | "tn"
+      | "tr"
+      | "tk"
+      | "uk"
+      | "hsb"
+      | "ur"
+      | "ve"
+      | "vi"
+      | "vo"
+      | "wa"
+      | "cy"
+      | "xh"
+      | "ji"
+      | "zu"
+      | (string & {}),
+  ): this;
 
-    // jsPDF plugin: xmp_metadata
-    addMetadata(metadata: string, namespaceUri?: string): jsPDF;
-    /**
-     * WARNING: Passing raw XML is potentially insecure! Always sanitize user input before passing it to this function!
-     */
-    addMetadata(metadata: string, rawXml?: boolean): jsPDF;
+  // jsPDF plugin: total_pages
+  putTotalPages(pageExpression: string): this;
 
-    Matrix(
-      a: number,
-      b: number,
-      c: number,
-      d: number,
-      e: number,
-      f: number
-    ): Matrix;
-    matrixMult(m1: Matrix, m2: Matrix): Matrix;
-    unitMatrix: Matrix;
+  // jsPDF plugin: viewerpreferences
+  viewerPreferences(options: ViewerPreferencesInput, doReset?: boolean): this;
+  viewerPreferences(arg: "reset"): this;
 
-    GState: {
-      (parameters: GState): GState;
-      new (parameters: GState): GState;
-    };
+  // jsPDF plugin: xmp_metadata
+  addMetadata(metadata: string, namespaceUri?: string): this;
+  /**
+   * WARNING: Passing raw XML is potentially insecure! Always sanitize user input before passing it to this function!
+   */
+  addMetadata(metadata: string, rawXml?: boolean): this;
 
-    ShadingPattern(
-      type: ShadingPatternType,
-      coords: number[],
-      colors: ShadingPatterStop[],
-      gState?: GState,
-      matrix?: Matrix
-    ): ShadingPattern;
-    TilingPattern(
-      boundingBox: number[],
-      xStep: number,
-      yStep: number,
-      gState?: GState,
-      matrix?: Matrix
-    ): TilingPattern;
+  Matrix(
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    e: number,
+    f: number,
+  ): Matrix;
+  matrixMult(m1: Matrix, m2: Matrix): Matrix;
+  unitMatrix: Matrix;
 
-    addShadingPattern(key: string, pattern: ShadingPattern): jsPDF;
-    beginTilingPattern(pattern: TilingPattern): void;
-    endTilingPattern(key: string, pattern: TilingPattern): void;
+  GState: {
+    (parameters: GState): GState;
+    new (parameters: GState): GState;
+  };
 
-    static version: string;
-  }
+  ShadingPattern(
+    type: ShadingPatternType,
+    coords: number[],
+    colors: ShadingPatterStop[],
+    gState?: GState,
+    matrix?: Matrix,
+  ): ShadingPattern;
+  TilingPattern(
+    boundingBox: number[],
+    xStep: number,
+    yStep: number,
+    gState?: GState,
+    matrix?: Matrix,
+  ): TilingPattern;
 
-  export declare class GState {
-    constructor(parameters: GState);
-  }
+  addShadingPattern(key: string, pattern: ShadingPattern): this;
+  beginTilingPattern(pattern: TilingPattern): void;
+  endTilingPattern(key: string, pattern: TilingPattern): void;
 
-  export interface GState {
-    opacity?: number;
-    "stroke-opacity"?: number;
-  }
+  static version: string;
+}
 
-  export interface Matrix {
-    a: number;
-    b: number;
-    c: number;
-    d: number;
-    e: number;
-    f: number;
+export declare class GState {
+  constructor(parameters: GState);
+}
 
-    sx: number;
-    shy: number;
-    shx: number;
-    sy: number;
-    tx: number;
-    ty: number;
+export interface GState {
+  opacity?: number;
+  "stroke-opacity"?: number;
+}
 
-    join(separator?: string): string;
-    multiply(matrix: Matrix): Matrix;
-    decompose(): {
-      scale: Matrix;
-      translate: Matrix;
-      rotate: Matrix;
-      skew: Matrix;
-    };
-    toString(): string;
-    inversed(): Matrix;
-    applyToPoint(point: Point): Point;
-    applyToRectangle(rect: Rectangle): Rectangle;
-    clone(): Matrix;
-  }
+export interface Matrix {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
 
-  export interface Pattern {
-    gState?: GState;
-    matrix?: Matrix;
-  }
+  sx: number;
+  shy: number;
+  shx: number;
+  sy: number;
+  tx: number;
+  ty: number;
 
-  export interface ShadingPatterStop {
-    offset: number;
-    color: number[];
-  }
+  join(separator?: string): string;
+  multiply(matrix: Matrix): Matrix;
+  decompose(): {
+    scale: Matrix;
+    translate: Matrix;
+    rotate: Matrix;
+    skew: Matrix;
+  };
+  toString(): string;
+  inversed(): Matrix;
+  applyToPoint(point: Point): Point;
+  applyToRectangle(rect: Rectangle): Rectangle;
+  clone(): Matrix;
+}
 
-  export type ShadingPatternType = "axial" | "radial";
+export interface Pattern {
+  gState?: GState;
+  matrix?: Matrix;
+}
 
-  export declare class ShadingPattern {
-    constructor(
-      type: ShadingPatternType,
-      coords: number[],
-      colors: ShadingPatterStop[],
-      gState?: GState,
-      matrix?: Matrix
-    );
-  }
-  export interface ShadingPattern extends Pattern {
-    coords: number[];
-    colors: ShadingPatterStop[];
-  }
+export interface ShadingPatterStop {
+  offset: number;
+  color: number[];
+}
 
-  export declare class TilingPattern {
-    constructor(
-      boundingBox: number[],
-      xStep: number,
-      yStep: number,
-      gState?: GState,
-      matrix?: Matrix
-    );
-  }
+export type ShadingPatternType = "axial" | "radial";
 
-  export interface TilingPattern extends Pattern {
-    boundingBox: number[];
-    xStep: number;
-    yStep: number;
-  }
+export declare class ShadingPattern {
+  constructor(
+    type: ShadingPatternType,
+    coords: number[],
+    colors: ShadingPatterStop[],
+    gState?: GState,
+    matrix?: Matrix,
+  );
+}
+export interface ShadingPattern extends Pattern {
+  coords: number[];
+  colors: ShadingPatterStop[];
+}
 
-  export default jsPDF;
+export declare class TilingPattern {
+  constructor(
+    boundingBox: number[],
+    xStep: number,
+    yStep: number,
+    gState?: GState,
+    matrix?: Matrix,
+  );
+}
+
+export interface TilingPattern extends Pattern {
+  boundingBox: number[];
+  xStep: number;
+  yStep: number;
+}
+
+export default jsPDF;

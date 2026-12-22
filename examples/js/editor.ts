@@ -4,9 +4,9 @@ declare const $: {
   (element: string | Document): any;
 };
 declare const PDFObject: { embed(source: string | URL, selector: string, options?: object): void };
-declare const doc: import("jspdf").jsPDF;
-declare const pdf: import("jspdf").jsPDF;
-declare function downloadPDF(doc: import("jspdf").jsPDF, filename: string): void;
+declare const doc: import("jspdf/full").jsPDF;
+declare const pdf: import("jspdf/full").jsPDF;
+declare function downloadPDF(doc: import("jspdf/full").jsPDF, filename: string): void;
 /**
  * jsPDFEditor
  * @return {[type]} [description]

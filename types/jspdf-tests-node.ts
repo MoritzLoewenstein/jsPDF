@@ -15,7 +15,7 @@ import {
   GState,
   ShadingPattern,
   TilingPattern
-} from "jspdf";
+} from "jspdf/full";
 
 function pubsub() {
   const doc = new jsPDF();
@@ -534,13 +534,13 @@ function test_annotations() {
 
 function test_AcroForm() {
   const doc = new jsPDF();
-  const checkBox = doc.AcroForm.CheckBox();
+  const checkBox = new doc.AcroForm.CheckBox();
   checkBox.value = "Off";
 
-  const radioGroup = doc.AcroForm.RadioButton();
+  const radioGroup = new doc.AcroForm.RadioButton();
   radioGroup.createOption("Test");
 
-  const textField = doc.AcroForm.TextField();
+  const textField = new doc.AcroForm.TextField();
   textField.value = "Test";
   textField.defaultValue = "";
 }

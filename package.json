@@ -41,6 +41,18 @@
     "./full": {
       "types": "./dist/types/full.d.ts",
       "import": "./dist/jspdf.full.js"
+    },
+    "./canvas": {
+      "types": "./dist/types/canvas.d.ts",
+      "import": "./dist/jspdf.canvas.js"
+    },
+    "./tables": {
+      "types": "./dist/types/tables.d.ts",
+      "import": "./dist/jspdf.tables.js"
+    },
+    "./forms": {
+      "types": "./dist/types/forms.d.ts",
+      "import": "./dist/jspdf.forms.js"
     }
   },
   "files": [

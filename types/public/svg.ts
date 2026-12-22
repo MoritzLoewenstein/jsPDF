@@ -10,4 +10,8 @@ export interface SVGOptions {
   rotation?: number;
 }
 
-export declare function addSvgAsImage(doc: jsPDF, svg: string, options: SVGOptions): Promise<void>;
+export declare function addSvgAsImage(
+  doc: jsPDF,
+  svg: string,
+  options: SVGOptions,
+): Promise<void>;
