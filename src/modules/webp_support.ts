@@ -7,8 +7,8 @@
  */
 
 import { jsPDF } from "../jspdf.js";
-import { JPEGEncoder } from "../libs/JPEGEncoder.js";
-import { WebPDecoder } from "../libs/WebPDecoder.js";
+import { decode as decodeLossless } from "@nktkas/webp";
+import { decode as decodeLossy, parseRiff } from "@stacksjs/ts-webp";
 
 /**
  * jsPDF webp Support PlugIn
@@ -20,20 +20,9 @@ import { WebPDecoder } from "../libs/WebPDecoder.js";
   "use strict";
 
   jsPDFAPI.processWEBP = function(imageData, index, alias, compression) {
-    var reader = new WebPDecoder(imageData);
-    var width = reader.width,
-      height = reader.height;
-    var qu = 100;
-    var pixels = reader.getData();
-
-    var rawImageData = {
-      data: pixels,
-      width: width,
-      height: height
-    };
-
-    var encoder = new JPEGEncoder(qu);
-    var data = encoder.encode(rawImageData, qu);
-    return jsPDFAPI.processJPEG.call(this, data, index, alias, compression);
+    // The VP8 decoder does not reproduce every channel of VP8L images.
+    const lossless = parseRiff(imageData).some(chunk => chunk.fourCC === "VP8L");
+    const pixels = lossless ? decodeLossless(imageData) : decodeLossy(imageData);
+    return this.processRGBA(pixels, index, alias, compression);
   };
 })(jsPDF.API);

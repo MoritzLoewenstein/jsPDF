@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["*.ts", "src/**", "test/**", "types/**", "!!.amp", "!!test/reference", "!!src/libs/WebPDecoder.ts"] },
+  "files": { "includes": ["*.ts", "src/**", "test/**", "types/**", "!!.amp", "!!test/reference"] },
   "formatter": { "indentStyle": "space" },
   "linter": { "rules": { "preset": "recommended" } },
   "overrides": [{

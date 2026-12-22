@@ -58,7 +58,7 @@ for (const format of ["es", "iife"]) {
       import.meta.resolve(`jspdf/dist/jspdf.${format}${suffix}.js`),
     );
     const bundle = readFileSync(path, "utf8");
-    assert.match(bundle, /Copyright 2011-2017 Dominik Homberger/);
+    assert.match(bundle, /Copyright .*James Hall/);
     // Bundlers must be able to resolve core without the optional peers installed.
     assert.doesNotMatch(bundle, /["'](?:canvg|dompurify|html2canvas)["']/);
   }

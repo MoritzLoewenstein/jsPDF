@@ -16,6 +16,7 @@ describe("Module: GIFSupport", () => {
       floatPrecision: 2
     });
     doc.addImage(gif89a, "GIF89A", 100, 200, 200, 70, undefined, undefined);
+    expect(pdfString(doc.toUint8Array())).toContain("/Indexed");
 
     comparePdf(doc.toUint8Array(), "gif.pdf", "addimage");
   });

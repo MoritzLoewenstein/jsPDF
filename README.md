@@ -112,6 +112,8 @@ Replace `save()` and `output()` with application code. Use `bytes.buffer` for an
 Replace `loadFile()`, `loadImageFile()` and `allowFsRead` with application code that validates paths or URLs
 before reading them. Use `readFile` in Node or `new Uint8Array(await response.arrayBuffer())` after a successful
 `fetch`. Pass image bytes directly to `addImage` or `getImageProperties`. These methods no longer fetch URLs.
+BMP, WebP and GIF inputs are embedded without JPEG re-encoding. GIF uses the first frame.
+JPEG streams are preserved; WebP and BMP use RGB pixels and a separate mask when needed.
 For original image fidelity, prefer the encoded bytes over a decoded DOM image, which is redrawn on a canvas
 and requires same-origin or CORS permission. SVG rendering can still load external resources.
 

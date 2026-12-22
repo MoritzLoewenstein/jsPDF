@@ -52,28 +52,20 @@ var configuration = {
     name: "JPEG Support",
     folder: "modules",
     description: "",
-    deps: ["jspdf", "addimage", "JPEGEncoder"]
+    deps: ["jspdf", "addimage"]
   },
 
-  JPEGEncoder: {
-    name: "JPEG Encoder",
-    folder: "libs",
+  rgba_support: {
+    name: "RGBA Support",
+    folder: "modules",
     description: "",
-    deps: []
+    deps: ["jspdf", "addimage"]
   },
-
   bmp_support: {
     name: "BMP Support",
     folder: "modules",
     description: "",
-    deps: ["jspdf", "jpeg_support", "BMPDecoder"]
-  },
-
-  BMPDecoder: {
-    name: "BMP Encoder",
-    folder: "libs",
-    description: "",
-    deps: []
+    deps: ["jspdf", "rgba_support"]
   },
 
   png_support: {
@@ -98,28 +90,14 @@ var configuration = {
     name: "Gif Support",
     folder: "modules",
     description: "",
-    deps: ["jspdf", "jpeg_support", "omggif"]
+    deps: ["jspdf", "rgba_support"]
   },
-  omggif: {
-    name: "omggif",
-    folder: "libs",
-    description: "",
-    deps: []
-  },
-
   webp_support: {
     name: "WebP Support",
     folder: "modules",
     description: "",
-    deps: ["jspdf", "jpeg_support", "WebPDecoder"]
+    deps: ["jspdf", "rgba_support"]
   },
-  WebPDecoder: {
-    name: "WebPDecoder",
-    folder: "libs",
-    description: "",
-    deps: []
-  },
-
   annotations: {
     name: "Annotations Plugin",
     folder: "modules",
