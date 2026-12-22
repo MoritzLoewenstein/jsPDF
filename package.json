@@ -1,6 +1,6 @@
 {
   "name": "@moritzloewenstein/jspdf",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "homepage": "https://github.com/MoritzLoewenstein/jsPDF#readme",
   "description": "Generate PDF bytes in Node.js, browsers and workers with an ESM core and optional codecs.",
   "publishConfig": {
