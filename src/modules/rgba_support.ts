@@ -24,7 +24,7 @@
  * ====================================================================
  */
 
-import type { ModuleMethods } from "../modules.js";
+import type { ModuleMethods } from "../moduleMethods.js";
 
 /**
  * jsPDF RGBA array PlugIn

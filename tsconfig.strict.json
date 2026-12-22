@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": true },
+  "include": [
+    "src/compression.ts",
+    "src/libs/pdfWriter.ts",
+    "src/libs/pdfname.ts",
+    "src/libs/rgbcolor.ts",
+    "src/libs/winansi.ts",
+    "src/modules/filters.ts",
+    "src/modules/svg.ts",
+    "src/modules/total_pages.ts"
+  ]
+}

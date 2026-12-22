@@ -53,7 +53,7 @@
 	FitBV
  */
 
-import type { ModuleMethods } from "../modules.js";
+import type { ModuleMethods } from "../moduleMethods.js";
 
 export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";

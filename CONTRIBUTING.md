@@ -46,7 +46,7 @@ preparing a pull request please follow these guidelines:
 
 - You can find instructions for building and testing jsPDF [below](#building-and-testing-jspdf)
 - Make sure to cover new features or bugs with test cases. Test cases should be as small as possible.
-- Add new or update types in `types/index.d.ts`.
+- Add new or update types in `types/public/index.ts`.
 - Make sure to follow the PDF specification. JsPDF currently implements part of the PDF 1.3 specification.
 - Make sure all tests are green before committing (`npm run test-local`)
 - Write TypeScript. Vite 8 builds ES modules for Node and browsers and a classic browser script.

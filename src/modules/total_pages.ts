@@ -24,7 +24,7 @@
  * ====================================================================
  */
 
-import type { ModuleMethods } from "../modules.js";
+import type { ModuleMethods } from "../moduleMethods.js";
 
 /**
  * jsPDF total_pages plugin
@@ -40,7 +40,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
    * @returns {jsPDF} jsPDF-instance
    */
 
-  jsPDFAPI.putTotalPages = function(pageExpression) {
+  jsPDFAPI.putTotalPages = function(pageExpression: string) {
     "use strict";
 
     var replaceExpression;

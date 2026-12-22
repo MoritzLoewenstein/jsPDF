@@ -9,7 +9,6 @@
     "forceConsistentCasingInFileNames": true
   },
   "files": [
-    "index.d.ts",
     "jspdf-tests-node.ts"
   ]
 }

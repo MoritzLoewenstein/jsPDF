@@ -6,7 +6,7 @@
  * http://opensource.org/licenses/mit-license
  */
 
-import type { ModuleMethods } from "../modules.js";
+import type { ModuleMethods } from "../moduleMethods.js";
 
 /**
  * Adds the ability to set ViewerPreferences and by thus

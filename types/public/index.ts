@@ -49,7 +49,6 @@
  *    kim3er, mfo, alnorth, Flamenco
  */
 
-declare module "jspdf" {
   export interface Annotation {
     type: "text" | "freetext" | "link";
     title?: string;
@@ -109,7 +108,7 @@ declare module "jspdf" {
     pageNumber: number;
   }
   // jsPDF plugin: AcroForm
-  export abstract class AcroFormField {}
+  export declare abstract class AcroFormField {}
   export interface AcroFormField {
     constructor(): AcroFormField;
     showWhenPrinted: boolean;
@@ -133,7 +132,7 @@ declare module "jspdf" {
     set textAlign(value: "left" | "center" | "right" | 0 | 1 | 2);
   }
 
-  export class AcroFormChoiceField {}
+  export declare class AcroFormChoiceField {}
   export interface AcroFormChoiceField extends AcroFormField {
     topIndex: number;
     getOptions(): string[];
@@ -148,16 +147,16 @@ declare module "jspdf" {
     commitOnSelChange: boolean;
   }
 
-  export class AcroFormListBox {}
+  export declare class AcroFormListBox {}
   export interface AcroFormListBox extends AcroFormChoiceField {}
 
-  export class AcroFormComboBox {}
+  export declare class AcroFormComboBox {}
   export interface AcroFormComboBox extends AcroFormListBox {}
 
-  export class AcroFormEditBox {}
+  export declare class AcroFormEditBox {}
   export interface AcroFormEditBox extends AcroFormComboBox {}
 
-  export class AcroFormButton {}
+  export declare class AcroFormButton {}
   export interface AcroFormButton extends AcroFormField {
     noToggleToOff: boolean;
     radio: boolean;
@@ -167,10 +166,10 @@ declare module "jspdf" {
     appearanceState: any;
   }
 
-  export class AcroFormPushButton {}
+  export declare class AcroFormPushButton {}
   export interface AcroFormPushButton extends AcroFormButton {}
 
-  export class AcroFormChildClass {}
+  export declare class AcroFormChildClass {}
   export interface AcroFormChildClass extends AcroFormField {
     Parent: any;
     optionName: string;
@@ -180,7 +179,7 @@ declare module "jspdf" {
     appearanceState: string;
   }
 
-  export class AcroFormRadioButton {}
+  export declare class AcroFormRadioButton {}
   export interface AcroFormRadioButton extends AcroFormButton {
     setAppearance(appearance: {
       createAppearanceStream(name: string): object;
@@ -190,12 +189,12 @@ declare module "jspdf" {
     createOption(name: string): AcroFormChildClass;
   }
 
-  export class AcroFormCheckBox {}
+  export declare class AcroFormCheckBox {}
   export interface AcroFormCheckBox extends AcroFormButton {
     appearanceState: "On" | "Off";
   }
 
-  export class AcroFormTextField {}
+  export declare class AcroFormTextField {}
   export interface AcroFormTextField extends AcroFormField {
     multiline: boolean;
     fileSelect: boolean;
@@ -207,7 +206,7 @@ declare module "jspdf" {
     hasAppearanceStream: boolean;
   }
 
-  export class AcroFormPasswordField {}
+  export declare class AcroFormPasswordField {}
   export interface AcroFormPasswordField extends AcroFormTextField {}
   // jsPDF plugin: Context2D
 
@@ -565,7 +564,7 @@ declare module "jspdf" {
     >;
   }
 
-  export class jsPDF {
+  export declare class jsPDF {
     constructor(options?: jsPDFOptions);
     constructor(
       orientation?: "p" | "portrait" | "l" | "landscape",
@@ -575,10 +574,9 @@ declare module "jspdf" {
     );
 
     CapJoinStyles: any;
-    version: string;
 
-    compatAPI(body?: (pdf: jsPDF) => void): void;
-    advancedAPI(body?: (pdf: jsPDF) => void): void;
+    compatAPI(body?: (pdf: jsPDF) => void): this;
+    advancedAPI(body?: (pdf: jsPDF) => void): this;
     isAdvancedAPI(): boolean;
 
     addFont(fontData: Uint8Array, options: FontOptions): string;
@@ -1174,7 +1172,7 @@ declare module "jspdf" {
     static version: string;
   }
 
-  export class GState {
+  export declare class GState {
     constructor(parameters: GState);
   }
 
@@ -1225,7 +1223,7 @@ declare module "jspdf" {
 
   export type ShadingPatternType = "axial" | "radial";
 
-  export class ShadingPattern {
+  export declare class ShadingPattern {
     constructor(
       type: ShadingPatternType,
       coords: number[],
@@ -1239,7 +1237,7 @@ declare module "jspdf" {
     colors: ShadingPatterStop[];
   }
 
-  export class TilingPattern {
+  export declare class TilingPattern {
     constructor(
       boundingBox: number[],
       xStep: number,
@@ -1256,4 +1254,3 @@ declare module "jspdf" {
   }
 
   export default jsPDF;
-}

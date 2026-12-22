@@ -8,49 +8,48 @@
   "browser": "dist/jspdf.es.min.js",
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
+      "types": "./dist/types/index.d.ts",
       "require": null,
       "default": "./dist/jspdf.es.min.js"
     },
     "./svg": {
-      "types": "./types/svg.d.ts",
+      "types": "./dist/types/svg.d.ts",
       "import": "./dist/jspdf.svg.js"
     },
     "./dist/*": "./dist/*",
     "./package.json": "./package.json",
     "./png": {
-      "types": "./types/png.d.ts",
+      "types": "./dist/types/png.d.ts",
       "import": "./dist/jspdf.png.js"
     },
     "./gif": {
-      "types": "./types/gif.d.ts",
+      "types": "./dist/types/gif.d.ts",
       "import": "./dist/jspdf.gif.js"
     },
     "./bmp": {
-      "types": "./types/bmp.d.ts",
+      "types": "./dist/types/bmp.d.ts",
       "import": "./dist/jspdf.bmp.js"
     },
     "./webp": {
-      "types": "./types/webp.d.ts",
+      "types": "./dist/types/webp.d.ts",
       "import": "./dist/jspdf.webp.js"
     },
     "./compression": {
-      "types": "./types/compression.d.ts",
+      "types": "./dist/types/compression.d.ts",
       "import": "./dist/jspdf.compression.js"
     },
     "./full": {
-      "types": "./types/full.d.ts",
+      "types": "./dist/types/full.d.ts",
       "import": "./dist/jspdf.full.js"
     }
   },
   "files": [
     "dist",
-    "types/*.d.ts",
     "README.md",
     "LICENSE"
   ],
-  "typings": "types/index.d.ts",
-  "types": "types/index.d.ts",
+  "typings": "dist/types/index.d.ts",
+  "types": "dist/types/index.d.ts",
   "keywords": [
     "pdf"
   ],
@@ -124,12 +123,12 @@
   },
   "scripts": {
     "start": "vite --port 8000",
-    "build": "node build.ts",
+    "build": "node build.ts && tsc -p types/public",
     "prepack": "npm run build",
     "pretest": "npm run build",
     "test": "npm run test-node && npm run test-package && npm run test-typings && npm run test-ci",
     "test-node": "vitest run",
-    "test-typings": "tsc -p . && tsc -p types/tsconfig.json && tsc -p types/tsconfig-node.json && tsc -p test/deployment/typescript",
+    "test-typings": "tsc -p tsconfig.strict.json && tsc -p . && tsc -p types/tsconfig.json && tsc -p types/tsconfig-node.json && tsc -p test/deployment/typescript",
     "test-ci": "npm run test-unit && npm run test-esm && npm run test-globals && npm run test-typescript && npm run test-webworker",
     "test-local": "npm test",
     "generate-docs": "node prepare-site.ts && jsdoc -c jsdoc.json --readme README.md",

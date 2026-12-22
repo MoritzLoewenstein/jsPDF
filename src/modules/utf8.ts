@@ -1,4 +1,4 @@
-import type { ModuleMethods } from "../modules.js";
+import type { ModuleMethods } from "../moduleMethods.js";
 import { TTFFont, PDFObject } from "../libs/ttffont.js";
 import { toPDFName } from "../libs/pdfname.js";
 

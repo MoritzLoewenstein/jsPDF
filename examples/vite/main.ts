@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       status.innerHTML =
         '<span style="color: green;">✅ Success! PDF generated successfully.</span>';
-      status.innerHTML += "<br>jsPDF version: " + (doc.version || "unknown");
+      status.innerHTML += "<br>jsPDF version: " + jsPDF.version;
     } catch (error) {
       status.innerHTML =
         '<span style="color: red;">❌ Error: ' + error.message + "</span>";

@@ -8,7 +8,7 @@
  */
 
 import { pdfBytes } from "../libs/pdfWriter.js";
-import type { ModuleMethods } from "../modules.js";
+import type { ModuleMethods } from "../moduleMethods.js";
 
 export default function install(jsPDFAPI: ModuleMethods) {
   "use strict";
@@ -59,7 +59,7 @@ export default function install(jsPDFAPI: ModuleMethods) {
     return Uint8Array.fromHex(hex);
   }
 
-  jsPDFAPI.processDataByFilters = function(origData, filterChain) {
+  jsPDFAPI.processDataByFilters = function(origData: string | Uint8Array, filterChain?: string | string[]) {
     "use strict";
     var i = 0;
     const stringInput = typeof origData === "string";

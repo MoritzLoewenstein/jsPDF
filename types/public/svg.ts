@@ -1,4 +1,4 @@
-import type { jsPDF, ImageCompression } from "jspdf";
+import type { jsPDF, ImageCompression } from "./index.js";
 
 export interface SVGOptions {
   x: number;
@@ -10,4 +10,4 @@ export interface SVGOptions {
   rotation?: number;
 }
 
-export function addSvgAsImage(doc: jsPDF, svg: string, options: SVGOptions): Promise<void>;
+export declare function addSvgAsImage(doc: jsPDF, svg: string, options: SVGOptions): Promise<void>;

@@ -23,7 +23,7 @@
  * ====================================================================
  */
 
-import type { ModuleMethods } from "../modules.js";
+import type { ModuleMethods } from "../moduleMethods.js";
 
 /**
  * This file adds the standard font metrics to jsPDF.

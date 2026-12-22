@@ -18,10 +18,7 @@ import { addMetadata } from "./modules/xmp_metadata.js";
 import utf8 from "./modules/utf8.js";
 import { bidiEngineFunction } from "./libs/bidiEngine.js";
 
-export type ModuleMethods = {
-  events: [string, (...args: any[]) => void][];
-  [method: string]: any;
-};
+import type { ModuleMethods } from "./moduleMethods.js";
 
 // Build the method table once, including the standard font metrics.
 const builtins: ModuleMethods = { ...forms, addMetadata, events: [] };

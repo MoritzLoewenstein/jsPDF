@@ -153,13 +153,13 @@ const namedColors: Record<string, string> = {
 const definitions = [
   {
     re: /^rgb\((\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})\)$/,
-    process: function (bits) {
+    process: function (bits: string[]) {
       return [parseInt(bits[1]), parseInt(bits[2]), parseInt(bits[3])];
     },
   },
   {
     re: /^(\w{2})(\w{2})(\w{2})$/,
-    process: function (bits) {
+    process: function (bits: string[]) {
       return [
         parseInt(bits[1], 16),
         parseInt(bits[2], 16),
@@ -169,7 +169,7 @@ const definitions = [
   },
   {
     re: /^(\w{1})(\w{1})(\w{1})$/,
-    process: function (bits) {
+    process: function (bits: string[]) {
       return [
         parseInt(bits[1] + bits[1], 16),
         parseInt(bits[2] + bits[2], 16),
