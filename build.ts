@@ -1,4 +1,4 @@
-import { copyFileSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { build } from "vite";
 import pkg from "./package.json" with { type: "json" };
 const banner = readFileSync("src/license.txt", "utf8")
@@ -84,8 +84,3 @@ await build({
     },
   },
 });
-
-copyFileSync(
-  new URL("./LICENSE.txt", import.meta.resolve("@moritzloewenstein/svg2pdf")),
-  "dist/jspdf.svg.LICENSE.txt",
-);

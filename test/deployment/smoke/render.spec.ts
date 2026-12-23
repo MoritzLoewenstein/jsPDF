@@ -1,13 +1,13 @@
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { jsPDF } from "@moritzloewenstein/jspdf";
-import { addSvg } from "@moritzloewenstein/jspdf/svg";
+import { renderSvg } from "@moritzloewenstein/jspdf/svg";
 
 GlobalWorkerOptions.workerSrc = worker;
 
 it("paints clipped gradients and offset tiles while keeping SVG text selectable", async () => {
   const doc = new jsPDF({ unit: "pt", format: [120, 120] });
-  await addSvg(
+  renderSvg(
     doc,
     `<svg viewBox="0 0 100 100">
     <defs>

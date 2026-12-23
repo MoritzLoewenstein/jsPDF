@@ -13,6 +13,8 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      - name: Install the optional SVG renderer for integration tests
+        run: npm install --ignore-scripts --save-dev @moritzloewenstein/svg-pdf@0.2.0
       - run: npm ci --prefix examples/vite
       - run: npm run build
       - run: npm run test-node

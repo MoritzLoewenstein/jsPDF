@@ -50,7 +50,6 @@ export default defineConfig(({ mode }) => {
       include,
       globals: true,
       restoreMocks: true,
-      exclude: browser ? [] : ["test/specs/svg.spec.ts"],
       setupFiles: smoke
         ? []
         : [
