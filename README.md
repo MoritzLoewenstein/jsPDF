@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> Development of `@moritzloewenstein/jspdf` has moved to [pdf-engines/packages/jspdf](https://github.com/MoritzLoewenstein/pdf-engines/tree/main/packages/jspdf). Please open [issues](https://github.com/MoritzLoewenstein/pdf-engines/issues) and pull requests there. The npm package name is unchanged.
+
 # @moritzloewenstein/jspdf
 
 This ESM fork of [jsPDF](https://github.com/parallax/jsPDF) generates PDF bytes in Node 26+, modern browsers and workers. Version 5 changes the API. The unscoped `jspdf` package still refers to upstream.

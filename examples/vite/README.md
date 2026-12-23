@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> This example has moved to [pdf-engines](https://github.com/MoritzLoewenstein/pdf-engines/tree/main/packages/jspdf/examples/vite).
+
 # jsPDF + Vite Test Project
 
 This test project demonstrates that jsPDF now works correctly with Vite after the compatibility fix.

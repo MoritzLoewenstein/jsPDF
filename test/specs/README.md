@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> These tests have moved to [pdf-engines](https://github.com/MoritzLoewenstein/pdf-engines/tree/main/packages/jspdf/test/specs).
+
 Tests
 =====
 
